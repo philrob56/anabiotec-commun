@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outils interactifs de chimie analytique et biotechnologies | BTSa ANABIOTEC</title>
+<meta name="description" content="49 simulateurs et calculateurs gratuits pour le laboratoire : chromatographie (HPLC, CPG), électrophorèse, dosages, préparation de solutions, incertitudes de mesure et tests statistiques. BTSa ANABIOTEC, lycée Le Gros Chêne, Pontivy.">
+<link rel="canonical" href="https://philrob56.github.io/anabiotec-commun/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Outils interactifs de chimie analytique | BTSa ANABIOTEC">
+<meta property="og:description" content="Simulateurs et calculateurs pour le laboratoire : chromatographie, électrophorèse, dosages, incertitudes, statistiques.">
+<meta property="og:url" content="https://philrob56.github.io/anabiotec-commun/">
+<meta property="og:locale" content="fr_FR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Outils interactifs de chimie analytique et biotechnologies",
+  "url": "https://philrob56.github.io/anabiotec-commun/",
+  "inLanguage": "fr",
+  "description": "Simulateurs et calculateurs pour le laboratoire d'analyses : chromatographie, électrophorèse, dosages, solutions, incertitudes et statistiques.",
+  "provider": {
+    "@type": "EducationalOrganization",
+    "name": "LEGTA Le Gros Chêne",
+    "address": { "@type": "PostalAddress", "addressLocality": "Pontivy", "addressCountry": "FR" }
+  },
+  "educationalLevel": "BTSa ANABIOTEC"
+}
+</script>
+<style>
+:root{
+  --bg:#f7f5f0; --surface:#fff; --border:#d8d3c8; --text:#1a1a1a; --muted:#666;
+  --t1:#0a4f4f; --t2:#0e7c7b; --t3:#2a9d8f; --t-l:#e6f3f1;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,sans-serif}
+a{color:inherit}
+
+/* Barre du haut */
+.topbar{background:var(--t1);color:#fff;font-size:13px}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;padding:9px 20px}
+.brand{font-weight:600;display:flex;align-items:center;gap:8px}
+.brand::before{content:"";width:8px;height:8px;border-radius:50%;background:#9be7c4}
+.topbar span.loc{opacity:.8}
+
+/* Bandeau */
+.hero{background:linear-gradient(135deg,var(--t1) 0%,var(--t2) 60%,var(--t3) 100%);color:#fff}
+.hero .wrap{padding:44px 20px 40px}
+.hero h1{font-family:Outfit,Inter,sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 10px}
+.hero p{margin:0;max-width:720px;opacity:.92;font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stats span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 13px;font-size:13px}
+
+.wrap{max-width:1180px;margin:0 auto}
+
+/* Recherche + filtres */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+.tools .wrap{padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;font:inherit;padding:10px 14px 10px 38px;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.search input:focus{outline:2px solid var(--t3);border-color:transparent}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{text-decoration:none;font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--border);color:var(--t1)}
+.chips a:hover{background:var(--t-l);border-color:var(--t3)}
+
+/* Sections */
+main .wrap{padding:8px 20px 40px}
+section{margin-top:30px;scroll-margin-top:80px}
+section h2{font-family:Outfit,Inter,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--t1);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+section h2 .n{font-family:Inter,sans-serif;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);font-size:12px}
+section > p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--t3);box-shadow:0 4px 14px rgba(10,79,79,.10);transform:translateY(-1px)}
+.card:focus-visible{outline:2px solid var(--t3);outline-offset:2px}
+.card .tag{align-self:flex-start;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);background:var(--t-l);border-radius:5px;padding:2px 7px}
+.card strong{font-weight:600;font-size:15px;line-height:1.35}
+.empty{display:none;margin-top:30px;color:var(--muted)}
+
+footer{border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+footer .wrap{padding:20px}
+footer a{color:var(--t1)}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="brand">BTSa ANABIOTEC</div>
+  <span class="loc">LEGTA Le Gros Chêne · Pontivy</span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <h1>Outils interactifs de chimie analytique et biotechnologies</h1>
+  <p>Simulateurs, calculateurs et applications de TP pour le laboratoire d’analyses : chromatographie, électrophorèse, dosages, préparation de solutions, incertitudes de mesure et statistiques. Gratuits, sans inscription, utilisables en cours comme en autonomie.</p>
+  <p style="margin-top:14px"><a href="https://sites.google.com/view/anabioteclegroschene" style="color:#fff;font-weight:600">Accéder au site de la formation →</a></p>
+  <div class="stats"><span>49 outils</span><span>6 thèmes</span><span>BTSa « Analyses biologiques, biotechnologiques, agricoles et environnementales »</span></div>
+</div></header>
+
+<nav class="tools" aria-label="Recherche et thèmes"><div class="wrap">
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Rechercher un outil (ex. HPLC, pH, Grubbs…)" aria-label="Rechercher un outil">
+  </label>
+  <div class="chips">
+    <a href="#chromatographie">Chromatographie</a>
+    <a href="#electrophorese">Électrophorèse</a>
+    <a href="#dosages">Dosages</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#metrologie">Métrologie</a>
+    <a href="#statistiques">Statistiques</a>
+  </div>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="chromatographie">
+  <h2>Chromatographie <span class="n">12 outils</span></h2>
+  <p>CCM, CPG, HPLC et exclusion stérique : principes, étalonnage et paramètres de séparation.</p>
+  <div class="grid">
+    <a class="card" href="outils/presentation-chromatographie.html"><span class="tag">Simulateur</span><strong>Simulateur de chromatographie : CCM et colonne</strong></a>
+    <a class="card" href="outils/experience-tswett.html"><span class="tag">Simulateur</span><strong>L’expérience de Tswett : séparation des pigments foliaires</strong></a>
+    <a class="card" href="outils/principe-chaine-hplc.html"><span class="tag">Cours</span><strong>HPLC en phase inverse pas à pas : principe d’une chaîne HPLC</strong></a>
+    <a class="card" href="outils/simulateur-gradient-hplc-c18.html"><span class="tag">Simulateur</span><strong>Simulateur de gradient HPLC sur colonne C18</strong></a>
+    <a class="card" href="outils/parametres-n-rs.html"><span class="tag">Calculateur</span><strong>Paramètres chromatographiques : efficacité N et résolution Rs</strong></a>
+    <a class="card" href="outils/purete-pic.html"><span class="tag">Simulateur</span><strong>Pureté d’un pic en HPLC-DAD</strong></a>
+    <a class="card" href="outils/principe-etalonnage.html"><span class="tag">Simulateur</span><strong>Principe de l’étalonnage en chromatographie</strong></a>
+    <a class="card" href="outils/etalonnage-interne.html"><span class="tag">TP</span><strong>Étalonnage interne en chromatographie : degré alcoolique</strong></a>
+    <a class="card" href="outils/ajouts-doses.html"><span class="tag">Simulateur</span><strong>Méthode des ajouts dosés en chromatographie</strong></a>
+    <a class="card" href="outils/bioconversion-cpg.html"><span class="tag">TP</span><strong>Suivi d’une bioconversion en CPG-FID par étalonnage interne</strong></a>
+    <a class="card" href="outils/exclusion-sterique.html"><span class="tag">Simulateur</span><strong>Chromatographie d’exclusion stérique (SEC)</strong></a>
+    <a class="card" href="outils/cout-solvant.html"><span class="tag">Calculateur</span><strong>Calculateur de coût des solvants en HPLC</strong></a>
+  </div>
+</section>
+
+<section id="electrophorese">
+  <h2>Électrophorèse <span class="n">5 outils</span></h2>
+  <p>Acides aminés, protéines et ADN : électrophorèse sur gel, capillaire, IEF et 2D.</p>
+  <div class="grid">
+    <a class="card" href="outils/principe-electrophorese.html"><span class="tag">Simulateur</span><strong>Électrophorèse des acides aminés : principe</strong></a>
+    <a class="card" href="outils/gel-agarose.html"><span class="tag">Simulateur</span><strong>Électrophorèse sur gel d’agarose : analyse de fragments d’ADN</strong></a>
+    <a class="card" href="outils/electrofocalisation.html"><span class="tag">Simulateur</span><strong>Électrofocalisation (IEF) des protéines</strong></a>
+    <a class="card" href="outils/electrophorese-2d.html"><span class="tag">Simulateur</span><strong>Électrophorèse bidimensionnelle (2D-PAGE)</strong></a>
+    <a class="card" href="outils/temps-flush-injection.html"><span class="tag">Calculateur</span><strong>Électrophorèse capillaire : temps de flush et d’injection</strong></a>
+  </div>
+</section>
+
+<section id="dosages">
+  <h2>Dosages et spectrométrie <span class="n">7 outils</span></h2>
+  <p>Dosages volumétriques, spectrophotométrie, absorption atomique et extractions.</p>
+  <div class="grid">
+    <a class="card" href="outils/dosages-acide-base.html"><span class="tag">TP</span><strong>Dosages acide-base : application interactive de TP</strong></a>
+    <a class="card" href="outils/dosage-aspirine.html"><span class="tag">TP</span><strong>Dosage de l’aspirine : pH-métrie et spectrophotométrie UV</strong></a>
+    <a class="card" href="outils/kjeldahl.html"><span class="tag">Calculateur</span><strong>Méthode Kjeldahl : dosage de l’azote et des protéines du lait</strong></a>
+    <a class="card" href="outils/methode-bertrand.html"><span class="tag">Calculateur</span><strong>Méthode de Bertrand : table et dosage du glucose</strong></a>
+    <a class="card" href="outils/durete-eau.html"><span class="tag">Calculateur</span><strong>Dureté de l’eau (TH, °f)</strong></a>
+    <a class="card" href="outils/principe-saa.html"><span class="tag">Cours</span><strong>Principe de la spectrométrie d’absorption atomique (SAA)</strong></a>
+    <a class="card" href="outils/extraction-cafeine.html"><span class="tag">TP</span><strong>Extraction liquide-liquide de la caféine : coefficient de partage</strong></a>
+  </div>
+</section>
+
+<section id="solutions">
+  <h2>Solutions et calculs de laboratoire <span class="n">7 outils</span></h2>
+  <p>Pesées, dilutions, pH, tampons, masses molaires et conversions d’unités.</p>
+  <div class="grid">
+    <a class="card" href="outils/preparation-solutions.html"><span class="tag">Cours</span><strong>Préparation de solutions de concentration déterminée</strong></a>
+    <a class="card" href="outils/calcul-masse.html"><span class="tag">Calculateur</span><strong>Pesée et gamme d’étalons : masse à peser et dilutions</strong></a>
+    <a class="card" href="outils/masse-molaire.html"><span class="tag">Calculateur</span><strong>Masse molaire à partir de la formule brute</strong></a>
+    <a class="card" href="outils/calcul-ph.html"><span class="tag">Calculateur</span><strong>Calculateur de pH : acides et bases</strong></a>
+    <a class="card" href="outils/solutions-tampons.html"><span class="tag">Calculateur</span><strong>Solutions tampons (Henderson-Hasselbalch)</strong></a>
+    <a class="card" href="outils/convertisseur-unites.html"><span class="tag">Calculateur</span><strong>Convertisseur d’unités SI pour le laboratoire</strong></a>
+    <a class="card" href="outils/filtration-membrane.html"><span class="tag">Cours</span><strong>Membranes de filtration 0,45 µm et 0,22 µm : comparaison</strong></a>
+  </div>
+</section>
+
+<section id="metrologie">
+  <h2>Métrologie et incertitudes <span class="n">11 outils</span></h2>
+  <p>Vérification de la verrerie, incertitudes selon le GUM, linéarité, LD/LQ et qualité des mesures.</p>
+  <div class="grid">
+    <a class="card" href="outils/indicateurs-qualite.html"><span class="tag">Cours</span><strong>Indicateurs de qualité d’un système de mesure : justesse, fidélité</strong></a>
+    <a class="card" href="outils/etalonnage-micropipettes.html"><span class="tag">Calculateur</span><strong>Étalonnage des micropipettes</strong></a>
+    <a class="card" href="outils/etalonnage-micropipettes-tp.html"><span class="tag">TP</span><strong>Étalonnage des micropipettes — TP</strong></a>
+    <a class="card" href="outils/verification-pipette.html"><span class="tag">Calculateur</span><strong>Vérification de pipette selon l’ISO 8655</strong></a>
+    <a class="card" href="outils/incertitude-dilution.html"><span class="tag">Calculateur</span><strong>Incertitude élargie après dilution</strong></a>
+    <a class="card" href="outils/etalonnage-soude-incertitude.html"><span class="tag">TP</span><strong>Étalonnage de la soude : incertitude selon le GUM</strong></a>
+    <a class="card" href="outils/verification-linearite.html"><span class="tag">Calculateur</span><strong>Vérifier la linéarité d’un étalonnage : R² et résidus</strong></a>
+    <a class="card" href="outils/regression-incertitude.html"><span class="tag">Calculateur</span><strong>Régression et incertitude d’étalonnage : modèle affine ou linéaire</strong></a>
+    <a class="card" href="outils/incertitude-regression.html"><span class="tag">Simulateur</span><strong>Incertitude d’étalonnage : les leviers qui la réduisent</strong></a>
+    <a class="card" href="outils/ld-lq.html"><span class="tag">Simulateur</span><strong>Limite de détection (LD) et de quantification (LQ)</strong></a>
+    <a class="card" href="outils/erreur-systematique.html"><span class="tag">Calculateur</span><strong>Test d’erreur systématique (biais) d’une méthode d’analyse</strong></a>
+  </div>
+</section>
+
+<section id="statistiques">
+  <h2>Statistiques et tests <span class="n">7 outils</span></h2>
+  <p>Moyennes, intervalles de confiance, comparaisons et détection de valeurs aberrantes.</p>
+  <div class="grid">
+    <a class="card" href="outils/moyenne-ic.html"><span class="tag">Calculateur</span><strong>Moyenne, écart-type et intervalle de confiance (Student)</strong></a>
+    <a class="card" href="outils/test-normalite.html"><span class="tag">Test</span><strong>Test de normalité de Shapiro-Wilk</strong></a>
+    <a class="card" href="outils/comparaison-moyennes.html"><span class="tag">Test</span><strong>Test t de Student : comparaison de deux moyennes</strong></a>
+    <a class="card" href="outils/comparaison-moyennes-appariees.html"><span class="tag">Test</span><strong>Test t de Student pour séries appariées</strong></a>
+    <a class="card" href="outils/test-f-fisher.html"><span class="tag">Test</span><strong>Test F de Fisher-Snedecor : comparer deux variances</strong></a>
+    <a class="card" href="outils/test-grubbs.html"><span class="tag">Test</span><strong>Test de Grubbs : détecter une valeur aberrante</strong></a>
+    <a class="card" href="outils/test-dixon.html"><span class="tag">Test</span><strong>Test de Dixon (test Q) : valeur aberrante d’une petite série</strong></a>
+  </div>
+</section>
+
+<p class="empty" id="empty">Aucun outil ne correspond à cette recherche.</p>
+
+</div></main>
+
+<footer><div class="wrap">
+  Outils conçus pour le BTSa ANABIOTEC du LEGTA Le Gros Chêne, Pontivy (Morbihan). Site de la formation : <a href="https://sites.google.com/view/anabioteclegroschene">sites.google.com/view/anabioteclegroschene</a>. Documentation technique : <a href="https://github.com/philrob56/anabiotec-commun#readme">dépôt GitHub</a>.
+</div></footer>
+
+<script>
+(function(){
+  var q=document.getElementById('q'), cards=[].slice.call(document.querySelectorAll('.card')),
+      sections=[].slice.call(document.querySelectorAll('main section')), empty=document.getElementById('empty');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+  cards.forEach(function(c){c._t=norm(c.textContent+' '+c.getAttribute('href')+' '+c.closest('section').querySelector('h2').textContent);});
+  q.addEventListener('input',function(){
+    var v=norm(q.value.trim()), total=0;
+    sections.forEach(function(s){
+      var n=0;
+      [].forEach.call(s.querySelectorAll('.card'),function(c){var ok=!v||c._t.indexOf(v)>-1;c.style.display=ok?'':'none';if(ok)n++;});
+      s.style.display=n?'':'none'; total+=n;
+    });
+    empty.style.display=total?'none':'block';
+  });
+})();
+</script>
+<script data-goatcounter="https://anabiotec.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
