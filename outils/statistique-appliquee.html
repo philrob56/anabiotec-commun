@@ -16,6 +16,7 @@ body{margin:0;background:#f3f4f7}
   --ambre:#b45309;--ambre-cl:#fef3e2;--texte:#1f2937;--doux:#5b6474;--trait:#dfe3ea;--fond2:#f6f7fa;--r:12px;
   font-family:Lato,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--texte);font-size:15.5px;line-height:1.5}
 .stat-m6 *,.stat-m6 *::before,.stat-m6 *::after{box-sizing:border-box}
+.stat-m6 [hidden]{display:none!important}
 .stat-m6 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .stat-m6 .tete{background:linear-gradient(120deg,#7f0f30,var(--rouge) 60%,#c2264f);color:#fff;padding:18px 0 16px}
 .stat-m6 .tete small{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}
@@ -127,6 +128,13 @@ body{margin:0;background:#f3f4f7}
 .stat-m6 tbody th{background:var(--fond2)}
 .stat-m6 td.hl{background:#fde68a;font-weight:800;color:#7c2d12}
 .stat-m6 tr.hl td,.stat-m6 tr.hl th{background:#fff1c4}
+.stat-m6 .onglets button.plus{color:var(--ambre);border:1.5px dashed #f2c98a}
+.stat-m6 .onglets button.plus[aria-selected="true"]{background:var(--ambre);color:#fff;border-color:var(--ambre)}
+.stat-m6 .horsprog{display:flex;gap:10px;align-items:flex-start;background:var(--ambre-cl);border:1.5px dashed #f2c98a;border-radius:14px;padding:10px 14px;margin:0 0 14px;color:#78350f;font-size:.9rem}
+.stat-m6 .horsprog b{color:#78350f}
+.stat-m6 .sous{margin-top:22px;padding-top:14px;border-top:2px solid var(--trait)}
+.stat-m6 .sous:first-of-type{border-top:0;margin-top:6px;padding-top:0}
+.stat-m6 .sous h3.st{font-size:1.1rem;letter-spacing:0;text-transform:none;color:var(--marine);margin:0 0 2px}
 .stat-m6 .raz{all:unset;cursor:pointer;flex:0 0 auto;margin-left:auto;font-size:.8rem;font-weight:700;color:var(--rouge);padding:6px 12px;border:1.5px solid var(--rouge-cl);border-radius:99px}
 .stat-m6 .raz:hover{background:var(--rouge-cl)}.stat-m6 .raz.conf{background:var(--rouge);color:#fff}
 .stat-m6 .raz:focus-visible{outline:3px solid #f59e0b}
@@ -166,6 +174,7 @@ body{margin:0;background:#f3f4f7}
   <button role="tab" data-p="t">Test t / Welch</button>
   <button role="tab" data-p="g">Grubbs</button>
   <button role="tab" data-p="tables">Tables</button>
+  <button role="tab" data-p="plus" class="plus">Pour aller plus loin</button>
   <button type="button" class="raz" id="m6-raz" title="Efface toutes les saisies et la sauvegarde locale">Tout effacer</button>
 </div></nav>
 
@@ -180,9 +189,10 @@ body{margin:0;background:#f3f4f7}
     <button data-go="nb"><b>Combien de mesures faire ?</b><span>Atteindre une précision fixée, σ bien caractérisé</span><br><i>n = (z·σ/E)²</i></button>
     <button data-go="biais"><b>Ma méthode est-elle juste ?</b><span>Comparer x̄ à une valeur de référence (MRC)</span><br><i>|x̄ − x<sub>ref</sub>| vs t·s/√n</i></button>
     <button data-go="f"><b>Même fidélité ?</b><span>Comparer deux dispersions</span><br><i>F = s²max / s²min</i></button>
-    <button data-go="t"><b>Même moyenne ?</b><span>Deux méthodes, deux analystes…</span><br><i>Welch (ou F puis t groupé)</i></button>
+    <button data-go="t"><b>Même moyenne ?</b><span>Deux méthodes, deux analystes…</span><br><i>Test F, puis t groupé</i></button>
     <button data-go="t" data-mode="app"><b>Deux méthodes sur plusieurs échantillons ?</b><span>Un résultat par méthode et par échantillon</span><br><i>t apparié</i></button>
-    <button data-go="g"><b>Une ou deux valeurs aberrantes ?</b><span>Des valeurs s'écartent des autres</span><br><i>Grubbs simple et double</i></button>
+    <button data-go="plus" style="border-style:dashed;border-color:#f2c98a"><b style="color:var(--ambre)">Cas particuliers (hors programme)</b><span>Variances différentes, incertitude de la référence, deux valeurs suspectes</span><br><i style="background:var(--ambre-cl);color:var(--ambre)">Pour aller plus loin</i></button>
+    <button data-go="g"><b>Une valeur est-elle aberrante ?</b><span>Une valeur s'écarte des autres</span><br><i>G = |x<sub>susp</sub> − x̄| / s</i></button>
   </div>
   <div class="regle">
     <div><b>Démarche commune</b> : question → H₀ « pas de différence » → risque α (5 %) → valeur calculée → comparaison à la valeur critique.</div>
@@ -252,7 +262,7 @@ body{margin:0;background:#f3f4f7}
     <div>
       <details class="rappel"><summary>Rappel</summary><div class="in">
         <math display="block"><msub><mi>t</mi><mtext>calc</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><msub><mi>x</mi><mtext>ref</mtext></msub><mo stretchy="false">|</mo><mo>·</mo><msqrt><mi>n</mi></msqrt></mrow><mi>s</mi></mfrac></math>
-        <ul><li>Biais significatif si t<sub>calc</sub> &gt; t (ν = n − 1), soit |x̄ − x<sub>ref</sub>| &gt; t·s/√n.</li><li>Cette écriture suppose x<sub>ref</sub> <b>exacte</b> : c'est acceptable si son incertitude est négligeable devant s/√n.</li><li>Sinon : u(biais) = √(s²/n + u²(x<sub>ref</sub>)), avec u(x<sub>ref</sub>) = U/k du certificat ; t<sub>calc</sub> = |x̄ − x<sub>ref</sub>| / u(biais), ddl effectifs par Welch-Satterthwaite.</li><li>Acceptable si tout l'IC du biais reste dans ± EMA.</li></ul>
+        <ul><li>Biais significatif si t<sub>calc</sub> &gt; t (ν = n − 1), soit |x̄ − x<sub>ref</sub>| &gt; t·s/√n.</li><li>Cette écriture suppose x<sub>ref</sub> <b>exacte</b> : c'est acceptable si son incertitude est négligeable devant s/√n (sinon : onglet « Pour aller plus loin »).</li><li>Acceptable si tout l'IC du biais reste dans ± EMA.</li></ul>
       </div></details>
       <div class="carte">
         <div class="ech" data-ech="bi-a" data-nom="Résultats (MRC)"></div>
@@ -260,10 +270,7 @@ body{margin:0;background:#f3f4f7}
           <div><label for="bi-r">Valeur de référence x<sub>ref</sub></label><input type="text" id="bi-r" inputmode="decimal"></div>
           <div><label for="bi-c">Confiance</label><select id="bi-c" class="conf"></select></div>
         </div>
-        <div class="ligne">
-          <div><label for="bi-ur">Incertitude de x<sub>ref</sub> (facultatif)</label><input type="text" id="bi-ur" inputmode="decimal" placeholder="négligée"></div>
-          <div><label for="bi-urt">Donnée sous forme</label><select id="bi-urt"><option value="2">U élargie, k = 2</option><option value="1">u type</option></select></div>
-        </div>
+
         <div class="ligne">
           <div><label for="bi-e">EMA ± (facultatif)</label><input type="text" id="bi-e" inputmode="decimal" placeholder="—"></div>
           <div><label for="bi-eu">EMA en</label><select id="bi-eu"><option value="pc">% de la référence</option><option value="abs">unité de mesure</option></select></div>
@@ -299,13 +306,13 @@ body{margin:0;background:#f3f4f7}
 
 <!-- ============ t ============ -->
 <section class="panneau" id="p-t" role="tabpanel">
-  <h2>Comparer deux moyennes : test t, Welch, apparié</h2>
+  <h2>Comparer deux moyennes : test t</h2>
   <p class="but">Les deux méthodes (ou analystes, appareils…) donnent-elles le même résultat ?</p>
   <div class="outil">
     <div>
       <details class="rappel"><summary>Rappel</summary><div class="in">
-        <math display="block"><msub><mi>t</mi><mtext>calc</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>2</mn></msub><mo stretchy="false">|</mo></mrow><mrow><msub><mi>s</mi><mtext>groupé</mtext></msub><msqrt><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><msub><mi>n</mi><mn>2</mn></msub></mrow></mfrac></msqrt></mrow></mfrac><mspace width="1em"/><msub><mi>t</mi><mtext>Welch</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>2</mn></msub><mo stretchy="false">|</mo></mrow><msqrt><mfrac><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></msqrt></mfrac></math>
-        <ul><li>Choix par défaut : <b>Welch</b>, qui ne suppose pas l'égalité des variances (c'est aussi le choix par défaut de logiciels comme R).</li><li>Démarche classique du cours : test F, puis t groupé (ν = n₁ + n₂ − 2) si F n'est pas significatif, sinon Welch. Attention : un F non significatif ne <b>prouve</b> pas que les variances sont égales.</li><li>Apparié (plusieurs échantillons, un résultat par méthode) : t = |d̄|·√n / s<sub>d</sub>, ν = n − 1.</li></ul>
+        <math display="block"><msub><mi>t</mi><mtext>calc</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>2</mn></msub><mo stretchy="false">|</mo></mrow><mrow><msub><mi>s</mi><mtext>groupé</mtext></msub><msqrt><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><msub><mi>n</mi><mn>2</mn></msub></mrow></mfrac></msqrt></mrow></mfrac></math>
+        <ul><li>① Test F bilatéral : les variances sont-elles comparables ?</li><li>② Si oui : t avec écart-type groupé, ν = n₁ + n₂ − 2.</li><li>③ Si non : le test t groupé n'est pas applicable ; on ne peut pas conclure sur l'égalité des moyennes avec ce test.</li><li>Apparié (plusieurs échantillons, un résultat par méthode) : t = |d̄|·√n / s<sub>d</sub>, ν = n − 1.</li></ul>
       </div></details>
       <div class="carte">
         <div class="champ"><span class="lab">Plan d'expérience</span>
@@ -318,7 +325,6 @@ body{margin:0;background:#f3f4f7}
           <div class="ech" data-ech="t-a" data-nom="Méthode 1"></div>
           <div class="ech" data-ech="t-b" data-nom="Méthode 2"></div>
           <div class="ligne">
-            <div><label for="t-ch">Test t</label><select id="t-ch"><option value="w" selected>Welch (recommandé)</option><option value="auto">Démarche classique : test F puis choix</option><option value="g">t groupé (variances supposées égales)</option></select></div>
           </div>
         </div>
         <div id="t-app" hidden>
@@ -341,17 +347,15 @@ body{margin:0;background:#f3f4f7}
 
 <!-- ============ GRUBBS ============ -->
 <section class="panneau" id="p-g" role="tabpanel">
-  <h2>Valeurs suspectes : tests de Grubbs simple et double</h2>
-  <p class="but">Tester la valeur la plus éloignée de la moyenne, ou les deux plus grandes / deux plus petites (ISO 5725-2).</p>
+  <h2>Une valeur suspecte : test de Grubbs</h2>
+  <p class="but">Tester la valeur la plus éloignée de la moyenne (une à la fois).</p>
   <div class="outil">
     <div>
       <details class="rappel"><summary>Rappel</summary><div class="in">
         <math display="block"><mi>G</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>x</mi><mtext>susp</mtext></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">|</mo></mrow><mi>s</mi></mfrac></math>
-        <math display="block"><msub><mi>G</mi><mtext>double</mtext></msub><mo>=</mo><mfrac><msubsup><mi>S</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>n</mi></mrow><mn>2</mn></msubsup><msubsup><mi>S</mi><mn>0</mn><mn>2</mn></msubsup></mfrac></math>
-        <ul><li>Test double (ISO 5725-2) : S₀² = Σ(x<sub>i</sub> − x̄)² sur toutes les valeurs ; S²<sub>n−1,n</sub> = même somme calculée sans les deux plus grandes (ou les deux plus petites). Une <b>petite</b> valeur de G signale la paire : paire suspecte si G &lt; G<sub>crit</sub>.</li><li>Procédure ISO 5725-2 : test simple d'abord ; s'il ne détecte rien, test double. Seuil 5 % franchi seulement : valeur <b>isolée</b> (douteuse) ; seuil 1 % franchi : valeur <b>aberrante</b>.</li><li>x̄ et s calculés avec toutes les valeurs.</li><li>G &gt; G<sub>crit</sub> → valeur détectée comme aberrante ; rechercher la cause et tracer l'exclusion.</li><li>Une seule valeur à la fois : si plusieurs valeurs sont suspectes, utiliser une procédure adaptée (Grubbs double, ESD généralisé), à cause du risque de masquage.</li><li>Avec n = 3, le test est presque inopérant (G ≤ 2/√3).</li></ul>
+        <ul><li>x̄ et s calculés avec toutes les valeurs.</li><li>G &gt; G<sub>crit</sub> → valeur détectée comme aberrante ; rechercher la cause et tracer l'exclusion.</li><li>Une seule valeur à la fois. Si plusieurs valeurs sont suspectes, une valeur peut en masquer une autre : voir l'onglet « Pour aller plus loin ».</li><li>Avec n = 3, le test est presque inopérant (G ≤ 2/√3).</li></ul>
       </div></details>
       <div class="carte">
-        <div class="champ"><span class="lab">Test</span><span class="seg" role="radiogroup" aria-label="Type de test de Grubbs"><label><input type="radio" name="g-mode" value="s" checked><span>Simple (une valeur)</span></label><label><input type="radio" name="g-mode" value="d"><span>Double (deux valeurs)</span></label></span></div>
         <div class="champ"><label for="g-x">Série de résultats</label><textarea id="g-x"></textarea><div class="aide" id="g-a"></div></div>
         <div class="ligne"><div><label for="g-r">Risque α</label><select id="g-r"><option value="0.05" selected>5 %</option><option value="0.01">1 %</option></select></div></div>
         <div class="btns"><button class="btn" type="button" id="g-ex">Exemple</button><button class="btn leg" type="button" id="g-raz">Effacer</button></div>
@@ -380,10 +384,81 @@ body{margin:0;background:#f3f4f7}
       <div class="aide" id="tb-fl"></div>
       <div class="tab"><table id="tb-f"></table></div>
     </div>
-    <div class="carte"><h3>G critique (Grubbs, ISO 5725-2)</h3>
+    <div class="carte"><h3>G critique (Grubbs, ISO 5725-2)</h3><div class="aide" style="margin-bottom:6px">* Test double : hors programme, voir « Pour aller plus loin ».</div>
       <div class="tab"><table id="tb-g"></table></div>
     </div>
   </div>
+</section>
+
+
+<!-- ============ POUR ALLER PLUS LOIN ============ -->
+<section class="panneau" id="p-plus" role="tabpanel">
+  <h2 style="color:var(--ambre)">Pour aller plus loin</h2>
+  <div class="horsprog"><span>⚑</span><div><b>Hors programme du chapitre.</b> Ces outils prolongent les méthodes du cours pour des situations rencontrées au laboratoire. Ils ne sont pas exigibles : les onglets précédents suivent la démarche du cours.</div></div>
+
+  <div class="sous" id="s-welch"><h3 class="st">Comparer deux moyennes quand les variances diffèrent : test de Welch</h3>
+  <p class="but">Quand le test F montre des variances différentes, le t groupé n'est pas applicable ; le test de Welch ne regroupe pas les variances.</p>
+  <div class="outil">
+    <div>
+      <details class="rappel" open><summary>Rappel</summary><div class="in">
+        <math display="block"><msub><mi>t</mi><mtext>Welch</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mn>2</mn></msub><mo stretchy="false">|</mo></mrow><msqrt><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow></msqrt></mfrac><mspace width="1em"/><mi>ν</mi><mo>=</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><mfrac><msup><mi>a</mi><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>+</mo><mfrac><msup><mi>b</mi><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></mfrac></math>
+        <ul><li>a = s₁²/n₁ ; b = s₂²/n₂ ; ν (Welch-Satterthwaite) n'est en général pas entier : à la main, on prend l'entier inférieur.</li><li>Tableur : TEST.STUDENT(série1 ; série2 ; 2 ; 3). De nombreux logiciels (dont R) utilisent Welch par défaut.</li></ul>
+      </div></details>
+      <div class="carte">
+        <div class="ech" data-ech="w-a" data-nom="Méthode 1"></div>
+        <div class="ech" data-ech="w-b" data-nom="Méthode 2"></div>
+        <div class="ligne">
+          <div><label for="w-e">EMA ± entre méthodes (facultatif)</label><input type="text" id="w-e" inputmode="decimal" placeholder="—"></div>
+          <div><label for="w-c">Confiance</label><select id="w-c" class="conf"></select></div>
+        </div>
+        <div class="btns"><button class="btn" type="button" id="w-ex">Exemple</button><button class="btn leg" type="button" id="w-raz">Effacer</button></div>
+      </div>
+    </div>
+    <div class="carte"><div class="res-t"><h3>Résultat</h3><span class="btns" style="margin:0"><button class="btn" type="button" data-exp="s-welch">Exporter (.txt)</button><button class="btn leg" type="button" data-cop="s-welch">Copier le compte rendu</button></span></div><div id="w-o"></div></div>
+  </div></div>
+
+  <div class="sous" id="s-uref"><h3 class="st">Biais quand l'incertitude de la référence n'est pas négligeable</h3>
+  <p class="but">Le cours considère x<sub>ref</sub> comme exacte. Si l'incertitude du certificat n'est pas négligeable devant s/√n, on l'intègre à l'incertitude du biais.</p>
+  <div class="outil">
+    <div>
+      <details class="rappel" open><summary>Rappel</summary><div class="in">
+        <math display="block"><mi>u</mi><mo stretchy="false">(</mo><mtext>biais</mtext><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mfrac><msup><mi>s</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>+</mo><msup><mi>u</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>x</mi><mtext>ref</mtext></msub><mo stretchy="false">)</mo></mrow></msqrt><mspace width="1em"/><msub><mi>t</mi><mtext>calc</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">|</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><msub><mi>x</mi><mtext>ref</mtext></msub><mo stretchy="false">|</mo></mrow><mrow><mi>u</mi><mo stretchy="false">(</mo><mtext>biais</mtext><mo stretchy="false">)</mo></mrow></mfrac></math>
+        <ul><li>u(x<sub>ref</sub>) = U/k du certificat (souvent k = 2).</li><li>Degrés de liberté effectifs par Welch-Satterthwaite (la référence compte pour ν infini).</li><li>Négligeable si u(x<sub>ref</sub>) &lt; ⅓ de s/√n environ.</li></ul>
+      </div></details>
+      <div class="carte">
+        <div class="ech" data-ech="u-a" data-nom="Résultats (MRC)"></div>
+        <div class="ligne">
+          <div><label for="u-r">Valeur de référence x<sub>ref</sub></label><input type="text" id="u-r" inputmode="decimal"></div>
+          <div><label for="u-ur">Incertitude du certificat</label><input type="text" id="u-ur" inputmode="decimal"></div>
+          <div><label for="u-urt">Donnée sous forme</label><select id="u-urt"><option value="2">U élargie, k = 2</option><option value="1">u type</option></select></div>
+        </div>
+        <div class="ligne">
+          <div><label for="u-e">EMA ± (facultatif)</label><input type="text" id="u-e" inputmode="decimal" placeholder="—"></div>
+          <div><label for="u-eu">EMA en</label><select id="u-eu"><option value="pc">% de la référence</option><option value="abs">unité de mesure</option></select></div>
+          <div><label for="u-c">Confiance</label><select id="u-c" class="conf"></select></div>
+        </div>
+        <div class="btns"><button class="btn" type="button" id="u-ex">Exemple</button><button class="btn leg" type="button" id="u-raz">Effacer</button></div>
+      </div>
+    </div>
+    <div class="carte"><div class="res-t"><h3>Résultat</h3><span class="btns" style="margin:0"><button class="btn" type="button" data-exp="s-uref">Exporter (.txt)</button><button class="btn leg" type="button" data-cop="s-uref">Copier le compte rendu</button></span></div><div id="u-o"></div></div>
+  </div></div>
+
+  <div class="sous" id="s-gd"><h3 class="st">Deux valeurs suspectes : test de Grubbs double (ISO 5725-2)</h3>
+  <p class="but">Quand deux valeurs extrêmes sont suspectes, l'une peut masquer l'autre au test simple. Le test double examine les deux plus grandes et les deux plus petites valeurs.</p>
+  <div class="outil">
+    <div>
+      <details class="rappel" open><summary>Rappel</summary><div class="in">
+        <math display="block"><msub><mi>G</mi><mtext>double</mtext></msub><mo>=</mo><mfrac><msubsup><mi>S</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>n</mi></mrow><mn>2</mn></msubsup><msubsup><mi>S</mi><mn>0</mn><mn>2</mn></msubsup></mfrac></math>
+        <ul><li>S₀² = Σ(x<sub>i</sub> − x̄)² sur toutes les valeurs ; S²<sub>n−1,n</sub> = même somme sans les deux plus grandes (ou les deux plus petites).</li><li>Une <b>petite</b> valeur de G signale la paire : paire suspecte si G &lt; G<sub>crit</sub>.</li><li>Procédure ISO 5725-2 : test simple d'abord ; s'il ne détecte rien, test double. Seuil 5 % seul franchi : valeur <b>isolée</b> ; seuil 1 % franchi : valeur <b>aberrante</b>.</li></ul>
+      </div></details>
+      <div class="carte">
+        <div class="champ"><label for="gd-x">Série de résultats</label><textarea id="gd-x"></textarea><div class="aide" id="gd-a"></div></div>
+        <div class="ligne"><div><label for="gd-r">Risque α</label><select id="gd-r"><option value="0.05" selected>5 %</option><option value="0.01">1 %</option></select></div></div>
+        <div class="btns"><button class="btn" type="button" id="gd-ex">Exemple (masquage)</button><button class="btn leg" type="button" id="gd-raz">Effacer</button></div>
+      </div>
+    </div>
+    <div class="carte"><div class="res-t"><h3>Résultat</h3><span class="btns" style="margin:0"><button class="btn" type="button" data-exp="s-gd">Exporter (.txt)</button><button class="btn leg" type="button" data-cop="s-gd">Copier le compte rendu</button></span></div><div id="gd-o"></div></div>
+  </div></div>
 </section>
 
 <p class="pied">BTSa ANABIOTEC · M6 · Statistique appliquée — P. Robic</p>
@@ -540,11 +615,13 @@ function cas(sig,lo,hi,E){var dans=lo>=-E&&hi<=E,dehors=lo>E||hi<-E;
   if(sig)return ['mid','Significatif, acceptabilité non démontrée','l\'IC déborde de ± EMA'];
   if(dans)return ['ok','Non significatif et acceptable (cas ③)','l\'IC reste dans ± EMA'];
   return ['mid','Non significatif, mais étude insuffisante (cas ④)','l\'IC déborde de ± EMA : faire plus de mesures'];}
-function biais(){var o=ECH['bi-a'].get(),ref=num($('bi-r').value),c=+$('bi-c').value,ema=num($('bi-e').value),out=$('bi-o');
+function biais(){biaisCore({a:'bi-a',r:'bi-r',c:'bi-c',e:'bi-e',eu:'bi-eu',o:'bi-o'});}
+function biaisU(){biaisCore({a:'u-a',r:'u-r',c:'u-c',e:'u-e',eu:'u-eu',o:'u-o',ur:'u-ur',urt:'u-urt'});}
+function biaisCore(K){var o=ECH[K.a].get(),ref=num($(K.r).value),c=+$(K.c).value,ema=num($(K.e).value),out=$(K.o);
   if(!o.ok||isNaN(o.m)){out.innerHTML=vide('Saisissez les résultats obtenus sur le matériau de référence.');return;}
   if(isNaN(ref)){out.innerHTML=vide('Saisissez la valeur de référence x<sub>ref</sub>.');return;}
   if(!(o.s>0)){out.innerHTML=vide('Écart-type nul (toutes les valeurs identiques) : le test ne peut pas être calculé.');return;}
-  var d=o.d,urv=num($('bi-ur').value),kref=+$('bi-urt').value,ur=urv>0?urv/kref:0,um=o.s/Math.sqrt(o.n),ub=Math.sqrt(um*um+ur*ur),nu=ur>0?Math.pow(ub,4)/(Math.pow(um,4)/(o.n-1)):o.n-1,t=tBi(c,nu),h=t*ub,b=o.m-ref,tc=Math.abs(b)/ub,sig=tc>t,p=pT(tc,nu),al=pc(1-c),nuT=ur>0?f(nu,1):String(nu);
+  var d=o.d,urv=K.ur?num($(K.ur).value):NaN,kref=K.ur?+$(K.urt).value:1,ur=urv>0?urv/kref:0,um=o.s/Math.sqrt(o.n),ub=Math.sqrt(um*um+ur*ur),nu=ur>0?Math.pow(ub,4)/(Math.pow(um,4)/(o.n-1)):o.n-1,t=tBi(c,nu),h=t*ub,b=o.m-ref,tc=Math.abs(b)/ub,sig=tc>t,p=pT(tc,nu),al=pc(1-c),nuT=ur>0?f(nu,1):String(nu);
   var html='<div class="kpis">'+kpi('x̄',f(o.m,d))+kpi('s',f(o.s,d+1))+kpi('Biais x̄ − x<sub>ref</sub>',f(b,d))+kpi('Biais relatif',ref?f(100*b/ref,2)+' %':'—')+kpi('t calc / t lu',f(tc,2)+' / '+f(t,2))+kpi('Valeur p',fp(p))+'</div>';
   if(ur>0){html+=etapes(['u(x̄) = s/√n = '+f(o.s,d+1)+' / √'+o.n+' = '+f(um,d+1)+' ; u(x<sub>ref</sub>) = '+f(urv,d+1)+(kref===2?' / 2 = ':' = ')+f(ur,d+1),
     'u(biais) = √('+f(um,d+1)+'² + '+f(ur,d+1)+'²) = '+f(ub,d+1)+' ; ν<sub>eff</sub> (Welch-Satterthwaite) = '+nuT+' → t = '+f(t,2),
@@ -552,17 +629,20 @@ function biais(){var o=ECH['bi-a'].get(),ref=num($('bi-r').value),c=+$('bi-c').v
     html+=verdict(ur<um/3?'info':'mid',ur<um/3?'u(x<sub>ref</sub>) est inférieure au tiers de u(x̄) : elle est négligeable, l\'hypothèse « x<sub>ref</sub> exacte » aurait suffi.':'u(x<sub>ref</sub>) n\'est pas négligeable devant u(x̄) ('+f(ur/um,2)+' fois) : l\'ignorer aurait rendu le test trop sévère.');}
   else{html+=etapes(['|x̄ − x<sub>ref</sub>| = '+f(Math.abs(b),d)+(sig?' &gt; ':' ≤ ')+'t·s/√n = '+f(t,2)+' × '+f(o.s,d+1)+' / √'+o.n+' = '+f(h,d),
     'ou t<sub>calc</sub> = '+f(Math.abs(b),d)+' × √'+o.n+' / '+f(o.s,d+1)+' = <b>'+f(tc,2)+'</b>'+(sig?' &gt; ':' ≤ ')+'t('+nu+') = '+f(t,2),'IC du biais : '+f(b,d)+' ± '+f(h,d)+', soit de '+f(b-h,d)+' à '+f(b+h,d)]);
-    html+=verdict('info','Hypothèse : x<sub>ref</sub> est considérée comme exacte (incertitude négligeable devant s/√n = '+f(um,d+1)+'). Si ce n\'est pas le cas, renseignez son incertitude.');}
+    html+=verdict('info','Hypothèse : x<sub>ref</sub> est considérée comme exacte (incertitude négligeable devant s/√n = '+f(um,d+1)+'). '+(K.ur?'Renseignez son incertitude pour la prendre en compte.':'Si ce n\'est pas le cas, voir l\'onglet « Pour aller plus loin ».')+'');}
   html+=vStat(sig,ema>0,'<b>biais significatif</b> au risque '+al+' : la méthode '+(b<0?'sous-estime':'surestime')+' la valeur de référence.','<b>biais non significatif</b> au risque '+al+' : les données ne permettent pas de mettre en évidence un biais.');
   var txt=(sig?'Le biais de '+f(b,d)+' ('+f(100*b/ref,1)+' %) est significatif':'Le biais de '+f(b,d)+' n\'est pas significatif')+' au risque '+al+' (t calculé = '+f(tc,2)+(sig?' > ':' ≤ ')+f(t,2)+', ν = '+nuT+(ur>0?', incertitude de la référence prise en compte : u(x_ref) = '+f(ur,d+1):', valeur de référence considérée comme exacte')+').',band=null;
-  if(ema>0){var E=$('bi-eu').value==='pc'?Math.abs(ref)*ema/100:ema,k=cas(sig,b-h,b+h,E);band=[ref-E,ref+E];
+  if(ema>0){var E=$(K.eu).value==='pc'?Math.abs(ref)*ema/100:ema,k=cas(sig,b-h,b+h,E);band=[ref-E,ref+E];
     html+=vEMA(k,'EMA = ± '+f(E,d)+' ; IC du biais de '+f(b-h,d)+' à '+f(b+h,d)+' : '+k[2]+'.');
     txt+=' L\'IC du biais (de '+f(b-h,d)+' à '+f(b+h,d)+') comparé à l\'EMA de ± '+f(E,d)+' : '+k[1].toLowerCase()+'.';}
   html+=concl(txt);
   html+=plot({dots:o.x,rows:[{lo:o.m-h,hi:o.m+h,pt:o.m,c:'#9f1239',label:ur>0?'x̄ ± t·u(biais)':'x̄ ± t·s/√n'}],refs:[{v:ref,label:'x<tspan baseline-shift="sub" font-size="9">ref</tspan>'}],band:band,bandLabel:'x<tspan baseline-shift="sub" font-size="9">ref</tspan> ± EMA',unit:'résultats, IC de la moyenne et valeur de référence',aria:'Recherche de biais'});
   out.innerHTML=html;}
-$('p-biais').addEventListener('m6maj',biais);['bi-r','bi-c','bi-e','bi-eu','bi-ur','bi-urt'].forEach(function(i){$(i).addEventListener('input',biais)});
-exBtns('p-biais',function(){ECH['bi-a'].set([0.112,0.118,0.115,0.119,0.116]);$('bi-r').value='0,123';$('bi-ur').value='';$('bi-e').value='2';$('bi-eu').value='pc';biais();},function(){ECH['bi-a'].set(null);$('bi-r').value='';$('bi-ur').value='';$('bi-e').value='';biais();});biais();
+$('p-biais').addEventListener('m6maj',biais);['bi-r','bi-c','bi-e','bi-eu'].forEach(function(i){$(i).addEventListener('input',biais)});
+$('s-uref').addEventListener('m6maj',biaisU);['u-r','u-ur','u-urt','u-c','u-e','u-eu'].forEach(function(i){$(i).addEventListener('input',biaisU)});
+$('u-ex').onclick=function(){ECH['u-a'].set([0.112,0.118,0.115,0.119,0.116]);$('u-r').value='0,123';$('u-ur').value='0,004';$('u-urt').value='2';$('u-e').value='5';$('u-eu').value='pc';biaisU();};
+$('u-raz').onclick=function(){ECH['u-a'].set(null);$('u-r').value='';$('u-ur').value='';$('u-e').value='';biaisU();};
+exBtns('p-biais',function(){ECH['bi-a'].set([0.112,0.118,0.115,0.119,0.116]);$('bi-r').value='0,123';$('bi-e').value='2';$('bi-eu').value='pc';biais();},function(){ECH['bi-a'].set(null);$('bi-r').value='';$('bi-e').value='';biais();});biais();
 
 /* ================= Test F ================= */
 function testF(A,B,c,q){var al=1-c,res={};
@@ -621,11 +701,14 @@ function tOut(){var c=+$('t-c').value,al=pc(1-c),out=$('t-o'),app=R.querySelecto
     txt='Test t apparié ('+n1+' − '+n2+') sur '+n+' échantillons : t = '+f(tc,2)+(sig?' > ':' ≤ ')+f(t,2)+' (ν = '+nu+') : '+(sig?'la différence entre les deux méthodes est significative au risque '+al+' (écart moyen '+f(md,dc)+').':'la différence n\'est pas significative au risque '+al+'.');
     var bandA=null;if(Ea>0){var ka=cas(sig,md-h,md+h,Ea);bandA=[-Ea,Ea];html+=vEMA(ka,'EMA = ± '+f(Ea,dc)+' ; IC de l\'écart moyen d̄ de '+f(md-h,dc)+' à '+f(md+h,dc)+' : '+ka[2]+'.');txt+=' L\'IC de l\'écart moyen (de '+f(md-h,dc)+' à '+f(md+h,dc)+') comparé à l\'EMA de ± '+f(Ea,dc)+' : '+ka[1].toLowerCase()+'.';}
     out.innerHTML=html+concl(txt)+plot({rows:[{lo:md-h,hi:md+h,pt:md,c:'#1e3a5f',label:'d̄ ± t·s/√n'}],dots:dd,refs:[{v:0,label:'écart nul',c:'#475569'}],band:bandA,unit:'écarts entre méthodes (points) et IC de l\'écart moyen',aria:'Test apparié'});return;}
-  var A=ECH['t-a'].get(),B=ECH['t-b'].get(),E=num($('t-e').value);
+  tInd({a:'t-a',b:'t-b',e:'t-e',c:'t-c',o:'t-o',ch:'auto',prog:true});}
+function tInd(K){  var A=ECH[K.a].get(),B=ECH[K.b].get(),E=num($(K.e).value),c=+$(K.c).value,al=pc(1-c),out=$(K.o),html='',txt='';
   if(!A.ok||!B.ok||isNaN(A.m)||isNaN(B.m)){out.innerHTML=vide('Saisissez les deux séries (ou x̄, s et n pour chacune).');return;}
   if(!(A.s>0&&B.s>0)){out.innerHTML=vide('Un écart-type est nul (valeurs identiques) : le test F et le test t ne peuvent pas être calculés.');return;}
-  var Fr=testF(A,B,0.95,'bi'),ch=$('t-ch').value,welch=ch==='w'||(ch==='auto'&&Fr.sig),D=A.m-B.m,dc=Math.max(A.d,B.d),tc,nu,t,h,lab,et=[];
-  et.push('<b>① Test F</b> (bilatéral, 5 %'+(ch==='auto'?'':', à titre indicatif')+') : F = '+f(Fr.F,2)+(Fr.sig?' > ':' ≤ ')+'F<sub>crit</sub>('+Fr.v1+' ; '+Fr.v2+') = '+fT(Fr.Fc)+' → '+(Fr.sig?'variances significativement différentes':'pas de différence significative entre les variances (ce qui ne prouve pas leur égalité)')+(ch==='auto'?' → '+(welch?'Welch':'t groupé'):ch==='w'?' ; Welch est utilisé dans tous les cas':' ; t groupé imposé'));
+  var Fr=testF(A,B,0.95,'bi'),ch=K.ch,welch=ch==='w'||(ch==='auto'&&Fr.sig),D=A.m-B.m,dc=Math.max(A.d,B.d),tc,nu,t,h,lab,et=[];
+  et.push('<b>① Test F</b> (bilatéral, 5 %'+(K.prog?'':', à titre indicatif')+') : F = '+f(Fr.F,2)+(Fr.sig?' > ':' ≤ ')+'F<sub>crit</sub>('+Fr.v1+' ; '+Fr.v2+') = '+fT(Fr.Fc)+' → '+(Fr.sig?'variances significativement différentes':'pas de différence significative entre les variances (ce qui ne prouve pas leur égalité)')+(K.prog?(welch?'':' → test t groupé applicable'):' ; Welch est utilisé dans tous les cas'));
+  if(welch&&K.prog){html='<div class="kpis">'+kpi('F',f(Fr.F,2))+kpi('F crit ('+Fr.v1+' ; '+Fr.v2+')',fT(Fr.Fc))+'</div>'+etapes(et)+verdict('mid','<b>Le test t groupé n\'est pas applicable</b> : les variances sont significativement différentes. On ne peut pas conclure sur l\'égalité des moyennes avec ce test.<p><button class="btn" type="button" data-welch="1">Pour aller plus loin : test de Welch avec ces données</button></p>');
+    out.innerHTML=html+concl('Test F : F = '+f(Fr.F,2)+' > F crit('+Fr.v1+' ; '+Fr.v2+') = '+fT(Fr.Fc)+' : les variances sont significativement différentes ; le test t groupé n\'est pas applicable, on ne conclut pas sur l\'égalité des moyennes avec ce test.');return;}
   if(!welch){var sg=Math.sqrt(((A.n-1)*A.s*A.s+(B.n-1)*B.s*B.s)/(A.n+B.n-2)),k=Math.sqrt((A.n+B.n)/(A.n*B.n));nu=A.n+B.n-2;tc=Math.abs(D)/(sg*k);t=tBi(c,nu);h=t*sg*k;lab='t groupé';
     et.push('<b>② s<sub>groupé</sub></b> = √[('+(A.n-1)+' × '+f(A.s,A.d+1)+'² + '+(B.n-1)+' × '+f(B.s,B.d+1)+'²) / '+nu+'] = '+f(sg,dc+1));
     et.push('<b>③ t<sub>calc</sub></b> = '+f(Math.abs(D),dc)+' / ('+f(sg,dc+1)+' × √('+(A.n+B.n)+'/'+(A.n*B.n)+')) = <b>'+f(tc,2)+'</b> ; t('+nu+') = '+f(t,2));}
@@ -634,14 +717,22 @@ function tOut(){var c=+$('t-c').value,al=pc(1-c),out=$('t-o'),app=R.querySelecto
     et.push('<b>③ ν</b> (Welch-Satterthwaite) = '+f(nu,1)+' ; t lu = '+f(t,2)+' (le tableur : TEST.STUDENT, type 3)');}
   var sig=tc>t,p=pT(tc,nu);et.push('IC de la différence : '+f(D,dc)+' ± '+f(h,dc)+', soit de '+f(D-h,dc)+' à '+f(D+h,dc));
   html='<div class="kpis">'+kpi('x̄ '+A.nom,f(A.m,A.d))+kpi('x̄ '+B.nom,f(B.m,B.d))+kpi('Δ = x̄₁ − x̄₂',f(D,dc))+kpi(lab,f(tc,2))+kpi('t lu (ν = '+(welch?f(nu,1):nu)+')',f(t,2))+kpi('Valeur p',fp(p))+'</div>'+etapes(et);
-  if(ch==='g'&&Fr.sig)html+=verdict('mid','Le test F trouve des variances significativement différentes : le t groupé n\'est pas adapté, préférez Welch.');
+  if(false)html+=verdict('mid','Le test F trouve des variances significativement différentes : le t groupé n\'est pas adapté, préférez Welch.');
   html+=vStat(sig,E>0,'<b>différence significative</b> au risque '+al+' : '+(D>0?A.nom:B.nom)+' donne des résultats plus élevés.','<b>différence non significative</b> au risque '+al+'. Cela ne prouve pas l\'égalité des deux moyennes.','info');
-  txt=(ch==='w'?'Test de Welch (égalité des variances non supposée)':ch==='g'?'Test t groupé (variances supposées égales'+(Fr.sig?', alors que le test F les trouve différentes':'')+')':(Fr.sig?'Les variances diffèrent (F = '+f(Fr.F,2)+' > '+fT(Fr.Fc)+'), test de Welch':'Pas de différence significative entre les variances (F = '+f(Fr.F,2)+' ≤ '+fT(Fr.Fc)+'), test t groupé'))+' ; '+lab+' = '+f(tc,2)+(sig?' > ':' ≤ ')+f(t,2)+' : '+(sig?'la différence entre les moyennes ('+f(D,dc)+') est significative au risque '+al+'.':'la différence entre les moyennes n\'est pas significative au risque '+al+'.');
+  txt=(ch==='w'?'Test de Welch (égalité des variances non supposée)':false?'Test t groupé (variances supposées égales'+(Fr.sig?', alors que le test F les trouve différentes':'')+')':(Fr.sig?'Les variances diffèrent (F = '+f(Fr.F,2)+' > '+fT(Fr.Fc)+'), test de Welch':'Pas de différence significative entre les variances (F = '+f(Fr.F,2)+' ≤ '+fT(Fr.Fc)+'), test t groupé'))+' ; '+lab+' = '+f(tc,2)+(sig?' > ':' ≤ ')+f(t,2)+' : '+(sig?'la différence entre les moyennes ('+f(D,dc)+') est significative au risque '+al+'.':'la différence entre les moyennes n\'est pas significative au risque '+al+'.');
   var band=null;if(E>0){var kk=cas(sig,D-h,D+h,E);band=[-E,E];html+=vEMA(kk,'EMA = ± '+f(E,dc)+' ; IC de la différence de '+f(D-h,dc)+' à '+f(D+h,dc)+' : '+kk[2]+'.');txt+=' Comparé à l\'EMA de ± '+f(E,dc)+' : '+kk[1].toLowerCase()+'.';}
   out.innerHTML=html+concl(txt)+plot({rows:[{lo:D-h,hi:D+h,pt:D,c:'#1e3a5f',label:'Δ ± demi-largeur'}],refs:[{v:0,label:'Δ = 0',c:'#475569'}],band:band,unit:'différence des moyennes et son IC',aria:'Comparaison de deux moyennes'});}
-$('p-t').addEventListener('m6maj',tOut);['t-ch','t-e','t-c'].forEach(function(i){$(i).addEventListener('input',tOut)});
+$('p-t').addEventListener('m6maj',tOut);['t-e','t-c'].forEach(function(i){$(i).addEventListener('input',tOut)});
 $('t-ex').onclick=function(){if(R.querySelector('input[name="t-mode"]:checked').value==='app'){$('t-n1').value='Méthode officielle';$('t-n2').value='Méthode rapide';setApp([['Sol 1','2,31','2,25'],['Sol 2','1,87','1,80'],['Sol 3','3,05','2,96'],['Sol 4','2,62','2,58'],['Sol 5','1,44','1,41'],['Sol 6','2,98','2,87'],['Sol 7','2,10','2,08'],['Sol 8','2,56','2,47']]);}
-  else{ECH['t-a'].set([35.8,36.9,35.2,36.6,35.5,37.0]);ECH['t-b'].set([36.42,36.51,36.38,36.47,36.55,36.44]);$('t-ch').value='w';}tOut();};
+  else{ECH['t-a'].set([35.8,36.9,35.2,36.6,35.5,37.0]);ECH['t-a'].set([7.85,7.98,7.71,7.92,7.79]);ECH['t-b'].set([8.03,8.10,7.95,8.12,7.98,8.00]);}tOut();};
+function welchOut(){tInd({a:'w-a',b:'w-b',e:'w-e',c:'w-c',o:'w-o',ch:'w',prog:false});}
+$('s-welch').addEventListener('m6maj',welchOut);['w-e','w-c'].forEach(function(i){$(i).addEventListener('input',welchOut)});
+$('w-ex').onclick=function(){ECH['w-a'].set([35.8,36.9,35.2,36.6,35.5,37.0]);ECH['w-b'].set([36.42,36.51,36.38,36.47,36.55,36.44]);welchOut();};
+$('w-raz').onclick=function(){ECH['w-a'].set(null);ECH['w-b'].set(null);$('w-e').value='';welchOut();};
+R.addEventListener('click',function(e){var b=e.target.closest('[data-welch]');if(!b)return;var tr=function(src,dst){var el=ECH[src].el,res=el.classList.contains('res');
+    if(res)ECH[dst].set({m:el.querySelector('[data-k=m]').value,s:el.querySelector('[data-k=s]').value,n:el.querySelector('[data-k=n]').value});else ECH[dst].set(serie(el.querySelector('textarea').value).v);
+    ECH[dst].el.querySelector('.nom').value=el.querySelector('.nom').value;};
+  tr('t-a','w-a');tr('t-b','w-b');$('w-e').value=$('t-e').value;$('w-c').value=$('t-c').value;Q('#s-welch .ech textarea').forEach(function(t){t.dispatchEvent(new Event('input'))});welchOut();ouvrir('plus');setTimeout(function(){$('s-welch').scrollIntoView({behavior:'smooth'})},60);});
 $('t-raz').onclick=function(){ECH['t-a'].set(null);ECH['t-b'].set(null);setApp();$('t-n1').value='Méthode 1';$('t-n2').value='Méthode 2';$('t-e').value='';tOut();};modeT();
 
 /* ================= Grubbs ================= */
@@ -649,7 +740,7 @@ function gc(n,al){return gCrit(n,al);}
 var GD={4:[0.0000,0.0002],5:[0.0018,0.0090],6:[0.0116,0.0349],7:[0.0308,0.0708],8:[0.0563,0.1101],9:[0.0851,0.1492],10:[0.1150,0.1864],11:[0.1448,0.2213],12:[0.1738,0.2537],13:[0.2016,0.2836],14:[0.2280,0.3112],15:[0.2530,0.3367],16:[0.2767,0.3603],17:[0.2990,0.3822],18:[0.3200,0.4025],19:[0.3398,0.4214],20:[0.3585,0.4391],21:[0.3761,0.4556],22:[0.3927,0.4711],23:[0.4085,0.4857],24:[0.4234,0.4994],25:[0.4376,0.5123],26:[0.4510,0.5245],27:[0.4638,0.5360],28:[0.4759,0.5470],29:[0.4875,0.5574],30:[0.4985,0.5672],31:[0.5091,0.5766],32:[0.5192,0.5856],33:[0.5288,0.5941],34:[0.5381,0.6023],35:[0.5469,0.6101],36:[0.5554,0.6175],37:[0.5636,0.6247],38:[0.5714,0.6316],39:[0.5789,0.6382],40:[0.5862,0.6445]};
 function isoClasse(G,c5,c1,bas){var f5=bas?G<c5:G>c5,f1=bas?G<c1:G>c1;return f1?'aberrante':f5?'isolée (douteuse)':'';}
 var gInit=null,gHist=[];function gReset(){gInit=null;gHist=[];}
-function gMode(){return R.querySelector('input[name="g-mode"]:checked').value;}
+function gMode(){return 's';}
 function gOut(){var p=serie($('g-x').value),x=p.v,al=+$('g-r').value,out=$('g-o');if(gMode()==='d'){$('g-a').className='aide'+(p.bad?' err':'');$('g-a').textContent=p.bad?p.bad+' valeur(s) non reconnue(s)':(x.length?'n = '+x.length:'');gDouble(x,al);return;}
   $('g-a').className='aide'+(p.bad?' err':'');$('g-a').textContent=p.bad?p.bad+' valeur(s) non reconnue(s)':(x.length?'n = '+x.length:'');
   if(x.length<3){out.innerHTML=vide('Saisissez au moins 3 résultats.');return;}
@@ -658,19 +749,21 @@ function gOut(){var p=serie($('g-x').value),x=p.v,al=+$('g-r').value,out=$('g-o'
   var xs=x[iS],G=Math.abs(xs-m)/s,Gc=gc(n,al),dg=n===3?4:2,dgc=n===3?4:3,par=function(v,k){return v<0?'('+f(v,k)+')':f(v,k)},ab=G>Gc,rest=x.filter(function(_,i){return i!==iS}),alp=pc(al);
   var html='<div class="kpis">'+kpi('n',n)+kpi('x̄ (toutes)',f(m,d+1))+kpi('s (toutes)',f(s,d+1))+kpi('Valeur suspecte',f(xs,d))+kpi('G',f(G,dg))+kpi('G crit',f(Gc,dgc))+'</div>';
   html+=etapes(['G = |'+f(xs,d)+' − '+par(m,d+1)+'| / '+f(s,d+1)+' = <b>'+f(G,dg)+'</b>'+(ab?' &gt; ':' ≤ ')+'G<sub>crit</sub>(n = '+n+', α = '+alp+') = '+f(Gc,dgc),(ab?'Sans cette valeur : x̄ = '+f(moy(rest),d+1)+' ; s = '+f(ety(rest),d+1)+' (n = '+(n-1)+')':'')]);
-  var cl=isoClasse(G,gc(n,0.05),gc(n,0.01),false);html+=etapes(['Classement ISO 5725-2 : '+(cl?'valeur '+cl+(cl==='aberrante'?' (seuil 1 % franchi : G > '+f(gc(n,0.01),3)+')':' (seuil 5 % franchi, pas le seuil 1 % = '+f(gc(n,0.01),3)+')'):'ni isolée ni aberrante')]);
-  if(gHist.length)html+=verdict('mid','<b>Exclusions successives : prudence.</b><p>Appliquer le test de Grubbs simple plusieurs fois de suite n\'est pas une procédure validée : quand plusieurs valeurs sont suspectes, l\'une peut en masquer une autre (effet de masquage). Utilisez le <b>test de Grubbs double</b> (bouton ci-dessous) ou le test ESD généralisé de Rosner.</p><p><button class="btn" type="button" data-gdouble="init">Appliquer le test double aux données initiales</button></p>');
-  if(!ab&&n>=4&&n<=40)html+=verdict('info','Procédure ISO 5725-2 : le test simple ne détecte rien, appliquez maintenant le test double (deux plus grandes et deux plus petites valeurs).<p><button class="btn" type="button" data-gdouble="1">Appliquer le test de Grubbs double</button></p>');
+  
+  if(gHist.length)html+=verdict('mid','<b>Exclusions successives : prudence.</b><p>Appliquer le test de Grubbs simple plusieurs fois de suite n\'est pas une procédure validée : quand plusieurs valeurs sont suspectes, l\'une peut en masquer une autre (effet de masquage). Revenez aux données initiales.</p><p><button class="btn" type="button" data-gdouble="init">Pour aller plus loin : test de Grubbs double sur les données initiales</button></p>');
+
   html+=ab?verdict('ko','<b>'+f(xs,d)+' est détectée comme aberrante</b> au risque '+alp+'. Rechercher la cause avant de l\'écarter, et tracer l\'exclusion.'+(n-1>=3?'<p><button class="btn" type="button" id="g-ret">Retirer '+f(xs,d)+' (cause identifiée) et examiner la valeur suivante</button></p>':'')):verdict('ok','<b>Aucune valeur aberrante détectée</b> au risque '+alp+' : on conserve toutes les valeurs.');
+  if(!ab&&n>=4&&n<=40&&!gHist.length)html+='<div class="aide" style="margin-top:8px">Deux valeurs extrêmes vous paraissent suspectes ? Le test simple peut être masqué. <button class="btn leg" type="button" data-gdouble="1">Pour aller plus loin : test de Grubbs double</button></div>';
   if(n===3)html+=verdict('mid','Avec n = 3, G ne peut pas dépasser 2/√3 ≈ 1,1547 et G<sub>crit</sub> ≈ '+f(Gc,4)+' : le test est presque inopérant, refaire des mesures.');
   html+=concl('Test de Grubbs : G = '+f(G,dg)+(ab?' > ':' ≤ ')+'G crit = '+f(Gc,dgc)+' (n = '+n+') : '+(ab?'la valeur '+f(xs,d)+' est détectée comme aberrante au risque '+alp+'.':'aucune valeur aberrante détectée au risque '+alp+' ; toutes les valeurs sont conservées.')+(gHist.length?' Valeur(s) déjà exclue(s) : '+gHist.map(function(h){return f(h.v,h.d)}).join(' ; ')+' (données initiales : n = '+gHist[0].n+').':''));
   html+=plot({dots:x.map(function(v,i){return {v:v,c:i===iS?(ab?'#9f1239':'#b45309'):'#64748b'}}),rows:[{lo:m-s,hi:m+s,pt:m,c:'#94a3b8',label:'x̄ ± s'}],unit:'résultats (valeur la plus éloignée en couleur)',aria:'Test de Grubbs'});
   if(gHist.length){html+='<div class="etapes"><div><b>Historique des exclusions</b> — données initiales : n = '+gHist[0].n+'</div>'+gHist.map(function(h,i){return '<div>'+(i+1)+'. '+f(h.v,h.d)+' retirée : G = '+f(h.G,2)+' &gt; G<sub>crit</sub>(n = '+h.n+') = '+f(h.Gc,3)+'</div>'}).join('')+'<div><button class="btn" type="button" id="g-init">Revenir aux données initiales</button></div></div>';}
   out.innerHTML=html;var rb=$('g-ret');if(rb)rb.onclick=function(){if(gInit===null)gInit=$('g-x').value;gHist.push({v:xs,d:d,G:G,Gc:Gc,n:n});$('g-x').value=rest.map(stock).join(' ; ');gOut();};
   var ri=$('g-init');if(ri)ri.onclick=function(){$('g-x').value=gInit;gReset();gOut();};}
-R.addEventListener('click',function(e){var b=e.target.closest('[data-gdouble]');if(!b)return;if(b.dataset.gdouble==='init'&&gInit!==null){$('g-x').value=gInit;}gReset();R.querySelector('input[name="g-mode"][value="d"]').checked=true;gOut();});
-Q('input[name="g-mode"]').forEach(function(r){r.addEventListener('change',function(){gReset();gOut();})});
-function gDouble(x,al){var out=$('g-o'),n=x.length,alp=pc(al);
+R.addEventListener('click',function(e){var b=e.target.closest('[data-gdouble]');if(!b)return;$('gd-x').value=gInit!==null?gInit:$('g-x').value;gdOut();ouvrir('plus');setTimeout(function(){$('s-gd').scrollIntoView({behavior:'smooth'})},60);});
+function gdOut(){var p=serie($('gd-x').value);$('gd-a').className='aide'+(p.bad?' err':'');$('gd-a').textContent=p.bad?p.bad+' valeur(s) non reconnue(s)':(p.v.length?'n = '+p.v.length:'');if(p.v.length<1){$('gd-o').innerHTML=vide('Saisissez la série de résultats.');return;}gDouble(p.v,+$('gd-r').value,$('gd-o'));}
+['gd-x','gd-r'].forEach(function(i){$(i).addEventListener('input',gdOut)});$('gd-ex').onclick=function(){$('gd-x').value='10,1 ; 10,2 ; 10,0 ; 10,1 ; 11,0 ; 10,2 ; 10,1 ; 10,0 ; 11,1 ; 10,1';gdOut();};$('gd-raz').onclick=function(){$('gd-x').value='';gdOut();};
+function gDouble(x,al,out){out=out||$('g-o');var n=x.length,alp=pc(al);
   if(n<4){out.innerHTML=vide('Le test de Grubbs double demande au moins 4 valeurs.');return;}
   if(n>40){out.innerHTML=vide('Les valeurs critiques ISO 5725-2 du test double sont tabulées jusqu\'à n = 40.');return;}
   var xs=x.slice().sort(function(a,b){return a-b}),m=moy(xs),d=decs(x),S0=xs.reduce(function(s,v){return s+(v-m)*(v-m)},0);
@@ -693,7 +786,7 @@ function gDouble(x,al){var out=$('g-o'),n=x.length,alp=pc(al);
   var sd=ety(xs);html+=plot({dots:x.map(function(v){return {v:v,c:col(v)}}),rows:[{lo:m-sd,hi:m+sd,pt:m,c:'#94a3b8',label:'x̄ ± s'}],unit:'résultats (paires extrêmes en couleur)',aria:'Test de Grubbs double'});
   out.innerHTML=html;}
 $('g-x').addEventListener('input',function(){gReset();gOut();});$('g-r').addEventListener('input',gOut);
-$('g-ex').onclick=function(){gReset();$('g-x').value=gMode()==='d'?'10,1 ; 10,2 ; 10,0 ; 10,1 ; 11,0 ; 10,2 ; 10,1 ; 10,0 ; 11,1 ; 10,1':'12,45 ; 12,51 ; 12,48 ; 12,47 ; 12,72 ; 12,50';gOut();};$('g-raz').onclick=function(){gReset();$('g-x').value='';gOut();};gOut();
+$('g-ex').onclick=function(){gReset();$('g-x').value='12,45 ; 12,51 ; 12,48 ; 12,47 ; 12,72 ; 12,50';gOut();};$('g-raz').onclick=function(){gReset();$('g-x').value='';gOut();};gOut();
 
 /* ================= Tables ================= */
 var NU=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25,30,40,60,120];
@@ -710,13 +803,13 @@ function tabF(){var bi=$('tb-ft').value==='bi',sup=bi?0.025:0.05,a=parseInt($('t
   rows.forEach(function(r){h+='<tr><th>'+r+'</th>'+cols.map(function(c){return '<td'+(c===a&&r===b?' class="hl"':'')+'>'+fT(fQ(sup,c,r))+'</td>'}).join('')+'</tr>'});
   $('tb-f').innerHTML=h+'</tbody>';$('tb-fl').textContent=(a>=1&&b>=1)?'F('+a+' ; '+b+') = '+f(fQ(sup,a,b),3)+' — '+(bi?'bilatéral, α = 5 %':'unilatéral, α = 5 %'):'';
   var c=R.querySelector('#tb-f td.hl');if(c){var t=c.closest('.tab');t.scrollTop=c.offsetTop-t.clientHeight/2;t.scrollLeft=c.offsetLeft-t.clientWidth/2;}}
-(function(){var h='<thead><tr><th rowspan="2">n</th><th colspan="2">Simple (G &gt; G<sub>crit</sub>)</th><th colspan="2">Double (G &lt; G<sub>crit</sub>)</th></tr><tr><th>5 %</th><th>1 %</th><th>5 %</th><th>1 %</th></tr></thead><tbody>';for(var n=3;n<=40;n++)h+='<tr><th>'+n+'</th><td>'+f(gc(n,0.05),3)+'</td><td>'+f(gCrit(n,0.01),3)+'</td><td>'+(GD[n]?f(GD[n][1],4):'—')+'</td><td>'+(GD[n]?f(GD[n][0],4):'—')+'</td></tr>';$('tb-g').innerHTML=h+'</tbody>';})();
+(function(){var h='<thead><tr><th rowspan="2">n</th><th colspan="2">Simple (G &gt; G<sub>crit</sub>)</th><th colspan="2">Double* (G &lt; G<sub>crit</sub>)</th></tr><tr><th>5 %</th><th>1 %</th><th>5 %</th><th>1 %</th></tr></thead><tbody>';for(var n=3;n<=40;n++)h+='<tr><th>'+n+'</th><td>'+f(gc(n,0.05),3)+'</td><td>'+f(gCrit(n,0.01),3)+'</td><td>'+(GD[n]?f(GD[n][1],4):'—')+'</td><td>'+(GD[n]?f(GD[n][0],4):'—')+'</td></tr>';$('tb-g').innerHTML=h+'</tbody>';})();
 $('tb-n').addEventListener('input',tabT);['tb-ft','tb-1','tb-2'].forEach(function(i){$(i).addEventListener('input',tabF)});tabT();tabF();
 
-var lastW=VW();window.addEventListener('resize',function(){if(VW()!==lastW){lastW=VW();ic();biais();tOut();gOut();}});
+var lastW=VW();window.addEventListener('resize',function(){if(VW()!==lastW){lastW=VW();ic();biais();tOut();gOut();welchOut();biaisU();gdOut();}});
 
 /* ================= Tout recalculer ================= */
-function toutCalculer(){ic();nb();biais();fOut();modeT();gOut();tabT();tabF();}
+function toutCalculer(){ic();nb();biais();fOut();modeT();gOut();tabT();tabF();welchOut();biaisU();gdOut();}
 
 /* ================= Sauvegarde locale ================= */
 var CLE='stat-m6-boite-v2',ongletCourant=function(){var b=tabs.filter(function(x){return x.getAttribute('aria-selected')==='true'})[0];return b?b.dataset.p:'choisir';};
@@ -749,8 +842,8 @@ var razT=null;$('m6-raz').addEventListener('click',function(){var b=this;
 /* ================= Compte rendu : export et copie ================= */
 function valeurChamp(el){if(el.tagName==='SELECT')return el.options[el.selectedIndex]?el.options[el.selectedIndex].text:'';return el.value.trim();}
 function visible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);}
-function compteRendu(pid){var P=$('p-'+pid),gauche=P.querySelector('.outil > div'),out=P.querySelector('.res-t').nextElementSibling,L=[],d=new Date();
-  L.push('STATISTIQUE APPLIQUÉE — '+P.querySelector('h2').textContent.toUpperCase());L.push('Compte rendu du '+d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));L.push('');
+function compteRendu(pid){var P=$('p-'+pid)||$(pid),gauche=P.querySelector('.outil > div'),out=P.querySelector('.res-t').nextElementSibling,L=[],d=new Date();
+  L.push('STATISTIQUE APPLIQUÉE — '+P.querySelector('h2,h3.st').textContent.toUpperCase()+(P.classList.contains('sous')?' (hors programme)':''));L.push('Compte rendu du '+d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));L.push('');
   L.push('DONNÉES ET PARAMÈTRES');
   Q('input[type=radio]:checked',gauche).forEach(function(r){if(visible(r.parentNode)&&!r.closest('.ech')){var g=r.closest('.champ'),lab=g&&g.querySelector('.lab');L.push('- '+(lab?lab.textContent:'Option')+' : '+r.nextElementSibling.textContent);}});
   Q('.ech',gauche).forEach(function(el){if(!visible(el))return;var o=ECH[el.dataset.ech].get(),nom=el.querySelector('.nom').value;
