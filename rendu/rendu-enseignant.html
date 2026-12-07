@@ -304,6 +304,7 @@ var ANBSTATS = (function(){
     try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   })();
   function reglages(){ var r = lire(); return { api: window.ANB_RENDU_API || r.api || API_DEFAUT, cle: r.cle || cleLien || cleSession || '' }; }
+  (function(){ var r = lire(); if (r.api && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(r.api)) { delete r.api; ecrire(r); } })();
   function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fr(v, d){ return isFinite(v) ? Number(v).toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—'; }
   function nombre(s){ s = String(s === undefined ? '' : s).trim().replace(/\s/g,'').replace(',', '.'); return s === '' ? NaN : Number(s); }
@@ -630,7 +631,6 @@ var ANBSTATS = (function(){
     if ($('.fond-modal')) return;
     var r = reglages();
     var f = modal('<h2>Réglages</h2>' +
-      '<div class="ch"><label>Adresse du script Google (se termine par /exec)</label><input type="text" data-r="api" value="' + esc(r.api === API_DEFAUT ? '' : r.api) + '" placeholder="' + esc(API_DEFAUT) + '"></div>' +
       '<div class="ch"><label>Clé enseignant (menu « Rendu de résultats › Afficher la clé » dans la feuille)</label><input type="password" data-r="cle" value="' + esc(r.cle) + '" autocomplete="off"></div>' +
       '<div class="note">Ces réglages restent sur cet ordinateur uniquement.</div><div class="msg" data-r="msg"></div>' +
       '<div class="actions"><button class="btn sec" type="button" data-r="annuler">Fermer</button><button class="btn" type="button" data-r="ok">Enregistrer et tester</button></div>' +
@@ -638,8 +638,8 @@ var ANBSTATS = (function(){
       '<button class="btn danger" type="button" data-r="vider">Vider l\'année…</button>');
     $('[data-r="annuler"]', f).onclick = function(){ f.remove(); };
     $('[data-r="ok"]', f).onclick = function(){
-      var api = $('[data-r="api"]', f).value.trim(), cle = $('[data-r="cle"]', f).value.trim();
-      ecrire({ api: api, cle: cle });
+      var cle = $('[data-r="cle"]', f).value.trim(), r0 = lire();
+      delete r0.api; r0.cle = cle; ecrire(r0);
       var m = $('[data-r="msg"]', f); m.className = 'msg'; m.textContent = 'Test…';
       prof('etat').then(function(j){ etat = j; m.className = 'msg vert'; m.textContent = 'Connexion réussie.'; cnx(true); afficherListe(); setTimeout(function(){ f.remove(); }, 700); })
         .catch(function(e){ m.className = 'msg rouge'; m.textContent = e.message; cnx(false); });
