@@ -93,6 +93,7 @@ details.carte summary{cursor:pointer;font-weight:600;color:var(--teal-f)}
     <button class="btn danger cache" type="button" data-action="demo">🗑 Supprimer la démo</button>
     <button class="btn vert" type="button" data-action="nouvelle">+ Nouvelle séance</button>
     <button class="btn blanc" type="button" data-action="reglages" title="Réglages">⚙ Réglages</button>
+    <button class="btn blanc" type="button" data-action="deconnexion" title="Oublier le code sur cet ordinateur">⏻ Déconnexion</button>
   </div>
 </div>
 
@@ -275,7 +276,7 @@ var ANBSTATS = (function(){
   function lire(){ try { return JSON.parse(localStorage.getItem(CLE_REGLAGES) || '{}'); } catch(e){ return {}; } }
   function ecrire(o){ try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(o)); } catch(e){} }
   /* Lien personnel : …/rendu-enseignant.html#k=CLE. La partie après # n'est jamais envoyée au serveur. */
-  var cleLien = '';
+  var cleLien = '', cleSession = '';
   (function(){
     var m = /(?:^|[#&])k=([A-Za-z0-9]{10,40})/.exec(location.hash || '');
     if (!m) return;
@@ -283,7 +284,7 @@ var ANBSTATS = (function(){
     var r = lire(); r.cle = cleLien; ecrire(r);
     try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   })();
-  function reglages(){ var r = lire(); return { api: window.ANB_RENDU_API || r.api || API_DEFAUT, cle: r.cle || cleLien || '' }; }
+  function reglages(){ var r = lire(); return { api: window.ANB_RENDU_API || r.api || API_DEFAUT, cle: r.cle || cleLien || cleSession || '' }; }
   function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fr(v, d){ return isFinite(v) ? Number(v).toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—'; }
   function nombre(s){ s = String(s === undefined ? '' : s).trim().replace(/\s/g,'').replace(',', '.'); return s === '' ? NaN : Number(s); }
@@ -329,7 +330,8 @@ var ANBSTATS = (function(){
       if (choisir) ouvrirSeance(choisir);
     }).catch(function(e){
       cnx(false); $('[data-zone="seances"]').innerHTML = '<div class="msg rouge">' + esc(e.message) + '</div>';
-      if (!reglages().cle) ouvrirReglages();
+      if (!reglages().cle) ouvrirConnexion();
+      else if (e.message && /cl[ée]/i.test(e.message)) ouvrirConnexion('Code incorrect.');
     });
   }
   function titreTP(id){ var t = (etat.tps || []).filter(function(x){ return x.tp === id; })[0]; return t ? t.titre : id; }
@@ -562,6 +564,39 @@ var ANBSTATS = (function(){
     f.addEventListener('click', function(e){ if (e.target === f) f.remove(); });
     document.body.appendChild(f); return f;
   }
+  /* ---------- Accès enseignant par code ---------- */
+  function ouvrirConnexion(msg){
+    if ($('.fond-modal')) return;
+    var f = modal('<h2>Accès enseignant</h2>' +
+      '<div class="ch"><label>Code enseignant</label><input type="password" data-c="cle" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--texte);margin:4px 0 10px"><input type="checkbox" data-c="memo" style="margin-top:3px"> Mémoriser sur cet ordinateur. À cocher seulement sur ton ordinateur personnel, jamais sur un poste de TP utilisé par les étudiants.</label>' +
+      '<div class="msg' + (msg ? ' rouge' : '') + '" data-c="msg">' + esc(msg || '') + '</div>' +
+      '<div class="actions"><button class="btn" type="button" data-c="ok">Voir les résultats</button></div>' +
+      '<div class="note" style="margin-top:12px">Le code se retrouve dans la feuille « Rendu de résultats ANABIOTEC » : menu Rendu de résultats › Afficher la clé enseignant.</div>');
+    var champ = $('[data-c="cle"]', f), m = $('[data-c="msg"]', f);
+    setTimeout(function(){ champ.focus(); }, 50);
+    function valider(){
+      var cle = champ.value.replace(/\s+/g, '').toUpperCase();
+      if (!cle) { m.className = 'msg rouge'; m.textContent = 'Saisis ton code.'; return; }
+      cleSession = cle;
+      var r = lire();
+      if ($('[data-c="memo"]', f).checked) { r.cle = cle; ecrire(r); } else if (r.cle) { delete r.cle; ecrire(r); }
+      m.className = 'msg'; m.textContent = 'Vérification…';
+      prof('etat').then(function(j){ etat = j; cnx(true); afficherListe(); f.remove(); })
+        .catch(function(e){ cleSession = ''; var r2 = lire(); delete r2.cle; ecrire(r2); m.className = 'msg rouge'; m.textContent = /cl[ée]/i.test(e.message) ? 'Code incorrect.' : e.message; cnx(false); });
+    }
+    $('[data-c="ok"]', f).onclick = valider;
+    champ.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') valider(); });
+  }
+  function deconnecter(){
+    cleSession = ''; cleLien = '';
+    var r = lire(); delete r.cle; ecrire(r);
+    etat = null; actuel = null; donnees = null; clearTimeout(minuterie);
+    $('[data-zone="seances"]').innerHTML = '';
+    $('[data-zone="detail"]').innerHTML = '<div class="vide">Déconnecté. Le code n\'est plus mémorisé sur cet ordinateur.</div>';
+    cnx(false); ouvrirConnexion();
+  }
+
   function ouvrirReglages(){
     if ($('.fond-modal')) return;
     var r = reglages();
@@ -622,6 +657,7 @@ var ANBSTATS = (function(){
     var a = ev.target.closest('[data-action]'); if (!a) return;
     var act = a.dataset.action;
     if (act === 'reglages') ouvrirReglages();
+    if (act === 'deconnexion') deconnecter();
     if (act === 'demo') {
       if (!a.classList.contains('arme')) {
         a.classList.add('arme'); a.textContent = 'Cliquez encore pour supprimer la démo';
