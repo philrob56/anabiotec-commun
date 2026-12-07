@@ -64,9 +64,9 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
   <h2><span class="num">2</span>Qui êtes-vous ?</h2>
   <div class="ligne" style="align-items:flex-start">
     <div style="flex:0 0 110px"><label>Groupe</label><input type="text" data-champ="groupe" maxlength="10" autocomplete="off" spellcheck="false" placeholder="ex. 3"></div>
-    <div style="flex:1"><label>Initiales</label><input type="text" data-champ="initiales" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. PR ou PR-JD"></div>
+    <div style="flex:1"><label>Initiales</label><input type="text" data-champ="initiales" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. PR, PR-JD ou PR-JD-AL"></div>
   </div>
-  <div class="aide">En binôme, mettez les initiales des deux, séparées par un tiret.</div>
+  <div class="aide">En binôme ou en trinôme, mettez les initiales de chacun, séparées par un tiret.</div>
 </section>
 
 <section class="carte inactive" data-etape="valeurs">
@@ -172,7 +172,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     var g = groupe(), ini = initiales();
     if (!g) { m.textContent = 'Indiquez votre groupe.'; $('[data-champ="groupe"]').focus(); return; }
     if (!/^[A-Z0-9][A-Z0-9 -]{0,9}$/.test(g)) { m.textContent = 'Groupe : chiffres ou lettres seulement (ex. 3).'; return; }
-    if (!/^[A-Z]{1,4}(-[A-Z]{1,4})*$/.test(ini)) { m.textContent = 'Initiales : des lettres, par ex. PR, ou PR-JD en binôme.'; $('[data-champ="initiales"]').focus(); return; }
+    if (!/^[A-Z]{1,4}(-[A-Z]{1,4})*$/.test(ini)) { m.textContent = 'Initiales : des lettres, par ex. PR, PR-JD (binôme) ou PR-JD-AL (trinôme).'; $('[data-champ="initiales"]').focus(); return; }
     var e1 = identite(), e2 = '';
     var valeurs = {}, recap = '';
     for (var i = 0; i < seance.champs.length; i++) {
