@@ -311,8 +311,72 @@ var ANBSTATS = (function(){
   function dateFr(iso, avecJour){ var d = new Date(iso); if (isNaN(d)) return ''; return (avecJour ? d.toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'}) + ' · ' : '') + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
   function toast(t, err){ var d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, err ? 5000 : 2500); }
 
+  /* ---------- Mode lecture sans code ----------
+     L'onglet Réception de la feuille est publié en CSV (lecture seule). Sans code, la page le lit directement :
+     rien ne peut être modifié ni effacé. Références et tolérance sont gardées sur cet ordinateur. */
+  var CSV_RECEPTION = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdydpMIY9bNCdIwFJFZsqHy8h0grXT9c27ODktt38www1Kzctkb_vPpbKjWoElhR7CPZem0x6QyO_F/pub?gid=171407697&single=true&output=csv';
+  var CLE_REFS = 'anbRenduRefs', cacheTps = null;
+  function modeLecture(){ return !reglages().cle; }
+  function lireCSV(t){
+    var lignes = [], l = [], c = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { l.push(c); c = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; l.push(c); lignes.push(l); l = []; c = ''; }
+      else c += ch;
+    }
+    if (c !== '' || l.length) { l.push(c); lignes.push(l); }
+    return lignes;
+  }
+  function dateCSV(x, rang){
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(x || '');
+    if (!m) { var d0 = new Date(x); return isNaN(d0) ? new Date(0).toISOString() : d0.toISOString(); }
+    var d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    if (!m[4]) d = new Date(d.getTime() + rang * 1000);       // sans heure : garder l'ordre d'arrivée
+    return d.toISOString();
+  }
+  function lireReception(){
+    return fetch(CSV_RECEPTION + '&t=' + Date.now()).then(function(r){ return r.text(); }, function(){ throw new Error('Lecture des résultats impossible : vérifiez la connexion.'); })
+      .then(function(t){
+        return lireCSV(t).slice(1).filter(function(r){ return r.length >= 8 && r[1]; }).map(function(r, i){
+          return { t: dateCSV(r[0], i), code: r[1].trim(), tp: r[2].trim(), groupe: r[3].trim(), e1: r[4].trim(), e2: (r[5] || '').trim(), cle: r[6].trim(), v: nombre(r[7]), id: (r[8] || '').trim() };
+        });
+      });
+  }
+  function lireTps(){
+    if (cacheTps) return Promise.resolve(cacheTps);
+    return fetch(reglages().api + '?action=tps').then(function(r){ return r.json(); }).then(function(j){ cacheTps = j.tps || []; return cacheTps; });
+  }
+  function refsLocales(code){ try { return (JSON.parse(localStorage.getItem(CLE_REFS) || '{}'))[code] || { refs: {}, tolerance: 10 }; } catch(e){ return { refs: {}, tolerance: 10 }; } }
+  function lecture(op, extra){
+    if (op === 'references') {
+      try { var o = JSON.parse(localStorage.getItem(CLE_REFS) || '{}'); o[extra.code] = { refs: extra.refs, tolerance: isFinite(extra.tolerance) ? extra.tolerance : 10 }; localStorage.setItem(CLE_REFS, JSON.stringify(o)); } catch(e){}
+      return Promise.resolve({ ok: true });
+    }
+    if (op !== 'etat' && op !== 'resultats') return Promise.reject(new Error('Action non disponible en consultation.'));
+    return Promise.all([lireTps(), lireReception()]).then(function(x){
+      var tps = x[0], lignes = x[1], parCode = {};
+      lignes.forEach(function(l){
+        var s = parCode[l.code] || (parCode[l.code] = { code: l.code, tp: l.tp, groupe: l.groupe, ouverte: true, ouverteLe: l.t, lignes: [] });
+        if (l.t < s.ouverteLe) s.ouverteLe = l.t; s.lignes.push(l);
+      });
+      if (op === 'etat') {
+        var seances = Object.keys(parCode).map(function(k){ var s = parCode[k]; return { code: s.code, tp: s.tp, groupe: s.groupe, ouverte: true, ouverteLe: s.ouverteLe, binomes: derniers(s.lignes).length }; })
+          .sort(function(a, b){ return a.ouverteLe < b.ouverteLe ? 1 : -1; });
+        return { ok: true, tps: tps, groupes: {}, seances: seances };
+      }
+      var s = parCode[extra.code]; if (!s) throw new Error('Séance introuvable.');
+      var t = tps.filter(function(x){ return x.tp === s.tp; })[0] || { titre: s.tp, champs: [] }, loc = refsLocales(s.code);
+      return { ok: true, seance: { code: s.code, tp: s.tp, titre: t.titre, groupe: s.groupe, ouverte: true, ouverteLe: s.ouverteLe, tolerance: loc.tolerance, refs: loc.refs, champs: t.champs },
+               lignes: s.lignes, etudiants: [] };
+    });
+  }
+
   function prof(op, extra){
     var r = reglages();
+    if (!r.cle) return lecture(op, extra || {});
     if (!r.cle) return Promise.reject(new Error('Indiquez votre clé enseignant dans les réglages (⚙).'));
     var corps = Object.assign({ action: 'prof', cle: r.cle, op: op }, extra || {});
     return fetch(r.api, { method: 'POST', body: JSON.stringify(corps) })
@@ -347,15 +411,21 @@ var ANBSTATS = (function(){
   function chargerEtat(choisir){
     return prof('etat').then(function(j){
       etat = j; cnx(true); afficherListe();
+      if (modeLecture()) $('[data-zone="cnx"]').textContent = '● consultation';
+      if (!choisir && !actuel && etat.seances.length) choisir = etat.seances[0].code;
       if (choisir) ouvrirSeance(choisir);
     }).catch(function(e){
       cnx(false); $('[data-zone="seances"]').innerHTML = '<div class="msg rouge">' + esc(e.message) + '</div>';
-      if (!reglages().cle) ouvrirConnexion();
-      else if (e.message && /cl[ée]/i.test(e.message)) ouvrirConnexion('Code incorrect.');
+      if (e.message && /cl[ée]/i.test(e.message)) ouvrirConnexion('Code incorrect.');
     });
   }
   function titreTP(id){ var t = (etat.tps || []).filter(function(x){ return x.tp === id; })[0]; return t ? t.titre : id; }
+  function majBoutons(){
+    var lec = modeLecture();
+    ['nouvelle', 'reglages', 'deconnexion'].forEach(function(a){ var b = $('[data-action="' + a + '"]'); if (b) b.classList.toggle('cache', lec); });
+  }
   function afficherListe(){
+    majBoutons();
     var demo = etat.seances.some(function(s){ return s.groupe === 'DÉMO'; });
     $('[data-action="demo"]').classList.toggle('cache', !demo);
     var z = $('[data-zone="seances"]');
@@ -434,7 +504,9 @@ var ANBSTATS = (function(){
 
   function afficherCorps(){
     var s = donnees.seance, bins = derniers(donnees.lignes), tol = s.tolerance, ex = exclusParBinome(bins, s);
-    $('[data-zone="statut"]').innerHTML = s.ouverte ? '<b style="color:var(--ok)">ouverte</b> · actualisation toutes les 15 s' : '<b>fermée</b>';
+    var lec = modeLecture();
+    $('[data-zone="statut"]').innerHTML = lec ? 'les nouveaux résultats apparaissent sous 5 minutes environ (↻ Actualiser)' : (s.ouverte ? '<b style="color:var(--ok)">ouverte</b> · actualisation toutes les 15 s' : '<b>fermée</b>');
+    $('[data-action="basculer"]').classList.toggle('cache', lec);
     $('[data-action="basculer"]').textContent = s.ouverte ? '🔒 Fermer la séance' : '🔓 Rouvrir la séance';
     var cartes = s.champs.map(function(c){ return carteChamp(c, bins, s, false); }).join('');
     var tete = '<tr><th>#</th><th>Groupe · initiales</th><th>Reçu à</th>' + s.champs.map(function(c){ return '<th style="text-align:right">' + esc(c.libelle) + '<br><span class="note">' + esc(c.unite) + '</span></th>'; }).join('') + '</tr>';
