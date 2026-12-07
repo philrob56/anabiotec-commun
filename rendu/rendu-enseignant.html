@@ -90,6 +90,7 @@ details.carte summary{cursor:pointer;font-weight:600;color:var(--teal-f)}
   <div class="anb-crumb"><i></i><b>BTSa ANABIOTEC</b><span>›</span>Rendu de résultats · tableau de bord enseignant</div>
   <div class="barre">
     <span class="etat-cnx" data-zone="cnx"></span>
+    <button class="btn danger cache" type="button" data-action="demo">🗑 Supprimer la démo</button>
     <button class="btn vert" type="button" data-action="nouvelle">+ Nouvelle séance</button>
     <button class="btn blanc" type="button" data-action="reglages" title="Réglages">⚙ Réglages</button>
   </div>
@@ -324,6 +325,8 @@ var ANBSTATS = (function(){
   }
   function titreTP(id){ var t = (etat.tps || []).filter(function(x){ return x.tp === id; })[0]; return t ? t.titre : id; }
   function afficherListe(){
+    var demo = etat.seances.some(function(s){ return s.groupe === 'DÉMO'; });
+    $('[data-action="demo"]').classList.toggle('cache', !demo);
     var z = $('[data-zone="seances"]');
     if (!etat.seances.length) { z.innerHTML = '<div class="note">Aucune séance pour l\'instant.</div>'; return; }
     z.innerHTML = etat.seances.map(function(s){
@@ -610,6 +613,19 @@ var ANBSTATS = (function(){
     var a = ev.target.closest('[data-action]'); if (!a) return;
     var act = a.dataset.action;
     if (act === 'reglages') ouvrirReglages();
+    if (act === 'demo') {
+      if (!a.classList.contains('arme')) {
+        a.classList.add('arme'); a.textContent = 'Cliquez encore pour supprimer la démo';
+        setTimeout(function(){ a.classList.remove('arme'); a.textContent = '🗑 Supprimer la démo'; }, 5000); return;
+      }
+      a.disabled = true; a.textContent = 'Suppression…';
+      prof('supprimerDemo').then(function(j){
+        toast('Démo supprimée : ' + j.seances + ' séances, ' + j.valeurs + ' valeurs.');
+        actuel = null; donnees = null; $('[data-zone="detail"]').innerHTML = '<div class="vide">Choisissez une séance à gauche, ou ouvrez-en une nouvelle.</div>';
+        return chargerEtat();
+      }).catch(function(e){ toast(e.message, true); })
+        .then(function(){ a.disabled = false; a.classList.remove('arme'); a.textContent = '🗑 Supprimer la démo'; });
+    }
     if (act === 'nouvelle') nouvelleSeance();
     if (act === 'actualiser') actualiser(false).then(function(){ toast('À jour'); });
     if (act === 'projeter') projeter();
