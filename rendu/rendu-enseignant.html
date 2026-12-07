@@ -274,7 +274,16 @@ var ANBSTATS = (function(){
 
   function lire(){ try { return JSON.parse(localStorage.getItem(CLE_REGLAGES) || '{}'); } catch(e){ return {}; } }
   function ecrire(o){ try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(o)); } catch(e){} }
-  function reglages(){ var r = lire(); return { api: window.ANB_RENDU_API || r.api || API_DEFAUT, cle: r.cle || '' }; }
+  /* Lien personnel : …/rendu-enseignant.html#k=CLE. La partie après # n'est jamais envoyée au serveur. */
+  var cleLien = '';
+  (function(){
+    var m = /(?:^|[#&])k=([A-Za-z0-9]{10,40})/.exec(location.hash || '');
+    if (!m) return;
+    cleLien = m[1];
+    var r = lire(); r.cle = cleLien; ecrire(r);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  })();
+  function reglages(){ var r = lire(); return { api: window.ANB_RENDU_API || r.api || API_DEFAUT, cle: r.cle || cleLien || '' }; }
   function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fr(v, d){ return isFinite(v) ? Number(v).toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—'; }
   function nombre(s){ s = String(s === undefined ? '' : s).trim().replace(/\s/g,'').replace(',', '.'); return s === '' ? NaN : Number(s); }
