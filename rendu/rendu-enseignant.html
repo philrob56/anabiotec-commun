@@ -569,7 +569,7 @@ var ANBSTATS = (function(){
     if ($('.fond-modal')) return;
     var f = modal('<h2>Accès enseignant</h2>' +
       '<div class="ch"><label>Code enseignant</label><input type="password" data-c="cle" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--texte);margin:4px 0 10px"><input type="checkbox" data-c="memo" style="margin-top:3px"> Mémoriser sur cet ordinateur. À cocher seulement sur ton ordinateur personnel, jamais sur un poste de TP utilisé par les étudiants.</label>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--texte);margin:4px 0 10px"><input type="checkbox" data-c="memo" style="width:auto;flex:0 0 auto;margin:3px 0 0"> Mémoriser sur cet ordinateur. À cocher seulement sur ton ordinateur personnel, jamais sur un poste de TP utilisé par les étudiants.</label>' +
       '<div class="msg' + (msg ? ' rouge' : '') + '" data-c="msg">' + esc(msg || '') + '</div>' +
       '<div class="actions"><button class="btn" type="button" data-c="ok">Voir les résultats</button></div>' +
       '<div class="note" style="margin-top:12px">Le code se retrouve dans la feuille « Rendu de résultats ANABIOTEC » : menu Rendu de résultats › Afficher la clé enseignant.</div>');
