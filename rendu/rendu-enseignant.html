@@ -177,7 +177,7 @@ var ANBSTATS = (function(){
 
   /* ---------- Grubbs (ISO 5725-2 § 7.3.4) ----------
      Simple sur la plus forte et la plus faible valeur ; s'il ne détecte rien, double sur les deux plus fortes et les deux plus faibles.
-     Aberrante (α = 1 %) : exclue. Isolée (α = 5 %) : signalée, conservée. Les tests sont répétés après chaque exclusion. */
+     Choix de l'enseignant : toute valeur significative au seuil de 5 % est exclue (les valeurs critiques à 1 % sont affichées pour information). Les tests sont répétés après chaque exclusion. */
   function grubbs(valeurs){
     var v = valeurs.slice(), etapes = [], exclues = [], isolees = [];
     for (var tour = 0; tour < 10 && v.length >= 3; tour++) {
@@ -187,7 +187,7 @@ var ANBSTATS = (function(){
       var gH = (tri[n - 1] - m) / s, gB = (m - tri[0]) / s;
       var haut = gH >= gB, g = Math.max(gH, gB), x = haut ? tri[n - 1] : tri[0];
       var c5 = table(G1_5, n), c1 = table(G1_1, n);
-      var e = { test: 'simple', n: n, valeurs: [x], g: g, c5: c5, c1: c1, verdict: g > c1 ? 'aberrante' : g > c5 ? 'isolée' : 'aucune' };
+      var e = { test: 'simple', n: n, valeurs: [x], g: g, c5: c5, c1: c1, verdict: g > c5 ? 'aberrante' : 'aucune' };
       etapes.push(e);
       if (e.verdict === 'aberrante') { exclues.push(x); v.splice(v.indexOf(x), 1); continue; }
       if (e.verdict === 'isolée') { isolees.push(x); break; }
@@ -195,7 +195,7 @@ var ANBSTATS = (function(){
       var s0 = sc(v), sH = sc(tri.slice(0, n - 2)), sB = sc(tri.slice(2));
       var hautD = sH <= sB, gD = (hautD ? sH : sB) / s0, paire = hautD ? [tri[n - 2], tri[n - 1]] : [tri[0], tri[1]];
       var d5 = table(G2_5, n), d1 = table(G2_1, n);
-      var e2 = { test: 'double', n: n, valeurs: paire, g: gD, c5: d5, c1: d1, verdict: gD < d1 ? 'aberrante' : gD < d5 ? 'isolée' : 'aucune' };
+      var e2 = { test: 'double', n: n, valeurs: paire, g: gD, c5: d5, c1: d1, verdict: gD < d5 ? 'aberrante' : 'aucune' };
       etapes.push(e2);
       if (e2.verdict === 'aberrante') { paire.forEach(function(x){ exclues.push(x); v.splice(v.indexOf(x), 1); }); continue; }
       if (e2.verdict === 'isolée') paire.forEach(function(x){ isolees.push(x); });
@@ -382,7 +382,7 @@ var ANBSTATS = (function(){
   }
 
   /* ---------- Analyse statistique d'un résultat demandé ----------
-     1. Grubbs simple puis double (ISO 5725-2) sur toutes les valeurs reçues : les valeurs aberrantes (α = 1 %) sont exclues.
+     1. Grubbs simple puis double (ISO 5725-2) sur toutes les valeurs reçues : les valeurs significatives au seuil de 5 % sont exclues.
      2. Sur les valeurs retenues : normalité (Shapiro-Wilk), moyenne, s, IC 95 %, test t de Student par rapport à la référence. */
   function analyse(c, bins, s, anonyme){
     var pts = bins.map(function(b, i){ return { v: b.v[c.cle], nom: anonyme ? 'Binôme ' + (i + 1) : b.e1 + (b.e2 ? ' + ' + b.e2 : ''), cle: b.cle }; })
@@ -451,7 +451,7 @@ var ANBSTATS = (function(){
               : '<span class="ok">rien à signaler</span>';
         return (e.test === 'simple' ? 'simple' : 'double') + ', n = ' + e.n + ', ' + (e.valeurs.length > 1 ? 'valeurs ' : 'valeur ') + valeurs(e.valeurs) + ' : ' + sym + ' → ' + v;
       });
-      t += '<div class="test"><b class="t">Grubbs simple + double</b>' + (g.exclues.length ? '<span class="ko">' + g.exclues.length + ' valeur' + (g.exclues.length > 1 ? 's exclues' : ' exclue') + ' : ' + valeurs(g.exclues) + '.</span>' : '<span class="ok">aucune valeur exclue.</span>') +
+      t += '<div class="test"><b class="t">Grubbs simple + double <span class="note" style="font-weight:400">(exclusion au seuil de 5 %)</span></b>' + (g.exclues.length ? '<span class="ko">' + g.exclues.length + ' valeur' + (g.exclues.length > 1 ? 's exclues' : ' exclue') + ' : ' + valeurs(g.exclues) + '.</span>' : '<span class="ok">aucune valeur exclue.</span>') +
         '<br><span class="note">' + lignes.join('<br>') + '</span>' + (g.horsTable ? '<br><span class="note">Plus de 40 valeurs : valeurs critiques de n = 40.</span>' : '') + '</div>';
     }
     /* 2. Normalité */
