@@ -1,0 +1,135 @@
+/* =====================================================================
+   Alertes par mail — Rendu de résultats ANABIOTEC
+   Toutes les 10 minutes, regarde si de nouveaux résultats sont arrivés
+   dans l'onglet « Réception » et envoie UN mail récapitulatif à l'enseignant.
+   Les alertes ne partent qu'entre ALERTE_DEBUT et ALERTE_FIN (dates incluses),
+   réglées dans Paramètres du projet › Propriétés du script (format AAAA-MM-JJ).
+   Hors de cette période, rien n'est envoyé et les résultats arrivés ne sont
+   pas rattrapés plus tard.
+   Pour démarrer : exécuter une fois installerAlertes().
+   ===================================================================== */
+
+var ALERTE_PAGE = 'https://philrob56.github.io/anabiotec-commun/rendu/rendu-enseignant.html';
+var ALERTE_FUSEAU = 'Europe/Paris';
+
+function installerAlertes() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'verifierNouveauxResultats') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('verifierNouveauxResultats').timeBased().everyMinutes(10).create();
+  var p = PropertiesService.getScriptProperties();
+  p.setProperty('ALERTE_VUS', String(lignesReception_().length));   // on part de l'état actuel
+  if (!p.getProperty('ALERTE_DEBUT')) p.setProperty('ALERTE_DEBUT', '');
+  if (!p.getProperty('ALERTE_FIN')) p.setProperty('ALERTE_FIN', '');
+  Logger.log('Alertes installées (toutes les 10 min). Période : ' + periode_());
+}
+
+function arreterAlertes() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'verifierNouveauxResultats') ScriptApp.deleteTrigger(t);
+  });
+  Logger.log('Alertes arrêtées.');
+}
+
+function verifierNouveauxResultats() {
+  var verrou = LockService.getScriptLock();
+  if (!verrou.tryLock(20000)) return;
+  try {
+    var p = PropertiesService.getScriptProperties();
+    var lignes = lignesReception_();
+    var vus = Number(p.getProperty('ALERTE_VUS') || 0);
+    if (lignes.length < vus) vus = 0;                 // feuille vidée entre-temps
+    var nouvelles = lignes.slice(vus);
+    p.setProperty('ALERTE_VUS', String(lignes.length));
+    if (!nouvelles.length || !dansPeriode_()) return;
+    envoyerMail_(nouvelles);
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+/* Envoie un mail d'essai tout de suite, pour vérifier que les mails arrivent. */
+function testerAlerte() {
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: 'Rendu de résultats — test des alertes',
+    htmlBody: '<p>Les alertes fonctionnent.</p><p>Période d\'envoi : ' + periode_() + '</p>' +
+      '<p><a href="' + ALERTE_PAGE + '">Ouvrir la page Résultats</a></p>'
+  });
+}
+
+/* ---------- outils ---------- */
+
+function lignesReception_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName('Réception');
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues()
+    .filter(function (r) { return String(r[1]).trim() !== ''; })
+    .map(function (r) {
+      return { t: r[0], code: String(r[1]).trim(), tp: String(r[2]).trim(), e1: String(r[4]).trim(),
+               e2: String(r[5]).trim(), cle: String(r[6]).trim(), v: r[7] };
+    });
+}
+
+function infosTP_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName('TP'), o = {};
+  if (!sh || sh.getLastRow() < 2) return o;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(function (r) {
+    var tp = String(r[0]).trim(); if (!tp) return;
+    o[tp] = o[tp] || { titre: String(r[1]).trim(), champs: {} };
+    o[tp].champs[String(r[2]).trim()] = { libelle: String(r[3]).trim(), unite: String(r[4]).trim(), dec: Number(r[5]) || 0 };
+  });
+  return o;
+}
+
+function jour_(d) { return Utilities.formatDate(d || new Date(), ALERTE_FUSEAU, 'yyyy-MM-dd'); }
+
+function dansPeriode_() {
+  var p = PropertiesService.getScriptProperties();
+  var deb = (p.getProperty('ALERTE_DEBUT') || '').trim(), fin = (p.getProperty('ALERTE_FIN') || '').trim();
+  if (!deb && !fin) return false;                   // aucune période : alertes en pause
+  var j = jour_();
+  return (!deb || j >= deb) && (!fin || j <= fin);
+}
+
+function periode_() {
+  var p = PropertiesService.getScriptProperties();
+  var deb = (p.getProperty('ALERTE_DEBUT') || '').trim(), fin = (p.getProperty('ALERTE_FIN') || '').trim();
+  if (!deb && !fin) return 'aucune (alertes en pause)';
+  return 'du ' + (deb || '…') + ' au ' + (fin || '…');
+}
+
+function nombreFr_(v, d) {
+  var n = Number(String(v).replace(',', '.'));
+  if (!isFinite(n)) return String(v);
+  return n.toFixed(d).replace('.', ',');
+}
+
+function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function envoyerMail_(nouvelles) {
+  var tps = infosTP_(), parTP = {}, ordre = [];
+  nouvelles.forEach(function (l) {
+    if (!parTP[l.tp]) { parTP[l.tp] = {}; ordre.push(l.tp); }
+    var qui = l.e1 + (l.e2 ? ' + ' + l.e2 : '');
+    var g = parTP[l.tp][qui] || (parTP[l.tp][qui] = []);
+    var c = ((tps[l.tp] || {}).champs || {})[l.cle] || { libelle: l.cle, unite: '', dec: 2 };
+    g.push(esc_(c.libelle) + ' : <b>' + nombreFr_(l.v, c.dec) + (c.unite ? ' ' + esc_(c.unite) : '') + '</b>');
+  });
+  var nbEnvois = 0, html = '';
+  ordre.forEach(function (tp) {
+    var titre = (tps[tp] || {}).titre || '';
+    html += '<h3 style="margin:16px 0 6px;color:#0a4f4f">' + esc_(tp) + (titre ? ' · ' + esc_(titre) : '') + '</h3><ul style="margin:0;padding-left:18px">';
+    Object.keys(parTP[tp]).forEach(function (qui) { nbEnvois++; html += '<li>' + esc_(qui) + ' → ' + parTP[tp][qui].join(' ; ') + '</li>'; });
+    html += '</ul>';
+  });
+  var sujet = nbEnvois + ' nouveau' + (nbEnvois > 1 ? 'x' : '') + ' résultat' + (nbEnvois > 1 ? 's' : '') + ' de TP — ' + ordre.join(', ');
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: sujet,
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2b2a">' +
+      '<p>' + nbEnvois + (nbEnvois > 1 ? ' nouveaux envois' : ' nouvel envoi') + ' depuis la dernière vérification :</p>' + html +
+      '<p style="margin-top:18px"><a href="' + ALERTE_PAGE + '" style="background:#0e7c7b;color:#fff;padding:9px 16px;border-radius:99px;text-decoration:none;font-weight:bold">Ouvrir la page Résultats</a></p>' +
+      '<p style="color:#5b6b69;font-size:12px">La page Résultats peut mettre quelques minutes à afficher ces envois. Alertes actives ' + periode_() + '.</p></div>'
+  });
+}
