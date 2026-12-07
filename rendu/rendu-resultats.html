@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Rendu de résultats de TP | BTSa ANABIOTEC</title>
+<!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<style>
+:root{--teal:#0e7c7b;--teal-f:#0a4f4f;--vert:#b8d63a;--fond:#f2f6f5;--bord:#d8e3e1;--texte:#1d2b2a;--doux:#5b6b69;--rouge:#c0392b;--rouge-f:#fdecea;--ok:#1e8449;--ok-f:#e8f6ee}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--fond);color:var(--texte);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+.page{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 4px;color:var(--teal-f)}
+.intro{color:var(--doux);margin:0 0 14px;font-size:14px}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(10,79,79,.05)}
+.carte h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--teal-f)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font:600 12px Inter,sans-serif;flex:0 0 22px}
+.carte.inactive{opacity:.45;pointer-events:none}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input[type=text],select{width:100%;padding:10px 12px;border:1.5px solid var(--bord);border-radius:10px;font:16px Inter,system-ui,sans-serif;background:#fff;color:var(--texte)}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,123,.15)}
+.ligne{display:flex;gap:8px;align-items:center}
+.code{text-transform:uppercase;letter-spacing:4px;font-weight:700;text-align:center;font-size:20px!important;max-width:160px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:#e8efee;color:var(--teal-f)}
+.btn.envoi{background:var(--vert);color:#17330a;font-size:15px;padding:12px 22px}
+.lien{background:none;border:0;color:var(--teal);font:600 13px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+.tp{background:#eef7f6;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tp b{font-size:15px}
+.tp small{color:var(--doux)}
+.champ{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.unite{color:var(--doux);font-weight:600;min-width:74px}
+.aide{font-size:12px;color:var(--doux);margin-top:3px}
+.err{color:var(--rouge);font-size:13px;margin-top:6px}
+.msg{border-radius:10px;padding:11px 13px;margin-top:10px;font-size:14px}
+.msg.rouge{background:var(--rouge-f);color:#7b1f16}
+.msg.vert{background:var(--ok-f);color:#145a32}
+.msg.info{background:#eef7f6;color:var(--teal-f)}
+.recap{width:100%;border-collapse:collapse;margin:6px 0 12px}
+.recap td{padding:7px 4px;border-bottom:1px solid var(--bord)}
+.recap td:last-child{text-align:right;font-weight:700}
+.case{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:10px;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cache{display:none!important}
+</style>
+</head>
+<body>
+<div class="page">
+<!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Rendu de résultats</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div></div></div><!-- /anb-charte -->
+
+<h1>Envoyer vos résultats de TP</h1>
+<p class="intro">Entrez le code affiché au tableau, vos noms, puis votre résultat final. Il arrive directement chez votre enseignant.</p>
+
+<section class="carte" data-etape="seance">
+  <h2><span class="num">1</span>Séance</h2>
+  <div data-zone="code-saisie">
+    <label>Code de la séance</label>
+    <div class="ligne">
+      <input type="text" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" data-champ="code">
+      <button class="btn" type="button" data-action="code">Valider</button>
+    </div>
+    <div class="err" data-msg="code"></div>
+  </div>
+  <div class="tp cache" data-zone="code-ok">
+    <div><b data-info="titre"></b><br><small data-info="groupe"></small></div>
+    <button class="lien" type="button" data-action="changer">Changer</button>
+  </div>
+</section>
+
+<section class="carte inactive" data-etape="binome">
+  <h2><span class="num">2</span>Votre binôme</h2>
+  <div data-zone="noms"></div>
+  <label class="case"><input type="checkbox" data-champ="seul"> Je travaille seul(e)</label>
+</section>
+
+<section class="carte inactive" data-etape="valeurs">
+  <h2><span class="num">3</span>Votre résultat final</h2>
+  <div data-zone="champs"></div>
+  <div class="actions"><button class="btn" type="button" data-action="verifier">Vérifier avant d'envoyer</button></div>
+  <div class="err" data-msg="valeurs"></div>
+</section>
+
+<section class="carte cache" data-etape="recap">
+  <h2><span class="num">4</span>Vérifiez puis envoyez</h2>
+  <table class="recap" data-zone="recap"></table>
+  <div class="actions">
+    <button class="btn envoi" type="button" data-action="envoyer">Envoyer à l'enseignant</button>
+    <button class="btn sec" type="button" data-action="corriger">Corriger</button>
+  </div>
+  <div data-zone="retour"></div>
+</section>
+</div>
+
+<script>
+(function(){
+  /* Adresse du script Google (déploiement « Application Web »). */
+  var API = window.ANB_RENDU_API || 'https://script.google.com/macros/s/AKfycbyUwWpBxcXpLW8MLVYiRtrNjMVrf49-flA65t86bXxzv6jX-I7XKKUi82jqU0bjWx0Jfg/exec';
+  var CLE_NOMS = 'anbRenduNoms', CLE_ATTENTE = 'anbRenduAttente', CLE_ENVOIS = 'anbRenduEnvois';
+
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var seance = null, enCours = null;
+
+  function lire(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+  function ecrire(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function heure(iso){ var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
+  function nombre(s){ s = String(s).trim().replace(/\s/g,'').replace(',', '.'); return s === '' || !/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s) ? NaN : Number(s); }
+  function fr(v, dec){ return Number(v).toLocaleString('fr-FR', {minimumFractionDigits: dec, maximumFractionDigits: dec}); }
+  function ident(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2); }
+
+  function appel(methode, params, corps){
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 20000);
+    var url = API + (params ? '?' + params : '');
+    var opt = { method: methode, signal: ctrl ? ctrl.signal : undefined };
+    if (corps) opt.body = JSON.stringify(corps);       // text/plain : pas de requête préalable
+    return fetch(url, opt).then(function(r){ return r.json(); })
+      .catch(function(){ throw new Error('reseau'); })
+      .then(function(j){ clearTimeout(t); if (!j.ok) { var e = new Error(j.erreur || 'Erreur'); e.serveur = true; throw e; } return j; },
+            function(e){ clearTimeout(t); throw e; });
+  }
+  function texteErreur(e){ return e.serveur ? e.message : "Connexion impossible. Vérifiez le Wi-Fi puis réessayez."; }
+
+  function etape(nom, actif){ $('[data-etape="' + nom + '"]').classList.toggle('inactive', !actif); }
+
+  /* ---------- 1. Séance ---------- */
+  function chargerSeance(code){
+    code = String(code || '').trim().toUpperCase();
+    var m = $('[data-msg="code"]'); m.textContent = '';
+    if (!/^[A-Z0-9]{4}$/.test(code)) { m.textContent = 'Le code comporte 4 caractères.'; return; }
+    var b = $('[data-action="code"]'); b.disabled = true; b.textContent = '…';
+    appel('GET', 'action=seance&code=' + encodeURIComponent(code)).then(function(j){
+      seance = j.seance;
+      try { history.replaceState(null, '', location.pathname + '?code=' + seance.code); } catch(e){}
+      $('[data-info="titre"]').textContent = seance.tp + ' · ' + seance.titre;
+      $('[data-info="groupe"]').textContent = seance.groupe + ' · code ' + seance.code;
+      $('[data-zone="code-saisie"]').classList.add('cache');
+      $('[data-zone="code-ok"]').classList.remove('cache');
+      if (!seance.ouverte) { m.textContent = ''; afficherFermee(); return; }
+      construireNoms(); construireChamps();
+      etape('binome', true); etape('valeurs', true);
+      montrerDejaEnvoye(); reprendreAttente();
+    }).catch(function(e){ m.textContent = texteErreur(e); })
+      .then(function(){ b.disabled = false; b.textContent = 'Valider'; });
+  }
+  function afficherFermee(){
+    $('[data-zone="code-ok"]').insertAdjacentHTML('afterend', '<div class="msg rouge" data-zone="fermee">Cette séance est fermée : les envois ne sont plus acceptés. Demandez à votre enseignant.</div>');
+  }
+  function changer(){
+    seance = null; enCours = null;
+    var f = $('[data-zone="fermee"]'); if (f) f.remove();
+    $('[data-zone="code-saisie"]').classList.remove('cache');
+    $('[data-zone="code-ok"]').classList.add('cache');
+    $('[data-etape="recap"]').classList.add('cache');
+    etape('binome', false); etape('valeurs', false);
+    $('[data-champ="code"]').value = ''; $('[data-champ="code"]').focus();
+  }
+
+  /* ---------- 2. Binôme ---------- */
+  function construireNoms(){
+    var memo = lire(CLE_NOMS, {}), liste = seance.etudiants || [], z = $('[data-zone="noms"]'), h = '';
+    [1, 2].forEach(function(i){
+      var v = memo['e' + i] || '';
+      h += '<div data-bloc="e' + i + '"><label>Étudiant(e) ' + i + '</label>';
+      if (liste.length) {
+        var connu = liste.indexOf(v) >= 0;
+        h += '<select data-champ="e' + i + '"><option value="">— choisir —</option>' +
+          liste.map(function(n){ return '<option' + (n === v ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') +
+          '<option value="__autre"' + (v && !connu ? ' selected' : '') + '>Autre (taper le nom)</option></select>' +
+          '<input type="text" data-champ="e' + i + '-libre" placeholder="Nom Prénom" value="' + esc(v && !connu ? v : '') + '"' + (v && !connu ? '' : ' class="cache"') + ' style="margin-top:6px">';
+      } else {
+        h += '<input type="text" data-champ="e' + i + '-libre" placeholder="Nom Prénom" autocomplete="name" value="' + esc(v) + '">';
+      }
+      h += '</div>';
+    });
+    z.innerHTML = h;
+    $('[data-champ="seul"]').checked = !!memo.seul;
+    majSeul();
+    z.querySelectorAll('select').forEach(function(s){
+      s.addEventListener('change', function(){
+        var libre = $('[data-champ="' + s.dataset.champ + '-libre"]');
+        libre.classList.toggle('cache', s.value !== '__autre');
+        if (s.value === '__autre') libre.focus();
+        cacherRecap();
+      });
+    });
+    z.querySelectorAll('input').forEach(function(x){ x.addEventListener('input', cacherRecap); });
+  }
+  function nom(i){
+    var s = $('[data-champ="e' + i + '"]'), libre = $('[data-champ="e' + i + '-libre"]');
+    if (s && s.value !== '__autre') return s.value.trim();
+    return libre ? libre.value.trim().replace(/\s+/g, ' ') : '';
+  }
+  function majSeul(){ $('[data-bloc="e2"]').classList.toggle('cache', $('[data-champ="seul"]').checked); }
+
+  /* ---------- 3. Valeurs ---------- */
+  function construireChamps(){
+    $('[data-zone="champs"]').innerHTML = seance.champs.map(function(c){
+      return '<label>' + esc(c.libelle) + '</label><div class="champ">' +
+        '<input type="text" inputmode="decimal" autocomplete="off" data-valeur="' + esc(c.cle) + '" placeholder="' + fr(0, c.decimales) + '">' +
+        '<span class="unite">' + esc(c.unite) + '</span></div>' +
+        '<div class="aide">Arrondi à ' + c.decimales + ' décimale' + (c.decimales > 1 ? 's' : '') + '</div>';
+    }).join('');
+    $('[data-zone="champs"]').querySelectorAll('input').forEach(function(x){ x.addEventListener('input', cacherRecap); });
+  }
+  function cacherRecap(){ if (!enCours || !enCours.attente) { $('[data-etape="recap"]').classList.add('cache'); enCours = null; } }
+
+  function verifier(){
+    var m = $('[data-msg="valeurs"]'); m.textContent = '';
+    var seul = $('[data-champ="seul"]').checked, e1 = nom(1), e2 = seul ? '' : nom(2);
+    if (!e1) { m.textContent = "Indiquez le nom de l'étudiant(e) 1."; return; }
+    if (!seul && !e2) { m.textContent = "Indiquez le nom de l'étudiant(e) 2, ou cochez « Je travaille seul(e) »."; return; }
+    if (!seul && e1.toLowerCase() === e2.toLowerCase()) { m.textContent = 'Les deux noms sont identiques.'; return; }
+    var valeurs = {}, recap = '';
+    for (var i = 0; i < seance.champs.length; i++) {
+      var c = seance.champs[i], x = $('[data-valeur="' + c.cle + '"]'), v = nombre(x.value);
+      if (isNaN(v)) { m.textContent = 'Valeur manquante ou incorrecte : ' + c.libelle + '.'; x.focus(); return; }
+      if (v < 0) { m.textContent = 'Une teneur ne peut pas être négative : ' + c.libelle + '.'; x.focus(); return; }
+      valeurs[c.cle] = v;
+      recap += '<tr><td>' + esc(c.libelle) + '</td><td>' + fr(v, c.decimales) + ' ' + esc(c.unite) + '</td></tr>';
+    }
+    ecrire(CLE_NOMS, { e1: e1, e2: seul ? lire(CLE_NOMS, {}).e2 || '' : e2, seul: seul });
+    enCours = { action: 'envoyer', code: seance.code, etudiant1: e1, etudiant2: e2, valeurs: valeurs, id: ident() };
+    $('[data-zone="recap"]').innerHTML = '<tr><td>Binôme</td><td>' + esc(e1) + (e2 ? ' + ' + esc(e2) : '') + '</td></tr>' + recap;
+    $('[data-zone="retour"]').innerHTML = '';
+    $('[data-action="envoyer"]').disabled = false;
+    var r = $('[data-etape="recap"]'); r.classList.remove('cache'); r.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  /* ---------- 4. Envoi ---------- */
+  function envoyer(){
+    if (!enCours) return;
+    var b = $('[data-action="envoyer"]'), z = $('[data-zone="retour"]');
+    b.disabled = true; b.textContent = 'Envoi…';
+    ecrire(CLE_ATTENTE, enCours);
+    appel('POST', '', enCours).then(function(j){
+      try { localStorage.removeItem(CLE_ATTENTE); } catch(e){}
+      var env = lire(CLE_ENVOIS, {}); env[enCours.code] = j.recu; ecrire(CLE_ENVOIS, env);
+      z.innerHTML = '<div class="msg vert"><b>✓ Résultats reçus à ' + heure(j.recu) + '.</b><br>Vous pouvez corriger et renvoyer tant que la séance est ouverte : c\'est le dernier envoi qui compte.</div>';
+      b.textContent = 'Envoyé ✓';
+      enCours = null;
+    }).catch(function(e){
+      if (e.serveur) { try { localStorage.removeItem(CLE_ATTENTE); } catch(x){} }
+      else enCours.attente = true;
+      z.innerHTML = '<div class="msg rouge">' + esc(texteErreur(e)) + '</div>';
+      b.disabled = false; b.textContent = e.serveur ? "Envoyer à l'enseignant" : 'Réessayer';
+    });
+  }
+  function montrerDejaEnvoye(){
+    var t = lire(CLE_ENVOIS, {})[seance.code];
+    var old = $('[data-zone="deja"]'); if (old) old.remove();
+    if (t) $('[data-etape="valeurs"] h2').insertAdjacentHTML('afterend', '<div class="msg info" data-zone="deja">Déjà envoyé à ' + heure(t) + ' depuis cet appareil. Un nouvel envoi remplacera le précédent.</div>');
+  }
+  function reprendreAttente(){
+    var a = lire(CLE_ATTENTE, null);
+    if (!a || a.code !== seance.code) return;
+    enCours = a; enCours.attente = true;
+    var lib = {}; seance.champs.forEach(function(c){ lib[c.cle] = c; });
+    $('[data-zone="recap"]').innerHTML = '<tr><td>Binôme</td><td>' + esc(a.etudiant1) + (a.etudiant2 ? ' + ' + esc(a.etudiant2) : '') + '</td></tr>' +
+      Object.keys(a.valeurs).filter(function(k){ return lib[k]; }).map(function(k){ return '<tr><td>' + esc(lib[k].libelle) + '</td><td>' + fr(a.valeurs[k], lib[k].decimales) + ' ' + esc(lib[k].unite) + '</td></tr>'; }).join('');
+    $('[data-zone="retour"]').innerHTML = '<div class="msg rouge">Un envoi précédent n\'est pas parti. Cliquez sur « Réessayer ».</div>';
+    $('[data-action="envoyer"]').textContent = 'Réessayer';
+    $('[data-action="envoyer"]').disabled = false;
+    $('[data-etape="recap"]').classList.remove('cache');
+  }
+
+  /* ---------- Branchements ---------- */
+  document.addEventListener('click', function(ev){
+    var a = ev.target.closest('[data-action]'); if (!a) return;
+    var act = a.dataset.action;
+    if (act === 'code') chargerSeance($('[data-champ="code"]').value);
+    if (act === 'changer') changer();
+    if (act === 'verifier') verifier();
+    if (act === 'envoyer') envoyer();
+    if (act === 'corriger') { try { localStorage.removeItem(CLE_ATTENTE); } catch(e){} enCours = null; $('[data-etape="recap"]').classList.add('cache'); var x = $('[data-zone="champs"] input'); if (x) x.focus(); }
+  });
+  $('[data-champ="code"]').addEventListener('keydown', function(e){ if (e.key === 'Enter') chargerSeance(this.value); });
+  $('[data-champ="code"]').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('[data-champ="seul"]').addEventListener('change', function(){ majSeul(); cacherRecap(); });
+
+  var p = new URLSearchParams(location.search).get('code');
+  if (p) { $('[data-champ="code"]').value = p.toUpperCase(); chargerSeance(p); }
+})();
+</script>
+</body>
+</html>
