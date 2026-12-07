@@ -278,9 +278,9 @@ var ANBSTATS = (function(){
   /* Lien personnel : …/rendu-enseignant.html#k=CLE. La partie après # n'est jamais envoyée au serveur. */
   var cleLien = '', cleSession = '';
   (function(){
-    var m = /(?:^|[#&])k=([A-Za-z0-9]{10,40})/.exec(location.hash || '');
+    var m = /(?:^|[#&])k=([^&]{1,80})/.exec(location.hash || '');
     if (!m) return;
-    cleLien = m[1];
+    try { cleLien = decodeURIComponent(m[1]); } catch(e){ return; }
     var r = lire(); r.cle = cleLien; ecrire(r);
     try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   })();
@@ -568,7 +568,7 @@ var ANBSTATS = (function(){
   function ouvrirConnexion(msg){
     if ($('.fond-modal')) return;
     var f = modal('<h2>Accès enseignant</h2>' +
-      '<div class="ch"><label>Code enseignant</label><input type="password" data-c="cle" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>' +
+      '<div class="ch"><label>Code enseignant</label><input type="password" data-c="cle" autocomplete="off" spellcheck="false" autocapitalize="off"></div>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--texte);margin:4px 0 10px"><input type="checkbox" data-c="memo" style="width:auto;flex:0 0 auto;margin:3px 0 0"> Mémoriser sur cet ordinateur. À cocher seulement sur ton ordinateur personnel, jamais sur un poste de TP utilisé par les étudiants.</label>' +
       '<div class="msg' + (msg ? ' rouge' : '') + '" data-c="msg">' + esc(msg || '') + '</div>' +
       '<div class="actions"><button class="btn" type="button" data-c="ok">Voir les résultats</button></div>' +
@@ -576,7 +576,7 @@ var ANBSTATS = (function(){
     var champ = $('[data-c="cle"]', f), m = $('[data-c="msg"]', f);
     setTimeout(function(){ champ.focus(); }, 50);
     function valider(){
-      var cle = champ.value.replace(/\s+/g, '').toUpperCase();
+      var cle = champ.value.trim();
       if (!cle) { m.className = 'msg rouge'; m.textContent = 'Saisis ton code.'; return; }
       cleSession = cle;
       var r = lire();
