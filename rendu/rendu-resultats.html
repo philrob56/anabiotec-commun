@@ -125,6 +125,11 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     var sel = $('[data-champ="tp"]'), m = $('[data-msg="code"]'); m.textContent = '';
     appel('GET', 'action=tps').then(function(j){
       tps = j.tps || [];
+      /* Semestre demandé par le bouton du site (?sem=2, ?sem=4). Les TP de S2 et S4 ont un identifiant
+         qui commence par « S2- » ou « S4- » ; les autres sont ceux du semestre 1. */
+      var sem = new URLSearchParams(location.search).get('sem') || '1';
+      tps = tps.filter(function(t){ var m = /^S(\d)-/.exec(t.tp); return (m ? m[1] : '1') === sem; });
+      if (!tps.length) { sel.innerHTML = '<option value="">Aucun TP prévu pour l\'instant</option>'; sel.disabled = true; m.textContent = 'Aucun TP n\'est encore ouvert au rendu pour le semestre ' + sem + '.'; return; }
       sel.innerHTML = '<option value="">— choisir le TP —</option>' + tps.map(function(t){ return '<option value="' + esc(t.tp) + '">' + esc(t.tp + ' · ' + t.titre) + '</option>'; }).join('');
       sel.disabled = false;
       var p = new URLSearchParams(location.search).get('tp');
