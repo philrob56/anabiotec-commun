@@ -122,7 +122,7 @@ details.carte summary{cursor:pointer;font-weight:600;color:var(--teal-f)}
     <div data-zone="seances"><div class="note">Chargement…</div></div>
   </aside>
   <main class="panneau" data-zone="detail">
-    <div class="vide">Choisissez une séance à gauche, ou ouvrez-en une nouvelle.</div>
+    <div class="vide">Choisissez une séance à gauche.</div>
   </main>
 </div>
 
@@ -429,7 +429,7 @@ var ANBSTATS = (function(){
     var demo = etat.seances.some(function(s){ return s.groupe === 'DÉMO'; });
     $('[data-action="demo"]').classList.toggle('cache', !demo);
     var z = $('[data-zone="seances"]');
-    if (!etat.seances.length) { z.innerHTML = '<div class="note">Aucune séance pour l\'instant.</div>'; return; }
+    if (!etat.seances.length) { z.innerHTML = '<div class="note">Aucun résultat reçu pour l\'instant. Une séance apparaît ici dès que des étudiants envoient leurs résultats (délai de 5 min environ).</div>'; return; }
     z.innerHTML = etat.seances.map(function(s){
       return '<button class="sea' + (s.code === actuel ? ' actif' : '') + '" type="button" data-seance="' + esc(s.code) + '">' +
         '<span class="pastille ' + (s.ouverte ? 'o">ouverte' : 'f">fermée') + '</span>' +
