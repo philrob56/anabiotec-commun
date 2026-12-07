@@ -52,22 +52,12 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Rendu de résultats</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div></div></div><!-- /anb-charte -->
 
 <h1>Envoyer vos résultats de TP</h1>
-<p class="intro">Entrez le code affiché au tableau, votre groupe et vos initiales, puis votre résultat final. Il arrive directement chez votre enseignant.</p>
+<p class="intro">Choisissez votre TP, indiquez votre groupe et vos initiales, puis votre résultat final. Il arrive directement chez votre enseignant.</p>
 
 <section class="carte" data-etape="seance">
-  <h2><span class="num">1</span>Séance</h2>
-  <div data-zone="code-saisie">
-    <label>Code de la séance</label>
-    <div class="ligne">
-      <input type="text" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" data-champ="code">
-      <button class="btn" type="button" data-action="code">Valider</button>
-    </div>
-    <div class="err" data-msg="code"></div>
-  </div>
-  <div class="tp cache" data-zone="code-ok">
-    <div><b data-info="titre"></b><br><small data-info="groupe"></small></div>
-    <button class="lien" type="button" data-action="changer">Changer</button>
-  </div>
+  <h2><span class="num">1</span>Votre TP</h2>
+  <select data-champ="tp" disabled><option value="">Chargement des TP…</option></select>
+  <div class="err" data-msg="code"></div>
 </section>
 
 <section class="carte inactive" data-etape="binome">
@@ -129,37 +119,30 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 
   function etape(nom, actif){ $('[data-etape="' + nom + '"]').classList.toggle('inactive', !actif); }
 
-  /* ---------- 1. Séance ---------- */
-  function chargerSeance(code){
-    code = String(code || '').trim().toUpperCase();
-    var m = $('[data-msg="code"]'); m.textContent = '';
-    if (!/^[A-Z0-9]{4}$/.test(code)) { m.textContent = 'Le code comporte 4 caractères.'; return; }
-    var b = $('[data-action="code"]'); b.disabled = true; b.textContent = '…';
-    appel('GET', 'action=seance&code=' + encodeURIComponent(code)).then(function(j){
-      seance = j.seance;
-      try { history.replaceState(null, '', location.pathname + '?code=' + seance.code); } catch(e){}
-      $('[data-info="titre"]').textContent = seance.tp + ' · ' + seance.titre;
-      $('[data-info="groupe"]').textContent = seance.groupe + ' · code ' + seance.code;
-      $('[data-zone="code-saisie"]').classList.add('cache');
-      $('[data-zone="code-ok"]').classList.remove('cache');
-      if (!seance.ouverte) { m.textContent = ''; afficherFermee(); return; }
-      construireNoms(); construireChamps();
-      etape('binome', true); etape('valeurs', true);
-      montrerDejaEnvoye(); reprendreAttente();
-    }).catch(function(e){ m.textContent = texteErreur(e); })
-      .then(function(){ b.disabled = false; b.textContent = 'Valider'; });
+  /* ---------- 1. Choix du TP ---------- */
+  var tps = [];
+  function chargerTPs(){
+    var sel = $('[data-champ="tp"]'), m = $('[data-msg="code"]'); m.textContent = '';
+    appel('GET', 'action=tps').then(function(j){
+      tps = j.tps || [];
+      sel.innerHTML = '<option value="">— choisir le TP —</option>' + tps.map(function(t){ return '<option value="' + esc(t.tp) + '">' + esc(t.tp + ' · ' + t.titre) + '</option>'; }).join('');
+      sel.disabled = false;
+      var p = new URLSearchParams(location.search).get('tp');
+      if (p && tps.some(function(t){ return t.tp === p; })) { sel.value = p; choisirTP(p); }
+    }).catch(function(e){
+      sel.innerHTML = '<option value="">TP indisponibles</option>';
+      m.innerHTML = esc(texteErreur(e)) + ' <button class="lien" type="button" data-action="recharger">Réessayer</button>';
+    });
   }
-  function afficherFermee(){
-    $('[data-zone="code-ok"]').insertAdjacentHTML('afterend', '<div class="msg rouge" data-zone="fermee">Cette séance est fermée : les envois ne sont plus acceptés. Demandez à votre enseignant.</div>');
-  }
-  function changer(){
-    seance = null; enCours = null;
-    var f = $('[data-zone="fermee"]'); if (f) f.remove();
-    $('[data-zone="code-saisie"]').classList.remove('cache');
-    $('[data-zone="code-ok"]').classList.add('cache');
-    $('[data-etape="recap"]').classList.add('cache');
-    etape('binome', false); etape('valeurs', false);
-    $('[data-champ="code"]').value = ''; $('[data-champ="code"]').focus();
+  function choisirTP(id){
+    enCours = null; $('[data-etape="recap"]').classList.add('cache'); $('[data-zone="retour"]').innerHTML = '';
+    var t = tps.filter(function(x){ return x.tp === id; })[0];
+    seance = t ? { tp: t.tp, titre: t.titre, champs: t.champs } : null;
+    try { history.replaceState(null, '', location.pathname + (seance ? '?tp=' + encodeURIComponent(seance.tp) : '')); } catch(e){}
+    if (!seance) { etape('binome', false); etape('valeurs', false); $('[data-zone="champs"]').innerHTML = ''; return; }
+    construireNoms(); construireChamps();
+    etape('binome', true); etape('valeurs', true);
+    montrerDejaEnvoye(); reprendreAttente();
   }
 
   /* ---------- 2. Groupe et initiales ---------- */
@@ -200,7 +183,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
       recap += '<tr><td>' + esc(c.libelle) + '</td><td>' + fr(v, c.decimales) + ' ' + esc(c.unite) + '</td></tr>';
     }
     ecrire(CLE_NOMS, { groupe: g, initiales: ini });
-    enCours = { action: 'envoyer', code: seance.code, etudiant1: e1, etudiant2: e2, valeurs: valeurs, id: ident() };
+    enCours = { action: 'envoyer', tp: seance.tp, etudiant1: e1, etudiant2: e2, valeurs: valeurs, id: ident() };
     $('[data-zone="recap"]').innerHTML = '<tr><td>Identité</td><td>' + esc(e1) + '</td></tr>' + recap;
     $('[data-zone="retour"]').innerHTML = '';
     $('[data-action="envoyer"]').disabled = false;
@@ -215,8 +198,8 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     ecrire(CLE_ATTENTE, enCours);
     appel('POST', '', enCours).then(function(j){
       try { localStorage.removeItem(CLE_ATTENTE); } catch(e){}
-      var env = lire(CLE_ENVOIS, {}); env[enCours.code] = j.recu; ecrire(CLE_ENVOIS, env);
-      z.innerHTML = '<div class="msg vert"><b>✓ Résultats reçus à ' + heure(j.recu) + '.</b><br>Vous pouvez corriger et renvoyer tant que la séance est ouverte : c\'est le dernier envoi qui compte.</div>';
+      var env = lire(CLE_ENVOIS, {}); env[enCours.tp] = j.recu; ecrire(CLE_ENVOIS, env);
+      z.innerHTML = '<div class="msg vert"><b>✓ Résultats reçus à ' + heure(j.recu) + '.</b><br>Vous pouvez corriger et renvoyer : c\'est le dernier envoi qui compte.</div>';
       b.textContent = 'Envoyé ✓';
       enCours = null;
     }).catch(function(e){
@@ -227,13 +210,13 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     });
   }
   function montrerDejaEnvoye(){
-    var t = lire(CLE_ENVOIS, {})[seance.code];
+    var t = lire(CLE_ENVOIS, {})[seance.tp];
     var old = $('[data-zone="deja"]'); if (old) old.remove();
     if (t) $('[data-etape="valeurs"] h2').insertAdjacentHTML('afterend', '<div class="msg info" data-zone="deja">Déjà envoyé à ' + heure(t) + ' depuis cet appareil. Un nouvel envoi remplacera le précédent.</div>');
   }
   function reprendreAttente(){
     var a = lire(CLE_ATTENTE, null);
-    if (!a || a.code !== seance.code) return;
+    if (!a || a.tp !== seance.tp) return;
     enCours = a; enCours.attente = true;
     var lib = {}; seance.champs.forEach(function(c){ lib[c.cle] = c; });
     $('[data-zone="recap"]').innerHTML = '<tr><td>Identité</td><td>' + esc(a.etudiant1) + '</td></tr>' +
@@ -248,18 +231,15 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
   document.addEventListener('click', function(ev){
     var a = ev.target.closest('[data-action]'); if (!a) return;
     var act = a.dataset.action;
-    if (act === 'code') chargerSeance($('[data-champ="code"]').value);
-    if (act === 'changer') changer();
+    if (act === 'recharger') chargerTPs();
     if (act === 'verifier') verifier();
     if (act === 'envoyer') envoyer();
     if (act === 'corriger') { try { localStorage.removeItem(CLE_ATTENTE); } catch(e){} enCours = null; $('[data-etape="recap"]').classList.add('cache'); var x = $('[data-zone="champs"] input'); if (x) x.focus(); }
   });
-  $('[data-champ="code"]').addEventListener('keydown', function(e){ if (e.key === 'Enter') chargerSeance(this.value); });
-  $('[data-champ="code"]').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('[data-champ="tp"]').addEventListener('change', function(){ choisirTP(this.value); });
   ['groupe', 'initiales'].forEach(function(k){ $('[data-champ="' + k + '"]').addEventListener('input', cacherRecap); });
 
-  var p = new URLSearchParams(location.search).get('code');
-  if (p) { $('[data-champ="code"]').value = p.toUpperCase(); chargerSeance(p); }
+  chargerTPs();
 })();
 </script>
 </body>
