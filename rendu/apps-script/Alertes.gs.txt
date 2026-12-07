@@ -6,6 +6,7 @@
    réglées dans Paramètres du projet › Propriétés du script (format AAAA-MM-JJ).
    Hors de cette période, rien n'est envoyé et les résultats arrivés ne sont
    pas rattrapés plus tard.
+   Les dates se règlent aussi depuis la feuille : menu « Alertes mail › Régler les dates ».
    Pour démarrer : exécuter une fois installerAlertes().
    ===================================================================== */
 
@@ -17,6 +18,8 @@ function installerAlertes() {
     if (t.getHandlerFunction() === 'verifierNouveauxResultats') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('verifierNouveauxResultats').timeBased().everyMinutes(10).create();
+  var aMenu = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'menuAlertes'; });
+  if (!aMenu) ScriptApp.newTrigger('menuAlertes').forSpreadsheet(SpreadsheetApp.getActive()).onOpen().create();
   var p = PropertiesService.getScriptProperties();
   p.setProperty('ALERTE_VUS', String(lignesReception_().length));   // on part de l'état actuel
   if (!p.getProperty('ALERTE_DEBUT')) p.setProperty('ALERTE_DEBUT', '');
@@ -46,6 +49,43 @@ function verifierNouveauxResultats() {
   } finally {
     verrou.releaseLock();
   }
+}
+
+/* ---------- Menu « Alertes mail » dans la feuille ---------- */
+function menuAlertes() {
+  SpreadsheetApp.getUi().createMenu('Alertes mail')
+    .addItem('Régler les dates…', 'reglerDatesAlertes')
+    .addItem('Voir la période actuelle', 'voirPeriodeAlertes')
+    .addItem('Envoyer un mail d\'essai', 'testerAlerte')
+    .addToUi();
+}
+
+function lireDateFr_(txt) {
+  var m = /^\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\s*$/.exec(txt || '');
+  if (!m) return null;
+  var d = new Date(+m[3], +m[2] - 1, +m[1]);
+  if (d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) return null;
+  return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+}
+function dateFr_(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+
+function reglerDatesAlertes() {
+  var ui = SpreadsheetApp.getUi(), p = PropertiesService.getScriptProperties();
+  var r1 = ui.prompt('Alertes mail · date de début', 'Premier jour où tu veux recevoir les alertes (JJ/MM/AAAA).\nActuellement : ' + (dateFr_(p.getProperty('ALERTE_DEBUT')) || 'aucune'), ui.ButtonSet.OK_CANCEL);
+  if (r1.getSelectedButton() !== ui.Button.OK) return;
+  var deb = lireDateFr_(r1.getResponseText());
+  if (!deb) { ui.alert('Date de début non reconnue. Écris-la sous la forme 19/10/2026.'); return; }
+  var r2 = ui.prompt('Alertes mail · date de fin', 'Dernier jour où tu veux recevoir les alertes (JJ/MM/AAAA).\nActuellement : ' + (dateFr_(p.getProperty('ALERTE_FIN')) || 'aucune'), ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return;
+  var fin = lireDateFr_(r2.getResponseText());
+  if (!fin) { ui.alert('Date de fin non reconnue. Écris-la sous la forme 18/12/2026.'); return; }
+  if (fin < deb) { ui.alert('La date de fin est avant la date de début : rien n\'a été changé.'); return; }
+  p.setProperty('ALERTE_DEBUT', deb); p.setProperty('ALERTE_FIN', fin);
+  ui.alert('C\'est enregistré : tu recevras les alertes ' + periode_() + '.');
+}
+
+function voirPeriodeAlertes() {
+  SpreadsheetApp.getUi().alert('Alertes mail : ' + periode_() + '.\nVérification des nouveaux résultats toutes les 10 minutes.');
 }
 
 /* Envoie un mail d'essai tout de suite, pour vérifier que les mails arrivent. */
@@ -96,7 +136,7 @@ function periode_() {
   var p = PropertiesService.getScriptProperties();
   var deb = (p.getProperty('ALERTE_DEBUT') || '').trim(), fin = (p.getProperty('ALERTE_FIN') || '').trim();
   if (!deb && !fin) return 'aucune (alertes en pause)';
-  return 'du ' + (deb || '…') + ' au ' + (fin || '…');
+  return 'du ' + (dateFr_(deb) || '…') + ' au ' + (dateFr_(fin) || '…');
 }
 
 function nombreFr_(v, d) {
