@@ -247,7 +247,7 @@ details.carte summary{cursor:pointer;font-weight:600;color:var(--teal-f)}
     $('[data-zone="statut"]').innerHTML = s.ouverte ? '<b style="color:var(--ok)">ouverte</b> · actualisation toutes les 15 s' : '<b>fermée</b>';
     $('[data-action="basculer"]').textContent = s.ouverte ? '🔒 Fermer la séance' : '🔓 Rouvrir la séance';
     var cartes = s.champs.map(function(c){ return carteChamp(c, bins, s, false); }).join('');
-    var tete = '<tr><th>#</th><th>Binôme</th><th>Reçu à</th>' + s.champs.map(function(c){ return '<th style="text-align:right">' + esc(c.libelle) + '<br><span class="note">' + esc(c.unite) + '</span></th>'; }).join('') + '</tr>';
+    var tete = '<tr><th>#</th><th>Groupe · initiales</th><th>Reçu à</th>' + s.champs.map(function(c){ return '<th style="text-align:right">' + esc(c.libelle) + '<br><span class="note">' + esc(c.unite) + '</span></th>'; }).join('') + '</tr>';
     var corps = bins.map(function(b, i){
       return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.e1) + (b.e2 ? ' + ' + esc(b.e2) : '') + '</td><td>' + esc(dateFr(b.t)) + (b.n > 1 ? ' <span class="note">(' + b.n + ' envois)</span>' : '') + '</td>' +
         s.champs.map(function(c){

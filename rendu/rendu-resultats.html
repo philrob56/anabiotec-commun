@@ -52,7 +52,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Rendu de résultats</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div></div></div><!-- /anb-charte -->
 
 <h1>Envoyer vos résultats de TP</h1>
-<p class="intro">Entrez le code affiché au tableau, vos noms, puis votre résultat final. Il arrive directement chez votre enseignant.</p>
+<p class="intro">Entrez le code affiché au tableau, votre groupe et vos initiales, puis votre résultat final. Il arrive directement chez votre enseignant.</p>
 
 <section class="carte" data-etape="seance">
   <h2><span class="num">1</span>Séance</h2>
@@ -71,9 +71,12 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 </section>
 
 <section class="carte inactive" data-etape="binome">
-  <h2><span class="num">2</span>Votre binôme</h2>
-  <div data-zone="noms"></div>
-  <label class="case"><input type="checkbox" data-champ="seul"> Je travaille seul(e)</label>
+  <h2><span class="num">2</span>Qui êtes-vous ?</h2>
+  <div class="ligne" style="align-items:flex-start">
+    <div style="flex:0 0 110px"><label>Groupe</label><input type="text" data-champ="groupe" maxlength="10" autocomplete="off" spellcheck="false" placeholder="ex. 3"></div>
+    <div style="flex:1"><label>Initiales</label><input type="text" data-champ="initiales" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. PR ou PR-JD"></div>
+  </div>
+  <div class="aide">En binôme, mettez les initiales des deux, séparées par un tiret.</div>
 </section>
 
 <section class="carte inactive" data-etape="valeurs">
@@ -159,42 +162,15 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     $('[data-champ="code"]').value = ''; $('[data-champ="code"]').focus();
   }
 
-  /* ---------- 2. Binôme ---------- */
+  /* ---------- 2. Groupe et initiales ---------- */
   function construireNoms(){
-    var memo = lire(CLE_NOMS, {}), liste = seance.etudiants || [], z = $('[data-zone="noms"]'), h = '';
-    [1, 2].forEach(function(i){
-      var v = memo['e' + i] || '';
-      h += '<div data-bloc="e' + i + '"><label>Étudiant(e) ' + i + '</label>';
-      if (liste.length) {
-        var connu = liste.indexOf(v) >= 0;
-        h += '<select data-champ="e' + i + '"><option value="">— choisir —</option>' +
-          liste.map(function(n){ return '<option' + (n === v ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') +
-          '<option value="__autre"' + (v && !connu ? ' selected' : '') + '>Autre (taper le nom)</option></select>' +
-          '<input type="text" data-champ="e' + i + '-libre" placeholder="Nom Prénom" value="' + esc(v && !connu ? v : '') + '"' + (v && !connu ? '' : ' class="cache"') + ' style="margin-top:6px">';
-      } else {
-        h += '<input type="text" data-champ="e' + i + '-libre" placeholder="Nom Prénom" autocomplete="name" value="' + esc(v) + '">';
-      }
-      h += '</div>';
-    });
-    z.innerHTML = h;
-    $('[data-champ="seul"]').checked = !!memo.seul;
-    majSeul();
-    z.querySelectorAll('select').forEach(function(s){
-      s.addEventListener('change', function(){
-        var libre = $('[data-champ="' + s.dataset.champ + '-libre"]');
-        libre.classList.toggle('cache', s.value !== '__autre');
-        if (s.value === '__autre') libre.focus();
-        cacherRecap();
-      });
-    });
-    z.querySelectorAll('input').forEach(function(x){ x.addEventListener('input', cacherRecap); });
+    var memo = lire(CLE_NOMS, {});
+    $('[data-champ="groupe"]').value = memo.groupe || '';
+    $('[data-champ="initiales"]').value = memo.initiales || '';
   }
-  function nom(i){
-    var s = $('[data-champ="e' + i + '"]'), libre = $('[data-champ="e' + i + '-libre"]');
-    if (s && s.value !== '__autre') return s.value.trim();
-    return libre ? libre.value.trim().replace(/\s+/g, ' ') : '';
-  }
-  function majSeul(){ $('[data-bloc="e2"]').classList.toggle('cache', $('[data-champ="seul"]').checked); }
+  function groupe(){ return $('[data-champ="groupe"]').value.trim().replace(/\s+/g, ' ').toUpperCase(); }
+  function initiales(){ return $('[data-champ="initiales"]').value.trim().toUpperCase().replace(/[\s\/+,;.]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''); }
+  function identite(){ return 'Groupe ' + groupe() + ' · ' + initiales(); }
 
   /* ---------- 3. Valeurs ---------- */
   function construireChamps(){
@@ -210,10 +186,11 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 
   function verifier(){
     var m = $('[data-msg="valeurs"]'); m.textContent = '';
-    var seul = $('[data-champ="seul"]').checked, e1 = nom(1), e2 = seul ? '' : nom(2);
-    if (!e1) { m.textContent = "Indiquez le nom de l'étudiant(e) 1."; return; }
-    if (!seul && !e2) { m.textContent = "Indiquez le nom de l'étudiant(e) 2, ou cochez « Je travaille seul(e) »."; return; }
-    if (!seul && e1.toLowerCase() === e2.toLowerCase()) { m.textContent = 'Les deux noms sont identiques.'; return; }
+    var g = groupe(), ini = initiales();
+    if (!g) { m.textContent = 'Indiquez votre groupe.'; $('[data-champ="groupe"]').focus(); return; }
+    if (!/^[A-Z0-9][A-Z0-9 -]{0,9}$/.test(g)) { m.textContent = 'Groupe : chiffres ou lettres seulement (ex. 3).'; return; }
+    if (!/^[A-Z]{1,4}(-[A-Z]{1,4})*$/.test(ini)) { m.textContent = 'Initiales : des lettres, par ex. PR, ou PR-JD en binôme.'; $('[data-champ="initiales"]').focus(); return; }
+    var e1 = identite(), e2 = '';
     var valeurs = {}, recap = '';
     for (var i = 0; i < seance.champs.length; i++) {
       var c = seance.champs[i], x = $('[data-valeur="' + c.cle + '"]'), v = nombre(x.value);
@@ -222,9 +199,9 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
       valeurs[c.cle] = v;
       recap += '<tr><td>' + esc(c.libelle) + '</td><td>' + fr(v, c.decimales) + ' ' + esc(c.unite) + '</td></tr>';
     }
-    ecrire(CLE_NOMS, { e1: e1, e2: seul ? lire(CLE_NOMS, {}).e2 || '' : e2, seul: seul });
+    ecrire(CLE_NOMS, { groupe: g, initiales: ini });
     enCours = { action: 'envoyer', code: seance.code, etudiant1: e1, etudiant2: e2, valeurs: valeurs, id: ident() };
-    $('[data-zone="recap"]').innerHTML = '<tr><td>Binôme</td><td>' + esc(e1) + (e2 ? ' + ' + esc(e2) : '') + '</td></tr>' + recap;
+    $('[data-zone="recap"]').innerHTML = '<tr><td>Identité</td><td>' + esc(e1) + '</td></tr>' + recap;
     $('[data-zone="retour"]').innerHTML = '';
     $('[data-action="envoyer"]').disabled = false;
     var r = $('[data-etape="recap"]'); r.classList.remove('cache'); r.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -259,7 +236,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     if (!a || a.code !== seance.code) return;
     enCours = a; enCours.attente = true;
     var lib = {}; seance.champs.forEach(function(c){ lib[c.cle] = c; });
-    $('[data-zone="recap"]').innerHTML = '<tr><td>Binôme</td><td>' + esc(a.etudiant1) + (a.etudiant2 ? ' + ' + esc(a.etudiant2) : '') + '</td></tr>' +
+    $('[data-zone="recap"]').innerHTML = '<tr><td>Identité</td><td>' + esc(a.etudiant1) + '</td></tr>' +
       Object.keys(a.valeurs).filter(function(k){ return lib[k]; }).map(function(k){ return '<tr><td>' + esc(lib[k].libelle) + '</td><td>' + fr(a.valeurs[k], lib[k].decimales) + ' ' + esc(lib[k].unite) + '</td></tr>'; }).join('');
     $('[data-zone="retour"]').innerHTML = '<div class="msg rouge">Un envoi précédent n\'est pas parti. Cliquez sur « Réessayer ».</div>';
     $('[data-action="envoyer"]').textContent = 'Réessayer';
@@ -279,7 +256,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
   });
   $('[data-champ="code"]').addEventListener('keydown', function(e){ if (e.key === 'Enter') chargerSeance(this.value); });
   $('[data-champ="code"]').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
-  $('[data-champ="seul"]').addEventListener('change', function(){ majSeul(); cacherRecap(); });
+  ['groupe', 'initiales'].forEach(function(k){ $('[data-champ="' + k + '"]').addEventListener('input', cacherRecap); });
 
   var p = new URLSearchParams(location.search).get('code');
   if (p) { $('[data-champ="code"]').value = p.toUpperCase(); chargerSeance(p); }
