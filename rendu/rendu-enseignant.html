@@ -60,6 +60,25 @@ table.res td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:no
 .exclu{text-decoration:line-through;opacity:.6}
 .manque{margin-top:12px;font-size:13px}.manque b{color:var(--orange)}
 .refs{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.hero{background:linear-gradient(135deg,#0a4f4f,#0e7c7b);color:#fff;border-radius:12px;padding:14px 16px;margin:4px 0 12px}
+.hero .lib{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.hero .val{font-size:30px;font-weight:800;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hero .val small{font-size:16px;font-weight:600;opacity:.85}
+.hero .det{font-size:12.5px;opacity:.85}
+.bloc{border-top:1px solid var(--bord);padding-top:10px;margin-top:10px}
+.bloc h4{font-size:13px;color:var(--teal-f);margin:0 0 6px}
+.refligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.refligne input{width:110px;padding:7px 9px;border:1px solid var(--bord);border-radius:8px;font:inherit}
+.verdict{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px}
+.verdict.okb{background:var(--ok-f);color:#145a32}.verdict.kob{background:var(--rouge-f);color:#7b1f16}
+.vals{display:grid;gap:4px;margin-top:6px}
+.vl{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #edf2f1;border-radius:8px;font-size:13px;cursor:pointer}
+.vl input{width:auto;margin:0}
+.vl .n{flex:1}.vl .x{font-variant-numeric:tabular-nums;font-weight:600}
+.vl.susp{border-color:#f0b27a;background:#fef5e7}
+.vl.off{opacity:.55}.vl.off .x{text-decoration:line-through}
+.badge{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#f5cba7;color:#7e4a0e}
+.grubbs-msg{font-size:13px;margin:2px 0 6px}
 .refs label,.modal label{display:block;font-size:12px;font-weight:600;color:var(--doux);margin-bottom:3px}
 input[type=text],input[type=password],select{padding:7px 9px;border:1.5px solid var(--bord);border-radius:8px;font:14px Inter,system-ui,sans-serif;background:#fff;color:var(--texte)}
 .refs input{width:110px}
@@ -362,7 +381,8 @@ var ANBSTATS = (function(){
       donnees = j; cnx(true);
       if (etat) etat.seances.forEach(function(x){ if (x.code === code) { x.binomes = derniers(j.lignes).length; x.ouverte = j.seance.ouverte; } });
       afficherListe();
-      if (complet || !$('[data-zone="corps"]')) afficherDetail(); else afficherCorps();
+      var saisie = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-zone="corps"] input[type="text"]');
+      if (complet || !$('[data-zone="corps"]')) afficherDetail(); else if (!saisie) afficherCorps();
       majProjection(); programmer();
     }).catch(function(e){ cnx(false, 'hors ligne'); if (complet) $('[data-zone="detail"]').innerHTML = '<div class="msg rouge">' + esc(e.message) + '</div>'; });
   }
@@ -373,10 +393,6 @@ var ANBSTATS = (function(){
 
   function afficherDetail(){
     var s = donnees.seance;
-    var refs = s.champs.map(function(c){
-      var r = s.refs[c.cle];
-      return '<div><label>' + esc(c.libelle) + ' (' + esc(c.unite) + ')</label><input type="text" inputmode="decimal" data-ref="' + esc(c.cle) + '" value="' + (r === undefined ? '' : esc(String(r).replace('.', ','))) + '" placeholder="non fixée"></div>';
-    }).join('');
     $('[data-zone="detail"]').innerHTML =
       '<div class="entete"><div><h2>' + esc(s.tp) + ' · ' + esc(s.titre) + '</h2>' +
       '<div class="sous">' + esc(s.groupe) + ' · ouverte le ' + esc(dateFr(s.ouverteLe, true)) + ' · <span data-zone="statut"></span></div></div>' +
@@ -385,31 +401,33 @@ var ANBSTATS = (function(){
       '<button class="btn" type="button" data-action="projeter">⛶ Projeter</button>' +
       '<button class="btn sec" type="button" data-action="actualiser">↻ Actualiser</button>' +
       '<button class="btn sec" type="button" data-action="csv">⬇ Export Excel (CSV)</button>' +
-      '<button class="btn sec" type="button" data-action="basculer"></button></div>' +
-      '<details class="carte" style="margin-bottom:14px" open><summary>Valeur de référence (test de Student) et tolérance</summary>' +
-      '<div class="refs" style="margin-top:10px">' + refs +
-      '<div><label>Tolérance (± %)</label><input type="text" inputmode="decimal" data-ref="__tol" value="' + esc(String(s.tolerance).replace('.', ',')) + '" style="width:80px"></div>' +
-      '<button class="btn" type="button" data-action="refs">Enregistrer</button></div>' +
-      '<div class="note" style="margin-top:6px">La valeur de référence sert au test de Student et aux écarts. Elle n\'est jamais visible des étudiants et peut être saisie ou changée à tout moment.</div></details>' +
+      '<button class="btn sec" type="button" data-action="basculer"></button>' +
+      '<span class="note" style="display:inline-flex;align-items:center;gap:6px;margin-left:auto">Tolérance ± <input type="text" inputmode="decimal" data-ref="__tol" value="' + esc(String(s.tolerance).replace('.', ',')) + '" style="width:52px;padding:6px 8px;border:1px solid var(--bord);border-radius:8px;font:inherit"> %</span></div>' +
       '<div data-zone="corps"></div>';
     afficherCorps();
   }
 
   /* ---------- Analyse statistique d'un résultat demandé ----------
-     1. Grubbs simple puis double (ISO 5725-2) sur toutes les valeurs reçues : les valeurs significatives au seuil de 5 % sont exclues.
-     2. Sur les valeurs retenues : normalité (Shapiro-Wilk), moyenne, s, IC 95 %, test t de Student par rapport à la référence. */
+     Grubbs simple puis double (ISO 5725-2, 5 %) sur toutes les valeurs reçues : il SIGNALE les valeurs suspectes.
+     C'est l'enseignant qui décide de les enlever (cases à cocher, mémorisées sur cet ordinateur).
+     Sur les valeurs retenues : moyenne, s, IC 95 % (incertitude), normalité, Student / référence. */
+  var CLE_EXCL = 'anbRenduExcl';
+  function exclusions(code, champ){ try { var o = JSON.parse(localStorage.getItem(CLE_EXCL) || '{}'); return ((o[code] || {})[champ]) || []; } catch(e){ return []; } }
+  function fixerExclusions(code, champ, liste){
+    try { var o = JSON.parse(localStorage.getItem(CLE_EXCL) || '{}'); o[code] = o[code] || {}; o[code][champ] = liste; localStorage.setItem(CLE_EXCL, JSON.stringify(o)); } catch(e){}
+  }
   function analyse(c, bins, s, anonyme){
-    var pts = bins.map(function(b, i){ return { v: b.v[c.cle], nom: anonyme ? 'Binôme ' + (i + 1) : b.e1 + (b.e2 ? ' + ' + b.e2 : ''), cle: b.cle }; })
+    var exc = exclusions(s.code, c.cle);
+    var pts = bins.map(function(b, i){ return { v: b.v[c.cle], nom: anonyme ? 'Binôme ' + (i + 1) : b.e1 + (b.e2 ? ' + ' + b.e2 : ''), cle: b.cle, exclu: exc.indexOf(b.cle) >= 0 }; })
       .filter(function(p){ return isFinite(p.v); });
     var g = ANBSTATS.grubbs(pts.map(function(p){ return p.v; }));
-    function marquer(liste, champ){ liste.forEach(function(x){ var p = pts.filter(function(q){ return q.v === x && !q[champ]; })[0]; if (p) p[champ] = true; }); }
-    marquer(g.exclues, 'exclu'); marquer(g.isolees, 'isole');
-    var ret = g.retenues, ref = s.refs[c.cle];
+    g.exclues.forEach(function(x){ var p = pts.filter(function(q){ return q.v === x && !q.suspect; })[0]; if (p) p.suspect = true; });
+    var ret = pts.filter(function(p){ return !p.exclu; }).map(function(p){ return p.v; }), ref = s.refs[c.cle];
     return { pts: pts, grubbs: g, r: ANBSTATS.resume(ret, ref), sw: ANBSTATS.shapiro(ret), ref: ref };
   }
   function exclusParBinome(bins, s){
     var ex = {};
-    s.champs.forEach(function(c){ analyse(c, bins, s, false).pts.forEach(function(p){ if (p.exclu) ex[p.cle + '|' + c.cle] = 1; }); });
+    s.champs.forEach(function(c){ exclusions(s.code, c.cle).forEach(function(k){ ex[k + '|' + c.cle] = 1; }); });
     return ex;
   }
 
@@ -426,7 +444,7 @@ var ANBSTATS = (function(){
           if (v === undefined) return '<td class="v">—</td>';
           var cls = isFinite(e) ? (Math.abs(e) <= tol ? 'dans' : 'hors') : '';
           return '<td class="v"><span class="' + cls + (x ? ' exclu' : '') + '">' + fr(v, c.decimales) + '</span>' +
-            (x ? '<span class="ecart" style="color:var(--rouge)">exclue (Grubbs)</span>' : '') +
+            (x ? '<span class="ecart" style="color:var(--rouge)">enlevée</span>' : '') +
             (isFinite(e) ? '<span class="ecart">' + (e > 0 ? '+' : '') + fr(e, 1) + ' %</span>' : '') + '</td>';
         }).join('') + '</tr>';
     }).join('');
@@ -442,50 +460,61 @@ var ANBSTATS = (function(){
   }
 
   function carteChamp(c, bins, s, anonyme){
-    var a = analyse(c, bins, s, anonyme), r = a.r, g = a.grubbs, sw = a.sw, ref = a.ref, d = c.decimales, D = d + 1;
-    var nom = function(x){ var p = a.pts.filter(function(q){ return q.v === x; })[0]; return anonyme || !p ? '' : ' (' + esc(p.nom) + ')'; };
-    var valeurs = function(l){ return l.map(function(x){ return fr(x, D) + nom(x); }).join(', '); };
-    var html = '<div class="carte"><h3>' + esc(c.libelle) + ' <span class="note">(' + esc(c.unite) + ')</span></h3><div class="stats">' +
-      '<span>reçues <b>' + a.pts.length + '</b>' + (g.exclues.length ? ' · retenues <b>' + r.n + '</b>' : '') + '</span>' +
-      '<span>moyenne <b>' + fr(r.m, D) + '</b></span>' +
-      '<span>s = <b>' + fr(r.s, D) + '</b></span>' +
-      '<span>CV <b>' + fr(r.cv, 1) + ' %</b></span></div>' +
-      graphe(a.pts, ref, s.tolerance, r, anonyme) +
-      '<div class="note" style="font-size:11.5px">' + (isFinite(ref) ? 'Trait vert : référence, bande verte : ± ' + fr(s.tolerance, 0) + ' %. ' : '') + 'Pointillés : moyenne des valeurs retenues, bande grise : IC 95 %. Point barré : valeur exclue.</div>';
+    var a = analyse(c, bins, s, anonyme), r = a.r, g = a.grubbs, sw = a.sw, ref = a.ref, d = c.decimales, D = d + 1, u = esc(c.unite);
+    var nEnl = a.pts.filter(function(p){ return p.exclu; }).length;
+    var html = '<div class="carte"><h3>' + esc(c.libelle) + ' <span class="note">(' + u + ')</span></h3>';
 
-    var t = '<div class="tests">';
-    /* 1. Grubbs */
-    if (a.pts.length < 3) t += '<div class="test"><b class="t">Grubbs</b>il faut au moins 3 valeurs.</div>';
+    /* 1. Moyenne et incertitude */
+    html += '<div class="hero"><div class="lib">Moyenne des résultats ± incertitude (IC 95 %)</div>' +
+      (r.n ? '<div class="val">' + fr(r.m, D) + (r.ic ? ' <small>±</small> ' + fr(r.ic.demi, D) : '') + ' <small>' + u + '</small></div>' +
+        '<div class="det">' + (r.ic ? 'soit [' + fr(r.ic.bas, D) + ' ; ' + fr(r.ic.haut, D) + '] · ' : '') + r.n + ' valeur' + (r.n > 1 ? 's' : '') + ' retenue' + (r.n > 1 ? 's' : '') + (nEnl ? ' sur ' + a.pts.length : '') +
+        (isFinite(r.s) ? ' · s = ' + fr(r.s, D) + ' · CV = ' + fr(r.cv, 1) + ' %' : '') + (r.ic ? ' · t = ' + fr(r.ic.t, 3) + ' (' + (r.n - 1) + ' ddl)' : '') + '</div>'
+      : '<div class="val">—</div><div class="det">Aucune valeur retenue.</div>') + '</div>';
+
+    /* 2. Valeur de référence */
+    html += '<div class="bloc"><h4>Valeur de référence</h4>';
+    if (!anonyme) html += '<div class="refligne"><input type="text" inputmode="decimal" data-ref="' + esc(c.cle) + '" value="' + (isFinite(ref) ? esc(String(ref).replace('.', ',')) : '') + '" placeholder="à saisir"> <span>' + u + '</span><button class="btn" type="button" data-action="refs">Enregistrer</button></div>';
+    else if (isFinite(ref)) html += '<div class="note">' + fr(ref, d) + ' ' + u + '</div>';
+    if (isFinite(ref) && r.student) {
+      var b = ecart(r.m, ref), sig = r.student.significatif;
+      html += '<div class="verdict ' + (sig ? 'kob' : 'okb') + '"><b>' + (sig ? 'Écart significatif' : 'Pas d\'écart significatif') + '</b> avec la référence ' + fr(ref, d) + ' ' + u +
+        ' · biais ' + (b > 0 ? '+' : '') + fr(b, 1) + ' %' + '<br><span style="font-size:12px">Test de Student : t = ' + fr(r.student.t, 3) + ' (t crit. = ' + fr(r.student.tc, 3) + ', ' + r.student.ddl + ' ddl), p = ' + fr(r.student.p, 3) +
+        ' · la référence ' + (ref >= r.ic.bas && ref <= r.ic.haut ? 'est' : 'n\'est pas') + ' dans l\'intervalle de confiance.</span></div>';
+    } else if (!anonyme && !isFinite(ref)) html += '<div class="note" style="margin-top:4px">Saisis la valeur de référence pour comparer la moyenne (test de Student). Elle n\'est jamais visible des étudiants.</div>';
+    html += '</div>';
+
+    /* 3. Grubbs simple + double et choix des valeurs */
+    html += '<div class="bloc"><h4>Valeurs aberrantes · test de Grubbs simple et double (5 %)</h4>';
+    var susp = a.pts.filter(function(p){ return p.suspect; });
+    if (a.pts.length < 3) html += '<div class="grubbs-msg note">Il faut au moins 3 valeurs.</div>';
+    else if (!susp.length) html += '<div class="grubbs-msg"><span class="ok">Aucune valeur aberrante détectée.</span></div>';
     else {
-      var lignes = g.etapes.map(function(e){
-        var sym = e.test === 'simple' ? 'G = ' + fr(e.g, 3) + ' (crit. 5 % : ' + fr(e.c5, 3) + ', 1 % : ' + fr(e.c1, 3) + ')'
-                                      : 'G = ' + fr(e.g, 4) + ' (crit. 5 % : ' + fr(e.c5, 4) + ', 1 % : ' + fr(e.c1, 4) + ')';
-        var v = e.verdict === 'aberrante' ? '<span class="ko">aberrante' + (e.valeurs.length > 1 ? 's' : '') + ', exclue' + (e.valeurs.length > 1 ? 's' : '') + '</span>'
-              : e.verdict === 'isolée' ? '<span class="av">isolée' + (e.valeurs.length > 1 ? 's' : '') + ', conservée' + (e.valeurs.length > 1 ? 's' : '') + '</span>'
-              : '<span class="ok">rien à signaler</span>';
-        return (e.test === 'simple' ? 'simple' : 'double') + ', n = ' + e.n + ', ' + (e.valeurs.length > 1 ? 'valeurs ' : 'valeur ') + valeurs(e.valeurs) + ' : ' + sym + ' → ' + v;
-      });
-      t += '<div class="test"><b class="t">Grubbs simple + double <span class="note" style="font-weight:400">(exclusion au seuil de 5 %)</span></b>' + (g.exclues.length ? '<span class="ko">' + g.exclues.length + ' valeur' + (g.exclues.length > 1 ? 's exclues' : ' exclue') + ' : ' + valeurs(g.exclues) + '.</span>' : '<span class="ok">aucune valeur exclue.</span>') +
-        '<br><span class="note">' + lignes.join('<br>') + '</span>' + (g.horsTable ? '<br><span class="note">Plus de 40 valeurs : valeurs critiques de n = 40.</span>' : '') + '</div>';
+      html += '<div class="grubbs-msg"><span class="av">Grubbs signale ' + susp.length + ' valeur' + (susp.length > 1 ? 's' : '') + ' :</span> ' + susp.map(function(p){ return '<b>' + fr(p.v, d) + '</b>' + (anonyme ? '' : ' (' + esc(p.nom) + ')'); }).join(', ') + '.</div>';
+      if (!anonyme && susp.some(function(p){ return !p.exclu; })) html += '<button class="btn" type="button" data-action="enlever-grubbs" data-champ="' + esc(c.cle) + '" style="margin-bottom:6px">Enlever ' + (susp.length > 1 ? 'ces valeurs' : 'cette valeur') + '</button>';
     }
-    /* 2. Normalité */
-    t += '<div class="test"><b class="t">Normalité</b>' + (sw ? 'Shapiro-Wilk sur les ' + sw.n + ' valeurs retenues : W = ' + fr(sw.w, 3) + ', p = ' + fr(sw.p, 3) + ' → ' +
-      (sw.p >= 0.05 ? '<span class="ok">compatible avec une loi normale</span> (p ≥ 0,05).' : '<span class="ko">écart à la normalité</span> (p < 0,05) : IC et test t à interpréter avec prudence.')
-      : 'il faut au moins 3 valeurs retenues et non identiques.') + '</div>';
-    /* 3. IC 95 % */
-    t += '<div class="test"><b class="t">IC 95 % de la moyenne</b>' + (r.ic ? fr(r.m, D) + ' ± ' + fr(r.ic.demi, D) + ' ' + esc(c.unite) + ', soit [' + fr(r.ic.bas, D) + ' ; ' + fr(r.ic.haut, D) + '] <span class="note">(t = ' + fr(r.ic.t, 3) + ', ' + (r.n - 1) + ' ddl)</span>' : 'il faut au moins 2 valeurs retenues.') + '</div>';
-    /* 4. Student */
-    t += '<div class="test"><b class="t">Student / référence</b>' + (!isFinite(ref) ? '<span class="note">Saisissez une valeur de référence ci-dessus pour comparer la moyenne.</span>' :
-      !r.student ? 'il faut au moins 2 valeurs retenues.' :
-      'réf. ' + fr(ref, d) + ' : t = ' + fr(r.student.t, 3) + ' (t crit. = ' + fr(r.student.tc, 3) + ', ' + r.student.ddl + ' ddl), p = ' + fr(r.student.p, 3) + ' → ' +
-      (r.student.significatif ? '<span class="ko">écart significatif</span> : la moyenne diffère de la référence (biais ' + (r.m - ref > 0 ? '+' : '') + fr(ecart(r.m, ref), 1) + ' %).'
-                              : '<span class="ok">pas d\'écart significatif</span> avec la référence (biais ' + (r.m - ref > 0 ? '+' : '') + fr(ecart(r.m, ref), 1) + ' %).')) + '</div>';
-    t += '</div>';
+    if (!anonyme) {
+      html += '<div class="vals">' + a.pts.map(function(p){
+        return '<label class="vl' + (p.suspect ? ' susp' : '') + (p.exclu ? ' off' : '') + '"><input type="checkbox" data-garder="' + esc(c.cle) + '" value="' + esc(p.cle) + '"' + (p.exclu ? '' : ' checked') + '>' +
+          '<span class="n">' + esc(p.nom) + '</span>' + (p.suspect ? '<span class="badge">Grubbs</span>' : '') + '<span class="x">' + fr(p.v, d) + '</span></label>';
+      }).join('') + '</div><div class="note" style="margin-top:4px">Décoche une valeur pour l\'enlever du calcul ; recoche-la pour la remettre.' + (nEnl ? ' <button class="lien" type="button" data-action="tout-garder" data-champ="' + esc(c.cle) + '" style="border:0;background:none;color:var(--teal);text-decoration:underline;cursor:pointer;font:inherit">Tout remettre</button>' : '') + '</div>';
+      html += '<details style="margin-top:6px"><summary class="note" style="cursor:pointer">Détail des calculs de Grubbs</summary><div class="note" style="margin-top:4px">' +
+        g.etapes.map(function(e){
+          return (e.test === 'simple' ? 'simple' : 'double') + ', n = ' + e.n + ', ' + e.valeurs.map(function(x){ return fr(x, D); }).join(' et ') + ' : G = ' + fr(e.g, e.test === 'simple' ? 3 : 4) +
+            ' (crit. 5 % : ' + fr(e.c5, e.test === 'simple' ? 3 : 4) + ') → ' + (e.verdict === 'aberrante' ? 'aberrante' : 'rien à signaler');
+        }).join('<br>') + '</div></details>';
+    }
+    html += '</div>';
+
+    /* 4. Graphe et normalité */
+    html += '<div class="bloc">' + graphe(a.pts, ref, s.tolerance, r, anonyme) +
+      '<div class="note" style="font-size:11.5px">' + (isFinite(ref) ? 'Trait vert : référence, bande verte : ± ' + fr(s.tolerance, 0) + ' %. ' : '') + 'Pointillés : moyenne, bande grise : IC 95 %. Point barré : valeur enlevée.</div>' +
+      '<div class="test" style="margin-top:6px"><b class="t">Normalité (Shapiro-Wilk, valeurs retenues)</b>' + (sw ? 'W = ' + fr(sw.w, 3) + ', p = ' + fr(sw.p, 3) + ' → ' +
+        (sw.p >= 0.05 ? '<span class="ok">compatible avec une loi normale</span>' : '<span class="ko">écart à la normalité</span> : IC et Student à interpréter avec prudence') : 'au moins 3 valeurs non identiques nécessaires') + '.</div>';
     if (isFinite(ref)) {
-      var hors = a.pts.filter(function(p){ return Math.abs(ecart(p.v, ref)) > s.tolerance; }).length;
-      t += '<div class="note" style="margin-top:6px">' + hors + ' résultat' + (hors > 1 ? 's' : '') + ' hors tolérance (± ' + fr(s.tolerance, 0) + ' %).</div>';
+      var hors = a.pts.filter(function(p){ return !p.exclu && Math.abs(ecart(p.v, ref)) > s.tolerance; }).length;
+      html += '<div class="note" style="margin-top:4px">' + hors + ' valeur' + (hors > 1 ? 's' : '') + ' retenue' + (hors > 1 ? 's' : '') + ' hors tolérance (± ' + fr(s.tolerance, 0) + ' %).</div>';
     }
-    return html + t + '</div>';
+    return html + '</div></div>';
   }
 
   function graphe(pts, ref, tol, r, sombre){
@@ -543,7 +572,7 @@ var ANBSTATS = (function(){
   function exporter(){
     var s = donnees.seance, bins = derniers(donnees.lignes), ex = exclusParBinome(bins, s);
     var col = ['TP', 'Séance', 'Groupe · initiales', 'Reçu le', "Nombre d'envois"];
-    s.champs.forEach(function(c){ col.push(c.libelle + ' (' + c.unite + ')'); col.push('Écart ' + c.cle + ' (%)'); col.push('Exclue Grubbs ' + c.cle); });
+    s.champs.forEach(function(c){ col.push(c.libelle + ' (' + c.unite + ')'); col.push('Écart ' + c.cle + ' (%)'); col.push('Enlevée ' + c.cle); });
     var q = function(x){ x = String(x === undefined || x === null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
     var num = function(v){ return isFinite(v) ? String(v).replace('.', ',') : ''; };
     var lignes = [col.map(q).join(';')];
@@ -680,11 +709,27 @@ var ANBSTATS = (function(){
       var op = donnees.seance.ouverte ? 'fermer' : 'rouvrir';
       prof(op, { code: donnees.seance.code }).then(function(){ toast(op === 'fermer' ? 'Séance fermée' : 'Séance rouverte'); return chargerEtat(); }).then(function(){ return actualiser(false); }).catch(function(e){ toast(e.message, true); });
     }
+    if (act === 'enlever-grubbs' || act === 'tout-garder') {
+      var ch = a.dataset.champ, s0 = donnees.seance, champ = s0.champs.filter(function(x){ return x.cle === ch; })[0];
+      if (act === 'tout-garder') fixerExclusions(s0.code, ch, []);
+      else {
+        var an = analyse(champ, derniers(donnees.lignes), s0, false), cur = exclusions(s0.code, ch);
+        an.pts.forEach(function(p){ if (p.suspect && cur.indexOf(p.cle) < 0) cur.push(p.cle); });
+        fixerExclusions(s0.code, ch, cur);
+      }
+      afficherCorps(); majProjection(); return;
+    }
     if (act === 'refs') {
       var refs = {}; document.querySelectorAll('[data-ref]').forEach(function(x){ if (x.dataset.ref !== '__tol') { var v = nombre(x.value); if (isFinite(v)) refs[x.dataset.ref] = v; } });
       var tol = nombre($('[data-ref="__tol"]').value);
       prof('references', { code: donnees.seance.code, refs: refs, tolerance: tol }).then(function(){ toast('Références enregistrées'); return actualiser(false); }).catch(function(e){ toast(e.message, true); });
     }
+  });
+  document.addEventListener('change', function(ev){
+    var x = ev.target; if (!x.matches || !x.matches('[data-garder]') || !donnees) return;
+    var code = donnees.seance.code, ch = x.dataset.garder, cur = exclusions(code, ch).filter(function(k){ return k !== x.value; });
+    if (!x.checked) cur.push(x.value);
+    fixerExclusions(code, ch, cur); afficherCorps(); majProjection();
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { quitterProjection(); var f = $('.fond-modal'); if (f) f.remove(); } });
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && donnees && donnees.seance.ouverte) actualiser(false); });
