@@ -55,7 +55,7 @@ table.res td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:no
 .ecart{display:block;font-size:11px;color:var(--doux)}
 .tests{margin-top:8px;border-top:1px solid var(--bord);padding-top:8px;display:grid;gap:6px}
 .test{font-size:12.5px;line-height:1.45}
-.test b.t{display:inline-block;min-width:118px;color:var(--teal-f)}
+.test b.t{display:block;color:var(--teal-f);margin-bottom:1px}
 .ok{color:var(--ok);font-weight:600}.ko{color:var(--rouge);font-weight:600}.av{color:var(--orange);font-weight:600}
 .exclu{text-decoration:line-through;opacity:.6}
 .manque{margin-top:12px;font-size:13px}.manque b{color:var(--orange)}
@@ -430,7 +430,7 @@ var ANBSTATS = (function(){
   function carteChamp(c, bins, s, anonyme){
     var a = analyse(c, bins, s, anonyme), r = a.r, g = a.grubbs, sw = a.sw, ref = a.ref, d = c.decimales, D = d + 1;
     var nom = function(x){ var p = a.pts.filter(function(q){ return q.v === x; })[0]; return anonyme || !p ? '' : ' (' + esc(p.nom) + ')'; };
-    var valeurs = function(l){ return l.map(function(x){ return fr(x, d) + nom(x); }).join(', '); };
+    var valeurs = function(l){ return l.map(function(x){ return fr(x, D) + nom(x); }).join(', '); };
     var html = '<div class="carte"><h3>' + esc(c.libelle) + ' <span class="note">(' + esc(c.unite) + ')</span></h3><div class="stats">' +
       '<span>reçues <b>' + a.pts.length + '</b>' + (g.exclues.length ? ' · retenues <b>' + r.n + '</b>' : '') + '</span>' +
       '<span>moyenne <b>' + fr(r.m, D) + '</b></span>' +
@@ -485,7 +485,7 @@ var ANBSTATS = (function(){
     var marge = (hi - lo) * 0.08; lo -= marge; hi += marge;
     var X = function(v){ return g + (v - lo) / (hi - lo) * (W - g - dr); };
     var coul = sombre ? '#fff' : '#1d2b2a', doux = sombre ? 'rgba(255,255,255,.55)' : '#8a9b99';
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Répartition des résultats" style="display:block">';
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Répartition des résultats" style="display:block;max-width:' + (sombre ? 760 : 520) + 'px">';
     if (isFinite(ref)) {
       svg += '<rect x="' + X(ref * (1 - tol / 100)) + '" y="14" width="' + (X(ref * (1 + tol / 100)) - X(ref * (1 - tol / 100))) + '" height="62" fill="' + (sombre ? 'rgba(184,214,58,.18)' : '#e6f5ec') + '"/>';
       svg += '<line x1="' + X(ref) + '" x2="' + X(ref) + '" y1="10" y2="80" stroke="#1e8449" stroke-width="2"/>';
