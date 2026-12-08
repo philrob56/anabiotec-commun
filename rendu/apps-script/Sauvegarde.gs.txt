@@ -91,6 +91,11 @@ function remplirOnglet_(sh, tp, info, lignes, sem, annee) {
   sh.getRange(l0, 1, synth.length, tete.length).setValues(synth);
   sh.getRange(l0, 1, 1, tete.length).setFontWeight('bold').setBackground('#0e7c7b').setFontColor('#ffffff');
   sh.getRange(l0 + 1, 5, synth.length - 1, 1).setFontWeight('bold');
+  cles.forEach(function (c, i) {
+    var d = champ(c).dec + 1, f = '0.' + new Array(d + 1).join('0');
+    [5, 6, 8, 9, 10].forEach(function (col) { sh.getRange(l0 + 1 + i, col).setNumberFormat(f); });
+    sh.getRange(l0 + 1 + i, 7).setNumberFormat('0.0');
+  });
 
   /* Liste des groupes */
   var l1 = l0 + synth.length + 2;
@@ -109,7 +114,8 @@ function remplirOnglet_(sh, tp, info, lignes, sem, annee) {
   });
   for (var k = 1; k < rows.length; k++) if (rows[k][rows[k].length - 1]) sh.getRange(l1 + k, 1, 1, tete2.length).setBackground('#fdecea');
   sh.setFrozenRows(0);
-  sh.autoResizeColumns(1, Math.max(tete.length, tete2.length));
+  sh.autoResizeColumns(2, Math.max(tete.length, tete2.length) - 1);
+  sh.setColumnWidth(1, 230);
 }
 
 /* t de Student bilatéral à 95 % */
