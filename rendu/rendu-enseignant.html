@@ -110,6 +110,7 @@ details.carte summary{cursor:pointer;font-weight:600;color:var(--teal-f)}
   <div class="barre">
     <span class="etat-cnx" data-zone="cnx"></span>
     <button class="btn danger cache" type="button" data-action="demo">🗑 Supprimer la démo</button>
+    <button class="btn vert" type="button" data-action="refs-tp">🎯 Valeurs de référence</button>
     <button class="btn vert" type="button" data-action="nouvelle">+ Nouvelle séance</button>
     <button class="btn blanc" type="button" data-action="reglages" title="Réglages">⚙ Réglages</button>
     <button class="btn blanc" type="button" data-action="deconnexion" title="Oublier le code sur cet ordinateur">⏻ Déconnexion</button>
@@ -315,7 +316,7 @@ var ANBSTATS = (function(){
      L'onglet Réception de la feuille est publié en CSV (lecture seule). Sans code, la page le lit directement :
      rien ne peut être modifié ni effacé. Références et tolérance sont gardées sur cet ordinateur. */
   var CSV_RECEPTION = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdydpMIY9bNCdIwFJFZsqHy8h0grXT9c27ODktt38www1Kzctkb_vPpbKjWoElhR7CPZem0x6QyO_F/pub?gid=171407697&single=true&output=csv';
-  var CLE_REFS = 'anbRenduRefs', cacheTps = null;
+  var CLE_REFS = 'anbRenduRefsTP', cacheTps = null;
   function modeLecture(){ return !reglages().cle; }
   function lireCSV(t){
     var lignes = [], l = [], c = '', q = false;
@@ -349,10 +350,10 @@ var ANBSTATS = (function(){
     if (cacheTps) return Promise.resolve(cacheTps);
     return fetch(reglages().api + '?action=tps').then(function(r){ return r.json(); }).then(function(j){ cacheTps = j.tps || []; return cacheTps; });
   }
-  function refsLocales(code){ try { return (JSON.parse(localStorage.getItem(CLE_REFS) || '{}'))[code] || { refs: {}, tolerance: 10 }; } catch(e){ return { refs: {}, tolerance: 10 }; } }
+  function refsLocales(tp){ try { return (JSON.parse(localStorage.getItem(CLE_REFS) || '{}'))[code] || { refs: {}, tolerance: 10 }; } catch(e){ return { refs: {}, tolerance: 10 }; } }
   function lecture(op, extra){
     if (op === 'references') {
-      try { var o = JSON.parse(localStorage.getItem(CLE_REFS) || '{}'); o[extra.code] = { refs: extra.refs, tolerance: isFinite(extra.tolerance) ? extra.tolerance : 10 }; localStorage.setItem(CLE_REFS, JSON.stringify(o)); } catch(e){}
+      try { var o = JSON.parse(localStorage.getItem(CLE_REFS) || '{}'); o[extra.tp] = { refs: extra.refs, tolerance: isFinite(extra.tolerance) ? extra.tolerance : 10 }; localStorage.setItem(CLE_REFS, JSON.stringify(o)); } catch(e){}
       return Promise.resolve({ ok: true });
     }
     if (op !== 'etat' && op !== 'resultats') return Promise.reject(new Error('Action non disponible en consultation.'));
@@ -368,7 +369,7 @@ var ANBSTATS = (function(){
         return { ok: true, tps: tps, groupes: {}, seances: seances };
       }
       var s = parCode[extra.code]; if (!s) throw new Error('Séance introuvable.');
-      var t = tps.filter(function(x){ return x.tp === s.tp; })[0] || { titre: s.tp, champs: [] }, loc = refsLocales(s.code);
+      var t = tps.filter(function(x){ return x.tp === s.tp; })[0] || { titre: s.tp, champs: [] }, loc = refsLocales(s.tp);
       return { ok: true, seance: { code: s.code, tp: s.tp, titre: t.titre, groupe: s.groupe, ouverte: true, ouverteLe: s.ouverteLe, tolerance: loc.tolerance, refs: loc.refs, champs: t.champs },
                lignes: s.lignes, etudiants: [] };
     });
@@ -690,6 +691,35 @@ var ANBSTATS = (function(){
     $('[data-c="ok"]', f).onclick = valider;
     champ.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') valider(); });
   }
+  /* ---------- Valeurs de référence par TP (avant même les premiers envois) ---------- */
+  function ouvrirRefsTP(){
+    if ($('.fond-modal')) return;
+    lireTps().then(function(tps){
+      var f = modal('<h2>Valeurs de référence</h2><div class="note" style="margin-bottom:10px">Une valeur par résultat demandé. Elle sert au test de Student et aux écarts, pour toutes les séances du TP. Laisse vide si tu ne la connais pas.</div>' +
+        '<div style="max-height:60vh;overflow:auto">' + tps.map(function(t){
+          var loc = refsLocales(t.tp);
+          return '<div style="border-top:1px solid var(--bord);padding:8px 0"><b>' + esc(t.tp) + '</b> · ' + esc(t.titre) +
+            '<div class="refs" style="margin-top:6px">' + (t.champs || []).map(function(c){
+              var r = loc.refs[c.cle];
+              return '<div><label>' + esc(c.libelle) + ' (' + esc(c.unite) + ')</label><input type="text" inputmode="decimal" data-rtp="' + esc(t.tp) + '" data-rcle="' + esc(c.cle) + '" value="' + (isFinite(r) ? esc(String(r).replace('.', ',')) : '') + '" placeholder="à saisir" style="width:110px"></div>';
+            }).join('') + '<div><label>Tolérance (± %)</label><input type="text" inputmode="decimal" data-rtp="' + esc(t.tp) + '" data-rcle="__tol" value="' + esc(String(loc.tolerance).replace('.', ',')) + '" style="width:70px"></div></div></div>';
+        }).join('') + '</div>' +
+        '<div class="note" style="margin-top:8px">Ces valeurs sont gardées sur cet ordinateur.</div>' +
+        '<div class="actions"><button class="btn sec" type="button" data-r="annuler">Fermer</button><button class="btn" type="button" data-r="ok">Enregistrer</button></div>');
+      $('[data-r="annuler"]', f).onclick = function(){ f.remove(); };
+      $('[data-r="ok"]', f).onclick = function(){
+        var o; try { o = JSON.parse(localStorage.getItem(CLE_REFS) || '{}'); } catch(e){ o = {}; }
+        tps.forEach(function(t){
+          var refs = {}, tol = 10;
+          f.querySelectorAll('[data-rtp="' + t.tp + '"]').forEach(function(x){ var v = nombre(x.value); if (x.dataset.rcle === '__tol') { if (isFinite(v)) tol = v; } else if (isFinite(v)) refs[x.dataset.rcle] = v; });
+          o[t.tp] = { refs: refs, tolerance: tol };
+        });
+        try { localStorage.setItem(CLE_REFS, JSON.stringify(o)); } catch(e){}
+        f.remove(); toast('Valeurs de référence enregistrées'); if (actuel) actualiser(false);
+      };
+    }).catch(function(e){ toast('Liste des TP indisponible : ' + e.message, true); });
+  }
+
   function deconnecter(){
     cleSession = ''; cleLien = '';
     var r = lire(); delete r.cle; ecrire(r);
@@ -758,6 +788,7 @@ var ANBSTATS = (function(){
     var a = ev.target.closest('[data-action]'); if (!a) return;
     var act = a.dataset.action;
     if (act === 'reglages') ouvrirReglages();
+    if (act === 'refs-tp') ouvrirRefsTP();
     if (act === 'deconnexion') deconnecter();
     if (act === 'demo') {
       if (!a.classList.contains('arme')) {
@@ -794,7 +825,7 @@ var ANBSTATS = (function(){
     if (act === 'refs') {
       var refs = {}; document.querySelectorAll('[data-ref]').forEach(function(x){ if (x.dataset.ref !== '__tol') { var v = nombre(x.value); if (isFinite(v)) refs[x.dataset.ref] = v; } });
       var tol = nombre($('[data-ref="__tol"]').value);
-      prof('references', { code: donnees.seance.code, refs: refs, tolerance: tol }).then(function(){ toast('Références enregistrées'); return actualiser(false); }).catch(function(e){ toast(e.message, true); });
+      prof('references', { code: donnees.seance.code, tp: donnees.seance.tp, refs: refs, tolerance: tol }).then(function(){ toast('Références enregistrées'); return actualiser(false); }).catch(function(e){ toast(e.message, true); });
     }
   });
   document.addEventListener('change', function(ev){
