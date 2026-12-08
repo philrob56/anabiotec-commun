@@ -1,0 +1,144 @@
+/* =====================================================================
+   Sauvegarde d'un semestre — Rendu de résultats ANABIOTEC
+   Menu de la feuille « Sauvegarde › Semestre 1 / 2 / 4 » :
+   crée dans ton Google Drive un fichier « Résultats TP ANABIOTEC · S1 · 2026-2027 »
+   avec un onglet par TP du semestre :
+     - en haut, pour chaque résultat demandé : n, moyenne, s, CV, incertitude (IC 95 %),
+       intervalle, valeurs écartées par Grubbs simple + double (5 %) ;
+     - dessous, la liste des groupes avec leurs valeurs (dernier envoi de chaque groupe).
+   Les TP du semestre 1 ont un identifiant sans préfixe (TP1…), ceux des semestres 2 et 4
+   commencent par « S2- » ou « S4- ».
+   La feuille de départ n'est pas modifiée.
+   ===================================================================== */
+
+function sauvegarderS1() { sauvegarderSemestre_('1'); }
+function sauvegarderS2() { sauvegarderSemestre_('2'); }
+function sauvegarderS4() { sauvegarderSemestre_('4'); }
+
+function anneeScolaire_() {
+  var d = new Date(), a = d.getFullYear();
+  return d.getMonth() >= 7 ? a + '-' + (a + 1) : (a - 1) + '-' + a;
+}
+
+function sauvegarderSemestre_(sem) {
+  var ui = SpreadsheetApp.getUi();
+  var rep = ui.prompt('Sauvegarde du semestre ' + sem, 'Année scolaire à indiquer dans le nom du fichier :', ui.ButtonSet.OK_CANCEL);
+  if (rep.getSelectedButton() !== ui.Button.OK) return;
+  var annee = rep.getResponseText().trim() || anneeScolaire_();
+
+  var tps = infosTP_(), lignes = lignesReception_();
+  var duSemestre = function (tp) { var m = /^S(\d)-/.exec(tp); return (m ? m[1] : '1') === sem; };
+  var liste = Object.keys(tps).filter(duSemestre);
+  lignes.filter(function (l) { return duSemestre(l.tp) && liste.indexOf(l.tp) < 0; }).forEach(function (l) { liste.push(l.tp); });
+  var avec = liste.filter(function (tp) { return lignes.some(function (l) { return l.tp === tp; }); });
+  if (!avec.length) { ui.alert('Aucun résultat reçu pour le semestre ' + sem + ' : rien à sauvegarder.'); return; }
+
+  var nom = 'Résultats TP ANABIOTEC · S' + sem + ' · ' + annee;
+  var ss = SpreadsheetApp.create(nom);
+  var premier = ss.getSheets()[0];
+  avec.forEach(function (tp, i) {
+    var sh = i === 0 ? premier.setName(tp) : ss.insertSheet(tp);
+    remplirOnglet_(sh, tp, tps[tp] || { titre: tp, champs: {} }, lignes.filter(function (l) { return l.tp === tp; }), sem, annee);
+  });
+  var url = ss.getUrl();
+  var html = HtmlService.createHtmlOutput('<div style="font-family:Arial;font-size:14px">' +
+    '<p>Sauvegarde créée dans ton Google Drive : <b>' + esc_(nom) + '</b> (' + avec.length + ' TP).</p>' +
+    '<p><a href="' + url + '" target="_blank" style="background:#0e7c7b;color:#fff;padding:8px 14px;border-radius:99px;text-decoration:none;font-weight:bold">Ouvrir la sauvegarde</a></p></div>')
+    .setWidth(420).setHeight(160);
+  ui.showModalDialog(html, 'Sauvegarde terminée');
+}
+
+/* Dernier envoi de chaque groupe pour un TP. */
+function envoisParGroupe_(lignes) {
+  var parId = {}, ordre = [];
+  lignes.forEach(function (l, i) {
+    var id = l.id || (String(l.t) + '|' + l.e1);
+    if (!parId[id]) { parId[id] = { t: l.t, e1: l.e1, e2: l.e2, v: {}, rang: i }; ordre.push(id); }
+    parId[id].v[l.cle] = Number(String(l.v).replace(',', '.'));
+  });
+  var parGroupe = {};
+  ordre.forEach(function (id) { var e = parId[id], k = (e.e1 + '|' + e.e2).toLowerCase(); parGroupe[k] = e; });   // le plus récent l'emporte
+  return Object.keys(parGroupe).map(function (k) { return parGroupe[k]; }).sort(function (a, b) { return a.rang - b.rang; });
+}
+
+function remplirOnglet_(sh, tp, info, lignes, sem, annee) {
+  var cles = Object.keys(info.champs);
+  lignes.forEach(function (l) { if (cles.indexOf(l.cle) < 0) cles.push(l.cle); });
+  var champ = function (c) { return info.champs[c] || { libelle: c, unite: '', dec: 2 }; };
+  var envois = envoisParGroupe_(lignes);
+
+  sh.getRange(1, 1).setValue(tp + ' · ' + (info.titre || '') + ' — semestre ' + sem + ' — ' + annee).setFontWeight('bold').setFontSize(13);
+  sh.getRange(2, 1).setValue('Sauvegarde du ' + Utilities.formatDate(new Date(), 'Europe/Paris', 'dd/MM/yyyy HH:mm') + ' · dernier envoi de chaque groupe · valeurs aberrantes écartées par Grubbs simple + double au seuil de 5 %').setFontColor('#5b6b69');
+
+  /* Tableau de synthèse */
+  var tete = ['Résultat', 'Unité', 'Reçues', 'Retenues', 'Moyenne', 'Écart-type s', 'CV (%)', 'Incertitude ± (IC 95 %)', 'IC bas', 'IC haut', 'Valeurs écartées (Grubbs)'];
+  var synth = [tete], exclusParCle = {};
+  cles.forEach(function (c) {
+    var ch = champ(c), D = ch.dec + 1;
+    var pts = envois.filter(function (e) { return isFinite(e.v[c]); }).map(function (e) { return { v: e.v[c], qui: e.e1 + (e.e2 ? ' + ' + e.e2 : '') }; });
+    var g = grubbsSauv_(pts.map(function (p) { return p.v; }));
+    var ex = {}; g.exclues.forEach(function (x) { var p = pts.filter(function (q) { return q.v === x && !q.ex; })[0]; if (p) { p.ex = true; ex[p.qui] = true; } });
+    exclusParCle[c] = ex;
+    var ret = pts.filter(function (p) { return !p.ex; }).map(function (p) { return p.v; });
+    var n = ret.length, m = n ? ret.reduce(function (a, b) { return a + b; }, 0) / n : NaN;
+    var s = n > 1 ? Math.sqrt(ret.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (n - 1)) : NaN;
+    var u = n > 1 ? tStudent95_(n - 1) * s / Math.sqrt(n) : NaN;
+    var r = function (x, d) { return isFinite(x) ? Number(x.toFixed(d)) : ''; };
+    synth.push([ch.libelle, ch.unite, pts.length, n, r(m, D), r(s, D), r(100 * s / m, 1), r(u, D), r(m - u, D), r(m + u, D),
+      pts.filter(function (p) { return p.ex; }).map(function (p) { return p.qui + ' : ' + String(p.v).replace('.', ','); }).join(' ; ')]);
+  });
+  var l0 = 4;
+  sh.getRange(l0, 1, synth.length, tete.length).setValues(synth);
+  sh.getRange(l0, 1, 1, tete.length).setFontWeight('bold').setBackground('#0e7c7b').setFontColor('#ffffff');
+  sh.getRange(l0 + 1, 5, synth.length - 1, 1).setFontWeight('bold');
+
+  /* Liste des groupes */
+  var l1 = l0 + synth.length + 2;
+  var tete2 = ['Groupe · initiales', 'Envoyé le'].concat(cles.map(function (c) { var ch = champ(c); return ch.libelle + (ch.unite ? ' (' + ch.unite + ')' : ''); })).concat(['Écartée (Grubbs)']);
+  var rows = [tete2];
+  envois.forEach(function (e) {
+    var qui = e.e1 + (e.e2 ? ' + ' + e.e2 : '');
+    var ecartees = cles.filter(function (c) { return exclusParCle[c][qui] && isFinite(e.v[c]); }).map(function (c) { return champ(c).libelle; });
+    rows.push([qui, e.t instanceof Date ? e.t : String(e.t)].concat(cles.map(function (c) { return isFinite(e.v[c]) ? e.v[c] : ''; })).concat([ecartees.join(', ')]));
+  });
+  sh.getRange(l1, 1, rows.length, tete2.length).setValues(rows);
+  sh.getRange(l1, 1, 1, tete2.length).setFontWeight('bold').setBackground('#e3f2f1');
+  if (rows.length > 1) sh.getRange(l1 + 1, 2, rows.length - 1, 1).setNumberFormat('dd/MM/yyyy HH:mm');
+  cles.forEach(function (c, i) {
+    if (rows.length > 1) sh.getRange(l1 + 1, 3 + i, rows.length - 1, 1).setNumberFormat(champ(c).dec > 0 ? '0.' + new Array(champ(c).dec + 1).join('0') : '0');
+  });
+  for (var k = 1; k < rows.length; k++) if (rows[k][rows[k].length - 1]) sh.getRange(l1 + k, 1, 1, tete2.length).setBackground('#fdecea');
+  sh.setFrozenRows(0);
+  sh.autoResizeColumns(1, Math.max(tete.length, tete2.length));
+}
+
+/* t de Student bilatéral à 95 % */
+function tStudent95_(ddl) {
+  var t = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+           2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042];
+  if (ddl <= 30) return t[ddl];
+  if (ddl <= 40) return 2.021; if (ddl <= 60) return 2.000; if (ddl <= 120) return 1.980; return 1.960;
+}
+
+/* Grubbs simple puis double (ISO 5725-2), seuil 5 %, répété tant qu'une valeur est écartée */
+function grubbsSauv_(valeurs) {
+  var G1 = {3:1.155,4:1.481,5:1.715,6:1.887,7:2.020,8:2.127,9:2.215,10:2.290,11:2.355,12:2.412,13:2.462,14:2.507,15:2.548,16:2.586,17:2.620,18:2.652,19:2.681,20:2.708,21:2.734,22:2.758,23:2.780,24:2.802,25:2.822,26:2.841,27:2.859,28:2.876,29:2.893,30:2.908,31:2.924,32:2.938,33:2.952,34:2.965,35:2.978,36:2.991,37:3.003,38:3.014,39:3.025,40:3.036};
+  var G2 = {4:0.0002,5:0.0090,6:0.0349,7:0.0708,8:0.1101,9:0.1492,10:0.1864,11:0.2213,12:0.2537,13:0.2836,14:0.3112,15:0.3367,16:0.3603,17:0.3822,18:0.4025,19:0.4214,20:0.4391,21:0.4556,22:0.4711,23:0.4857,24:0.4994,25:0.5123,26:0.5245,27:0.5360,28:0.5470,29:0.5574,30:0.5672,31:0.5764,32:0.5858,33:0.5941,34:0.6023,35:0.6102,36:0.6176,37:0.6245,38:0.6323,39:0.6382,40:0.6444};
+  var tab = function (t, n) { return t[Math.min(n, 40)]; };
+  var moy = function (v) { return v.reduce(function (a, b) { return a + b; }, 0) / v.length; };
+  var sc = function (v) { var m = moy(v); return v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0); };
+  var v = valeurs.slice(), exclues = [];
+  for (var tour = 0; tour < 10 && v.length >= 3; tour++) {
+    var n = v.length, m = moy(v), s = Math.sqrt(sc(v) / (n - 1));
+    if (!(s > 0)) break;
+    var tri = v.slice().sort(function (a, b) { return a - b; });
+    var gH = (tri[n - 1] - m) / s, gB = (m - tri[0]) / s, x = gH >= gB ? tri[n - 1] : tri[0];
+    if (Math.max(gH, gB) > tab(G1, n)) { exclues.push(x); v.splice(v.indexOf(x), 1); continue; }
+    if (n < 4) break;
+    var s0 = sc(v), sH = sc(tri.slice(0, n - 2)), sB = sc(tri.slice(2));
+    var haut = sH <= sB, gD = (haut ? sH : sB) / s0, paire = haut ? [tri[n - 2], tri[n - 1]] : [tri[0], tri[1]];
+    if (gD < tab(G2, n)) { paire.forEach(function (y) { exclues.push(y); v.splice(v.indexOf(y), 1); }); continue; }
+    break;
+  }
+  return { exclues: exclues, retenues: v };
+}
