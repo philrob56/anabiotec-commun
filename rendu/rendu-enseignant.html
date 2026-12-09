@@ -401,8 +401,14 @@ var ANBSTATS = (function(){
     var bin = {};
     ordre.map(function(i){ return parEnvoi[i]; }).forEach(function(e){
       var k = cleBinome(e.e1, e.e2), b = bin[k];
-      if (!b) bin[k] = { cle: k, e1: e.e1, e2: e.e2, t: e.t, v: e.v, n: 1 };
-      else { b.n++; if (new Date(e.t) >= new Date(b.t)) { b.t = e.t; b.v = e.v; b.e1 = e.e1; b.e2 = e.e2; } }
+      if (!b) bin[k] = { cle: k, e1: e.e1, e2: e.e2, t: e.t, v: Object.assign({}, e.v), n: 1 };
+      /* Fusion élément par élément : un envoi partiel (1 ou 2 résultats sur 3) complète ou corrige
+         les envois précédents sans effacer les éléments qu'il ne contient pas. */
+      else {
+        b.n++;
+        if (new Date(e.t) >= new Date(b.t)) { b.t = e.t; b.e1 = e.e1; b.e2 = e.e2; b.v = Object.assign({}, b.v, e.v); }
+        else b.v = Object.assign({}, e.v, b.v);
+      }
     });
     return Object.keys(bin).map(function(k){ return bin[k]; }).sort(function(a, b){ return new Date(a.t) - new Date(b.t); });
   }
@@ -515,7 +521,7 @@ var ANBSTATS = (function(){
       return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.e1) + (b.e2 ? ' + ' + esc(b.e2) : '') + '</td><td>' + esc(dateFr(b.t, true)) + (b.n > 1 ? ' <span class="note">(' + b.n + ' envois)</span>' : '') + '</td>' +
         s.champs.map(function(c){
           var v = b.v[c.cle], e = ecart(v, s.refs[c.cle]), x = ex[b.cle + '|' + c.cle];
-          if (v === undefined) return '<td class="v">—</td>';
+          if (v === undefined || !isFinite(v)) return '<td class="v">—</td>';
           var cls = isFinite(e) ? (Math.abs(e) <= tol ? 'dans' : 'hors') : '';
           return '<td class="v"><span class="' + cls + (x ? ' exclu' : '') + '">' + fr(v, c.decimales) + '</span>' +
             (x ? '<span class="ecart" style="color:var(--rouge)">enlevée</span>' : '') +

@@ -45,6 +45,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 .case{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:10px;font-size:14px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .cache{display:none!important}
+.recap td.non-rendu{color:#8a8f98;font-style:italic}
 </style>
 </head>
 <body>
@@ -167,7 +168,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
         '<input type="text" inputmode="decimal" autocomplete="off" data-valeur="' + esc(c.cle) + '" placeholder="' + fr(0, c.decimales) + '">' +
         '<span class="unite">' + esc(c.unite) + '</span></div>' +
         '<div class="aide">Arrondi à ' + c.decimales + ' décimale' + (c.decimales > 1 ? 's' : '') + '</div>';
-    }).join('');
+    }).join('') + (seance.champs.length > 1 ? '<div class="aide" style="margin-top:8px">Laissez vide un élément que vous n\'avez pas dosé : il suffit d\'un résultat pour envoyer.</div>' : '');
     $('[data-zone="champs"]').querySelectorAll('input').forEach(function(x){ x.addEventListener('input', cacherRecap); });
   }
   function cacherRecap(){ if (!enCours || !enCours.attente) { $('[data-etape="recap"]').classList.add('cache'); enCours = null; } }
@@ -179,14 +180,19 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     if (!/^[A-Z0-9][A-Z0-9 -]{0,9}$/.test(g)) { m.textContent = 'Groupe : chiffres ou lettres seulement (ex. 3).'; return; }
     if (!/^[A-Z]{1,4}(-[A-Z]{1,4})*$/.test(ini)) { m.textContent = 'Initiales : des lettres, par ex. PR, PR-JD (binôme) ou PR-JD-AL (trinôme).'; $('[data-champ="initiales"]').focus(); return; }
     var e1 = identite(), e2 = '';
-    var valeurs = {}, recap = '';
+    /* Les champs vides sont permis (un groupe peut ne doser qu'un ou deux éléments) ;
+       il faut au moins une valeur, et toute valeur saisie doit être un nombre positif. */
+    var valeurs = {}, recap = '', nb = 0;
     for (var i = 0; i < seance.champs.length; i++) {
-      var c = seance.champs[i], x = $('[data-valeur="' + c.cle + '"]'), v = nombre(x.value);
-      if (isNaN(v)) { m.textContent = 'Valeur manquante ou incorrecte : ' + c.libelle + '.'; x.focus(); return; }
+      var c = seance.champs[i], x = $('[data-valeur="' + c.cle + '"]');
+      if (x.value.trim() === '') { recap += '<tr><td>' + esc(c.libelle) + '</td><td class="non-rendu">non rendu</td></tr>'; continue; }
+      var v = nombre(x.value);
+      if (isNaN(v)) { m.textContent = 'Valeur incorrecte : ' + c.libelle + ' (un nombre, ex. 12,5).'; x.focus(); return; }
       if (v < 0) { m.textContent = 'Une teneur ne peut pas être négative : ' + c.libelle + '.'; x.focus(); return; }
-      valeurs[c.cle] = v;
+      valeurs[c.cle] = v; nb++;
       recap += '<tr><td>' + esc(c.libelle) + '</td><td>' + fr(v, c.decimales) + ' ' + esc(c.unite) + '</td></tr>';
     }
+    if (!nb) { m.textContent = 'Saisissez au moins un résultat.'; var x0 = $('[data-zone="champs"] input'); if (x0) x0.focus(); return; }
     ecrire(CLE_NOMS, { groupe: g, initiales: ini });
     enCours = { action: 'envoyer', tp: seance.tp, etudiant1: e1, etudiant2: e2, valeurs: valeurs, id: ident() };
     $('[data-zone="recap"]').innerHTML = '<tr><td>Identité</td><td>' + esc(e1) + '</td></tr>' + recap;
@@ -204,7 +210,7 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
     appel('POST', '', enCours).then(function(j){
       try { localStorage.removeItem(CLE_ATTENTE); } catch(e){}
       var env = lire(CLE_ENVOIS, {}); env[enCours.tp] = j.recu; ecrire(CLE_ENVOIS, env);
-      z.innerHTML = '<div class="msg vert"><b>✓ Résultats reçus à ' + heure(j.recu) + '.</b><br>Vous pouvez corriger et renvoyer : c\'est le dernier envoi qui compte.</div>';
+      z.innerHTML = '<div class="msg vert"><b>✓ Résultats reçus à ' + heure(j.recu) + '.</b><br>Vous pouvez compléter ou corriger plus tard : pour chaque élément, c\'est la dernière valeur envoyée qui compte.</div>';
       b.textContent = 'Envoyé ✓';
       enCours = null;
     }).catch(function(e){
