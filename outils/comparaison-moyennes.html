@@ -1,330 +1,235 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 <meta name="description" content="Calculateur du test t de Student pour savoir si l’écart entre les moyennes de deux séries de mesures indépendantes est significatif. Outil du BTSa ANABIOTEC, lycée Le Gros Chêne, Pontivy.">
 <link rel="canonical" href="https://philrob56.github.io/anabiotec-commun/outils/comparaison-moyennes.html">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test t de Student : comparaison de deux moyennes | BTSa ANABIOTEC</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
-
-        :root {
-            --bg-color: #f0f2f5;
-            --container-bg: #ffffff;
-            --primary-accent: #0e7c7b; /* Bleu pour le test t */
-            --text-color: #333;
-            --label-color: #555;
-            --border-color: #dbe2e8;
-            --success-color: #27ae60;
-            --error-color: #c0392b;
-            --info-color: #5f6c7b;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            margin: 0;
-            padding: 1rem;
-            box-sizing: border-box;
-        }
-
-        .container {
-            background: var(--container-bg);
-            padding: 1.5rem;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 500px;
-            box-sizing: border-box;
-            border: 1px solid var(--border-color);
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-
-        h1 {
-            color: var(--primary-accent);
-            margin: 0 0 0.25rem 0;
-            font-size: 1.75rem;
-            font-weight: 700;
-        }
-        
-        header p { margin: 0; color: var(--label-color); }
-
-        .data-series-container {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 1rem;
-        }
-
-        .series-input { flex: 1; }
-
-        label {
-            display: block;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-            color: var(--label-color);
-        }
-
-        select, input[type="number"] {
-            width: 100%;
-            padding: 0.6rem 0.75rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 1rem;
-            background-color: #fdfdfd;
-            transition: all 0.2s ease-in-out;
-        }
-        
-        input[type="number"] { margin-bottom: 0.5rem; }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary-accent);
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-        }
-
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none; margin: 0;
-        }
-        input[type=number] { -moz-appearance: textfield; }
-
-        .results {
-            background-color: #f8f9fa;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1.5rem;
-            text-align: center;
-        }
-        
-        #result-summary {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-
-        .result-details p {
-            margin: 0.4rem 0;
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            color: var(--label-color);
-        }
-        .result-details strong { color: var(--text-color); }
-        .result-details #f-test-result { font-style: italic; }
-
-        .moyennes-differentes { color: var(--error-color); }
-        .moyennes-egales { color: var(--success-color); }
-        .info { color: var(--info-color); }
-
-        footer { text-align: center; margin-top: 1.5rem; }
-
-        #clear-button {
-            background-image: linear-gradient(to right, #e52d27 0%, #b31217  51%, #e52d27  100%);
-            color: #fff;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 1rem;
-            font-weight: 500;
-            background-size: 200% auto;
-        }
-
-        #clear-button:hover {
-            background-position: right center;
-            box-shadow: 0 4px 15px rgba(192, 57, 43, 0.4);
-        }
-
-        @media (max-width: 500px) {
-            .data-series-container { flex-direction: column; gap: 1rem;}
-        }
-
-    </style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test t de Student : comparaison de deux moyennes | BTSa ANABIOTEC</title>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
 <!-- anb-charte --><style>body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}@media (max-width:700px){body>*{max-width:100%;box-sizing:border-box}}</style><!-- /anb-charte -->
+<style>
+:root{--bg:#F3F6F6;--panel:#fff;--ink:#13201F;--muted:#5B6B69;--line:#D5DEDD;--soft:#EEF3F2;--acc:#0F766E;--acc-soft:#E2F3F1;--ok:#1C8A4E;--ok-z:#E3F3E9;--warn:#B45309;--warn-z:#FBF0D9;--bad:#BE123C;--bad-z:#FBE4E2;--num:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);margin:0;font-size:15px;line-height:1.5}
+.st{width:100%;max-width:1100px;margin:0 auto;padding:12px 16px 28px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin:4px 0 12px}
+.eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(24px,3.4vw,31px);line-height:1.12;margin:2px 0 4px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0;max-width:68ch;font-size:14.5px}
+.grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px var(--num);flex:none}
+.l{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+textarea{width:100%;min-height:128px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px/1.5 var(--num);background:#FAFCFC;color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc);background:#fff}
+.aide{font-size:12.5px;color:var(--muted);margin-top:3px;min-height:1.2em}.aide.err{color:var(--bad);font-weight:600}
+.reg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.reg .l{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--soft);position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;user-select:none}
+.seg input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:1px}
+.mode{margin-bottom:2px}.mode label{padding:6px 16px;font-size:14px}
+.mode input:checked+label{background:var(--acc);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--acc);color:var(--acc)}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{filter:brightness(1.08);color:#fff}
+.btn.mini{font-size:12px;padding:2px 9px;border-radius:6px}
+.verdict{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;border:1px solid;font-size:14.5px;margin-bottom:8px}
+.verdict p{margin:4px 0 0}
+.verdict .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;margin-top:1px}
+.v-ok{background:var(--ok-z);border-color:#bfe3cc}.v-ok .ic{background:var(--ok)}
+.v-mid{background:var(--warn-z);border-color:#f0d9a8}.v-mid .ic{background:var(--warn)}
+.v-ko{background:var(--bad-z);border-color:#f3c2c9}.v-ko .ic{background:var(--bad)}
+.v-info{background:var(--acc-soft);border-color:#bfe0dc}.v-info .ic{background:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin:8px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:5px 9px;min-width:0}
+.kpi small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font:600 17px/1.25 var(--num);white-space:nowrap}
+.kpi.fort{border-color:var(--acc);background:var(--acc-soft)}
+.fig{margin:4px 0 2px;overflow:hidden}.fig svg{display:block;max-width:100%;height:auto}
+.fig-t{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:0 0 4px}
+.leg>span{display:inline-block;white-space:nowrap}.leg i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
+.leg i.b{border-radius:2px;height:8px;width:14px}
+.etapes{font-size:13.5px;background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:10px}
+.etapes .et-t{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.etapes>div:not(.et-t){display:flex;gap:8px;margin:3px 0}
+.et-n{flex:none;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font:600 11px var(--num);margin-top:1px}
+.etapes .num,.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.concl{margin-top:10px;border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:4px;padding:8px 12px;font-size:13.5px}
+.concl .lab{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
+.concl .copier{float:right;margin-left:8px}
+.concl .ct{margin-top:3px}
+.vide{color:var(--muted);text-align:center;padding:30px 12px;border:1px dashed var(--line);border-radius:10px;font-size:14px;background:#fbfdfd}
+.vide b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.paires{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.deux,.paires{grid-template-columns:1fr}}
+@media print{.st,.st *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.st .btns,.st .copier{display:none}.st .grid{grid-template-columns:minmax(0,1fr)}.st .card,.st .fig,.st .etapes,.st .concl,.st .verdict{break-inside:avoid}}
+
+</style>
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Statistiques</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
-    <div class="container">
-        <header>
-            <h1>Test t de Student</h1>
-            <p>Comparaison de deux moyennes</p>
-        </header>
-        <main>
-            <div class="input-section">
-                <label for="alpha">Niveau de risque (alpha) :</label>
-                <select id="alpha">
-                    <option value="0.05" selected>5%</option>
-                    <option value="0.10">10%</option>
-                </select>
-            </div>
-            
-            <div class="data-series-container">
-                <div class="series-input">
-                    <label>Série de données 1</label>
-                    <div id="values-container-1">
-                        <input type="number" placeholder="Valeur">
-                    </div>
-                </div>
-                <div class="series-input">
-                    <label>Série de données 2</label>
-                    <div id="values-container-2">
-                        <input type="number" placeholder="Valeur">
-                    </div>
-                </div>
-            </div>
+<div class="st">
+<header class="top"><div><div class="eyebrow">Tests statistiques · Comparer deux moyennes</div><h1>Test t de Student</h1><p class="lede">Deux séries indépendantes ont-elles la même moyenne ? Le test F choisit d’abord la bonne formule (variance commune ou Welch).</p></div></header>
+<div class="grid">
+<section class="card" aria-label="Données"><h2><span class="n">1</span>Vos résultats</h2>
+<div class="deux">
+<div><label class="l" for="t-a">Série A</label><textarea id="t-a" spellcheck="false" placeholder="12,1&#10;12,3&#10;…"></textarea><div class="aide" id="t-aa"></div></div>
+<div><label class="l" for="t-b">Série B</label><textarea id="t-b" spellcheck="false" placeholder="12,4&#10;12,6&#10;…"></textarea><div class="aide" id="t-ab"></div></div>
+</div>
+<div class="reg"><span class="l">Risque α</span><div class="seg" role="radiogroup" aria-label="Risque"><input type="radio" name="t-al" id="t-a5" value="0.05" checked><label for="t-a5">5 %</label><input type="radio" name="t-al" id="t-a10" value="0.10"><label for="t-a10">10 %</label></div></div>
+<div class="btns"><button class="btn p" type="button" id="t-ex">Exemple</button><button class="btn" type="button" id="t-raz">Effacer</button></div>
+<p class="note">Séries indépendantes (deux méthodes, deux lots, deux opérateurs…). Pour des mesures faites deux fois sur les mêmes échantillons, utiliser le test pour séries appariées.</p></section>
+<section class="card" aria-live="polite"><h2><span class="n">2</span>Résultat</h2><div id="t-o"></div></section>
+</div>
+</div>
+<script>
+/* ===== Outils communs aux tests statistiques (copie identique dans les 6 pages) ===== */
+var $=function(i){return document.getElementById(i)};
+/* --- lecture des saisies : une valeur par ligne, ou séparées par ; ou espaces ; virgule ou point décimal --- */
+function num(v){if(v==null)return NaN;v=String(v).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.');return v===''?NaN:Number(v);}
+function serie(t){t=String(t||'').trim();if(!t)return {v:[],bad:0};var p=/[;\t\n]/.test(t)?t.split(/[;\t\n]+/):t.split(/\s+/),v=[],bad=0;
+  p.forEach(function(x){if(!x.trim())return;var y=num(x);if(isFinite(y))v.push(y);else bad++;});return {v:v,bad:bad};}
+function decs(a){var d=0;a.forEach(function(x){var s=String(x),m=s.toLowerCase().match(/^-?\d*(?:\.(\d+))?(?:e([+-]?\d+))?$/);if(m)d=Math.max(d,(m[1]||'').length-(m[2]?+m[2]:0));});return Math.max(0,Math.min(6,d));}
+/* --- statistiques descriptives --- */
+function moy(a){return a.reduce(function(s,x){return s+x},0)/a.length;}
+function sce(a){var m=moy(a);return a.reduce(function(s,x){return s+(x-m)*(x-m)},0);}
+function ety(a){return Math.sqrt(sce(a)/(a.length-1));}
+/* --- lois de probabilité (t, F, normale) --- */
+function lgamma(z){var c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);z-=1;var x=c[0];for(var i=1;i<9;i++)x+=c[i]/(z+i);var t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);}
+function betacf(x,a,b){var F=1e-300,qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<F)d=F;d=1/d;var h=d;
+  for(var m=1;m<=300;m++){var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(x,a,b)/a:1-bt*betacf(1-x,b,a)/b;}
+function tSup(t,v){return 0.5*ibeta(v/(v+t*t),v/2,0.5);}                 /* P(T > t) */
+function tQ(sup,v){var lo=0,hi=1e5;for(var i=0;i<200;i++){var m=(lo+hi)/2;if(tSup(m,v)>sup)lo=m;else hi=m;}return (lo+hi)/2;}
+function tBi(al,v){return tQ(al/2,v);}                                    /* t critique bilatéral au risque al */
+function fSup(f,a,b){return ibeta(b/(b+a*f),b/2,a/2);}                   /* P(F > f) */
+function fQ(sup,a,b){var lo=Math.log(1e-6),hi=Math.log(1e7);for(var i=0;i<200;i++){var m=(lo+hi)/2;if(fSup(Math.exp(m),a,b)>sup)lo=m;else hi=m;}return Math.exp((lo+hi)/2);}
+function normInv(p){var a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+  b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+  d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],q,r;
+  if(p<0.02425){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>1-0.02425){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-0.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+/* --- écriture des nombres à la française --- */
+function f(x,d){if(!isFinite(x))return '—';var s=(Math.abs(x)<0.5*Math.pow(10,-d)?0:x).toFixed(d);return s.replace('-','−').replace('.',',');}
+function fsig(x,k){if(!isFinite(x))return '—';if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));k=k||3;
+  if(e<-3||e>5){var m=x/Math.pow(10,e);return f(m,k-1)+'·10'+String(e).replace('-','⁻').replace(/\d/g,function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]});}
+  return f(x,Math.max(0,k-1-e));}
+function pc(a){return f(a*100,0)+' %';}
+function par(v,d){return v<0?'('+f(v,d)+')':f(v,d);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+/* --- briques d'affichage --- */
+function kpi(l,v,cl){return '<div class="kpi'+(cl?' '+cl:'')+'"><small>'+l+'</small><b>'+v+'</b></div>';}
+function verdict(k,h){return '<div class="verdict v-'+k+'"><span class="ic" aria-hidden="true">'+({ok:'✓',ko:'!',mid:'~',info:'i'}[k])+'</span><div>'+h+'</div></div>';}
+function etapes(l){return '<div class="etapes"><div class="et-t">Le calcul pas à pas</div>'+l.filter(Boolean).map(function(x,i){return '<div><span class="et-n">'+(i+1)+'</span><span>'+x+'</span></div>'}).join('')+'</div>';}
+function concl(t){return '<div class="concl"><button class="btn mini copier" type="button">Copier</button><span class="lab">À recopier dans le compte rendu</span><div class="ct">'+t+'</div></div>';}
+function vide(t){return '<div class="vide">'+t+'</div>';}
+function radio(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:null;}
+function largeur(el){return Math.max(280,Math.min(760,(el&&el.clientWidth)||560));}
+/* --- échelle et graduations --- */
+function graduations(lo,hi,nb){var r=hi-lo;if(!(r>0)){return [lo];}var st=Math.pow(10,Math.floor(Math.log10(r/(nb||5)))),k=r/st;st*=k>7*(nb||5)/5?2:k<3?0.5:1;if(r/st>(nb||5)+3)st*=2;
+  var t=[],s=Math.ceil(lo/st-1e-9)*st;for(var x=s;x<=hi+st*1e-6;x+=st)t.push(+x.toFixed(10));return t;}
+function decPas(t){if(t.length<2)return 2;var st=Math.abs(t[1]-t[0]);return Math.max(0,Math.min(6,-Math.floor(Math.log10(st)+1e-9)));}
+var COUL={pt:'#64748b',sus:'#d97706',ab:'#be123c',ok:'#1c8a4e',acc:'#0f766e',a:'#0f766e',b:'#7c3aed',ink:'#13201f',mut:'#5b6b69',line:'#d5dedd',grid:'#e8eeed'};
+/* Nuage de points sur un axe, une ligne par série.
+   o.rows : [{lab, pts:[{v,c,tip,ring}], m, band:[lo,hi], bandLab, ci:[lo,hi]}] ; o.zones : [{lo,hi,c,lab}] ; o.brackets : [{lo,hi,lab,c,row,haut}] ; o.ref:{v,lab} */
+function bande(o,el){var W=largeur(el),labW=o.rows.some(function(r){return r.lab})?(W<420?58:76):10,R=16,rowH=o.rowH||(o.brackets?76:52),top=o.brackets?26:18,H=top+o.rows.length*rowH+30;
+  var vals=[];o.rows.forEach(function(r){r.pts.forEach(function(p){vals.push(p.v)});if(r.band)vals.push(r.band[0],r.band[1]);if(r.ci)vals.push(r.ci[0],r.ci[1]);});
+  if(o.ref)vals.push(o.ref.v);(o.zones||[]).forEach(function(z){if(isFinite(z.lo)&&z.lo>-1e300)vals.push(z.lo);if(isFinite(z.hi)&&z.hi<1e300)vals.push(z.hi);});
+  var lo=Math.min.apply(0,vals),hi=Math.max.apply(0,vals);if(!(hi>lo)){lo-=1;hi+=1;}var pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  var X=function(v){return labW+(v-lo)/(hi-lo)*(W-labW-R)},s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+esc(o.aria||'Graphique des valeurs')+'">';
+  var tk=graduations(lo,hi,W<420?4:6),dp=decPas(tk);
+  tk.forEach(function(t){var x=X(t);s+='<line x1="'+x+'" x2="'+x+'" y1="'+(top-6)+'" y2="'+(H-24)+'" stroke="'+COUL.grid+'"/><text x="'+x+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="'+COUL.mut+'">'+f(t,dp)+'</text>';});
+  (o.zones||[]).forEach(function(z){var a=X(Math.max(lo,z.lo)),b=X(Math.min(hi,z.hi));if(b>a)s+='<rect x="'+a+'" y="'+(top-6)+'" width="'+(b-a)+'" height="'+(H-top-18)+'" fill="'+z.c+'" opacity=".13"/>'+(z.lab&&b-a>40?'<text x="'+((a+b)/2)+'" y="'+(top+3)+'" font-size="10" text-anchor="middle" fill="'+z.c+'">'+z.lab+'</text>':'');});
+  if(o.ref){var xr=X(o.ref.v);s+='<line x1="'+xr+'" x2="'+xr+'" y1="'+(top-6)+'" y2="'+(H-24)+'" stroke="'+COUL.ink+'" stroke-dasharray="4 3"/><text x="'+(xr+4)+'" y="'+(top+2)+'" font-size="10.5" fill="'+COUL.ink+'">'+o.ref.lab+'</text>';}
+  o.rows.forEach(function(r,i){var y=top+i*rowH+rowH/2+(o.brackets?6:0);
+    if(r.lab)s+='<text x="'+(labW-8)+'" y="'+(y+4)+'" font-size="12" font-weight="600" text-anchor="end" fill="'+(r.col||COUL.ink)+'">'+esc(r.lab)+'</text>';
+    s+='<line x1="'+labW+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+COUL.line+'"/>';
+    if(r.band){var b1=X(r.band[0]),b2=X(r.band[1]);s+='<rect x="'+b1+'" y="'+(y-9)+'" width="'+Math.max(1,b2-b1)+'" height="18" rx="4" fill="'+(r.col||COUL.acc)+'" opacity=".12"><title>'+esc(r.bandLab||'')+'</title></rect>';}
+    if(r.ci){var c1=X(r.ci[0]),c2=X(r.ci[1]);s+='<line x1="'+c1+'" x2="'+c2+'" y1="'+(y+13)+'" y2="'+(y+13)+'" stroke="'+(r.col||COUL.acc)+'" stroke-width="3" stroke-linecap="round"><title>'+esc(r.ciLab||'')+'</title></line><line x1="'+c1+'" x2="'+c1+'" y1="'+(y+9)+'" y2="'+(y+17)+'" stroke="'+(r.col||COUL.acc)+'" stroke-width="2"/><line x1="'+c2+'" x2="'+c2+'" y1="'+(y+9)+'" y2="'+(y+17)+'" stroke="'+(r.col||COUL.acc)+'" stroke-width="2"/>';}
+    if(isFinite(r.m)){var xm=X(r.m);s+='<line x1="'+xm+'" x2="'+xm+'" y1="'+(y-13)+'" y2="'+(y+13)+'" stroke="'+(r.col||COUL.ink)+'" stroke-width="2"><title>moyenne '+f(r.m,6).replace(/0+$/,'').replace(/,$/,'')+'</title></line>';}
+    var pl=r.pts.slice().sort(function(a,b){return a.v-b.v}),last=-1e9,k=0;
+    pl.forEach(function(p){var x=X(p.v);k=(x-last<9)?k+1:0;last=x;var dy=k?((k%2?-1:1)*Math.ceil(k/2)*7):0;
+      s+='<circle cx="'+x+'" cy="'+(y+dy)+'" r="'+(p.big?6.5:5.5)+'" fill="'+(p.c||COUL.pt)+'" stroke="#fff" stroke-width="1.5"><title>'+esc(p.tip||'')+'</title></circle>';
+      if(p.ring)s+='<circle cx="'+x+'" cy="'+(y+dy)+'" r="9.5" fill="none" stroke="'+p.ring+'" stroke-width="2"/>';});
+  });
+  (o.brackets||[]).forEach(function(b){var y0=top+(b.row||0)*rowH+rowH/2+6,yy=b.haut?y0-24:y0+22,x1=X(b.lo),x2=X(b.hi),t=b.haut?6:-6;
+    s+='<path d="M'+x1+' '+(yy+t)+'V'+yy+'H'+x2+'V'+(yy+t)+'" fill="none" stroke="'+b.c+'" stroke-width="2"/><text x="'+((x1+x2)/2)+'" y="'+(b.haut?yy-5:yy+13)+'" font-size="11" font-weight="600" text-anchor="middle" fill="'+b.c+'">'+b.lab+'</text>';});
+  return s+'</svg>';}
+/* Jauge : position de la statistique par rapport aux valeurs critiques.
+   o:{v, lab, seuils:[{v,lab}] (du plus clément au plus sévère), sens:'haut' (grand = significatif) ou 'bas', min, max, d} */
+function jauge(o,el){var W=largeur(el),L=14,R=14,H=80,y=40,h=12,lo=o.min,hi=o.max,X=function(v){return L+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-L-R)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+esc(o.lab)+' comparé aux valeurs critiques">',z=o.seuils.map(function(t){return t.v}),cols=['#e3f3e9','#fbf0d9','#fbe4e2'];
+  var bornes=o.sens==='haut'?[lo].concat(z,[hi]):[lo].concat(z.slice().reverse(),[hi]),cz=o.sens==='haut'?cols.slice(0,z.length).concat([cols[2]]):[cols[2]].concat(z.length>1?[cols[1]]:[],[cols[0]]);
+  if(z.length===1)cz=o.sens==='haut'?[cols[0],cols[2]]:[cols[2],cols[0]];
+  for(var i=0;i<bornes.length-1;i++){var a=X(bornes[i]),b=X(bornes[i+1]);if(b>a)s+='<rect x="'+a+'" y="'+y+'" width="'+(b-a)+'" height="'+h+'" fill="'+cz[i]+'"/>';}
+  s+='<rect x="'+L+'" y="'+y+'" width="'+(W-L-R)+'" height="'+h+'" rx="6" fill="none" stroke="'+COUL.line+'"/>';
+  var sx=o.seuils.map(function(t){return {t:t,x:X(t.v)}}).sort(function(a,b){return a.x-b.x});
+  sx.forEach(function(q,i){var t=q.t,x=q.x,w=t.lab.length*6.4,tx=x,an='middle',pr=sx[i-1],nx=sx[i+1];
+    var ty=y-8,wn=nx?nx.t.lab.length*6.4:0;if(nx&&nx.x-x<(w+wn)/2+8)ty=y-24;
+    tx=Math.max(w/2+2,Math.min(W-w/2-2,x));
+    s+='<line x1="'+x+'" x2="'+x+'" y1="'+(y-4)+'" y2="'+(y+h+4)+'" stroke="'+(t.on?COUL.ink:COUL.mut)+'" stroke-width="'+(t.on?2:1.2)+'"'+(t.on?'':' stroke-dasharray="3 2"')+'/><text x="'+tx+'" y="'+ty+'" font-size="11" text-anchor="middle" fill="'+(t.on?COUL.ink:COUL.mut)+'"'+(t.on?' font-weight="700"':'')+'>'+t.lab+'</text>';});
+  var xv=X(o.v),hors=o.v>hi||o.v<lo,vl=o.lab+' = '+f(o.v,o.d)+(hors?(o.v>hi?' →':' ←'):''),vw=vl.length*7.4,xt=Math.max(vw/2+2,Math.min(W-vw/2-2,xv));
+  s+='<path d="M'+xv+' '+(y+h+2)+'l-6 10h12z" fill="'+COUL.ink+'"/><circle cx="'+xv+'" cy="'+(y+h/2)+'" r="4" fill="'+COUL.ink+'"/><text x="'+xt+'" y="'+(y+h+26)+'" font-size="12.5" font-weight="700" text-anchor="middle" fill="'+COUL.ink+'">'+vl+'</text>';
+  return s+'</svg>';}
+/* --- boutons Copier --- */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copier');if(!b)return;var t=b.parentNode.querySelector('.ct').innerText;
+  function ok(){b.textContent='Copié ✓';setTimeout(function(){b.textContent='Copier'},1600);}
+  function sec(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(_){}document.body.removeChild(ta);}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,sec);else sec();}catch(_){sec();}});
+function remplir(id,txt){var el=$(id);el.value=txt;el.dispatchEvent(new Event('input',{bubbles:true}));}
+var redessin=null;window.addEventListener('resize',function(){clearTimeout(redessin);redessin=setTimeout(function(){if(window.calculer)calculer();},150);});
 
-            <div class="results">
-                <div id="result-summary" class="info">En attente de données...</div>
-                <div class="result-details">
-                    <p><span id="f-test-result">Test de variance non effectué</span></p>
-                    <p><span>t calculé :</span> <strong id="t-calculated">N/A</strong></p>
-                    <p><span>t critique :</span> <strong id="t-critical">N/A</strong></p>
-                    <p><span>Degrés de liberté (ddl) :</span> <strong id="df">N/A</strong></p>
-                </div>
-            </div>
-        </main>
-        <footer>
-            <button id="clear-button">Effacer</button>
-        </footer>
-    </div>
+/* ===== Propre à cette page ===== */
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const container1 = document.getElementById('values-container-1');
-            const container2 = document.getElementById('values-container-2');
-            const alphaSelect = document.getElementById('alpha');
-            const resultSummary = document.getElementById('result-summary');
-            const fTestResultSpan = document.getElementById('f-test-result');
-            const tCalculatedSpan = document.getElementById('t-calculated');
-            const tCriticalSpan = document.getElementById('t-critical');
-            const dfSpan = document.getElementById('df');
-            const clearButton = document.getElementById('clear-button');
+/* Test F préalable : au risque 5 %, même convention que l’outil Test F (F(1 − α ; ν1 ; ν2), table unilatérale). */
+var F_BILATERAL=false,ALPHA_F=0.05;
+var EX={a:'12,12 ; 12,25 ; 12,18 ; 12,30 ; 12,21 ; 12,15',b:'12,31 ; 12,40 ; 12,28 ; 12,45 ; 12,36 ; 12,33'};
+function lire(id,aid){var p=serie($(id).value);$(aid).className='aide'+(p.bad?' err':'');$(aid).textContent=p.bad?p.bad+' saisie(s) ignorée(s)':(p.v.length?'n = '+p.v.length:'');return p.v;}
+function calculer(){var a=lire('t-a','t-aa'),b=lire('t-b','t-ab'),al=+radio('t-al'),alp=pc(al),out=$('t-o');
+  if(a.length<2||b.length<2){out.innerHTML=vide('Saisissez au moins <b>2 valeurs</b> dans chaque série, ou cliquez sur <b>Exemple</b>.');return;}
+  var na=a.length,nb=b.length,ma=moy(a),mb=moy(b),va=sce(a)/(na-1),vb=sce(b)/(nb-1),d=decs(a.concat(b)),dm=d+1;
+  if(!(va>0)&&!(vb>0)){out.innerHTML=vide('Les deux séries n’ont aucune dispersion : le test n’est pas calculable.');return;}
+  var F=Math.max(va,vb)/Math.min(va,vb),f1=va>=vb?na-1:nb-1,f2=va>=vb?nb-1:na-1,Fc=fQ(F_BILATERAL?ALPHA_F/2:ALPHA_F,f1,f2),egal=isFinite(F)&&F<=Fc;
+  var se,ddl,sp=NaN,ddlW=NaN;
+  if(egal){sp=Math.sqrt(((na-1)*va+(nb-1)*vb)/(na+nb-2));se=sp*Math.sqrt(1/na+1/nb);ddl=na+nb-2;}
+  else{var q1=va/na,q2=vb/nb;se=Math.sqrt(q1+q2);ddlW=(q1+q2)*(q1+q2)/(q1*q1/(na-1)+q2*q2/(nb-1));ddl=Math.max(1,Math.floor(ddlW));}
+  var diff=ma-mb,t=Math.abs(diff)/se,tc=tBi(al,ddl),sig=t>tc,h='';
+  h+=sig?verdict('ko','<b>Les moyennes sont significativement différentes</b> au risque '+alp+' : t = '+f(t,3)+' &gt; t<sub>crit</sub> = '+f(tc,3)+'.<p>Écart des moyennes : '+f(Math.abs(diff),dm)+' ('+(diff>0?'A &gt; B':'B &gt; A')+').</p>')
+        :verdict('ok','<b>Pas de différence significative entre les moyennes</b> au risque '+alp+' : t = '+f(t,3)+' ≤ t<sub>crit</sub> = '+f(tc,3)+'.');
+  h+=verdict('info',egal?'Test F préalable (5 %) : F = '+f(F,2)+' ≤ '+f(Fc,2)+' → variances égales, <b>variance commune</b> (t de Student classique).':'Test F préalable (5 %) : F = '+f(F,2)+' &gt; '+f(Fc,2)+' → variances différentes, <b>formule de Welch</b> (ddl ajustés).');
+  h+='<div class="kpis">'+kpi('x̄ A',f(ma,dm))+kpi('x̄ B',f(mb,dm))+kpi('Écart x̄A − x̄B',f(diff,dm))+kpi('t calculé',f(t,3),'fort')+kpi('ddl',ddl)+kpi('t crit '+alp,f(tc,3))+'</div>';
+  h+='<div class="fig-t">Où se place t ?</div><div class="fig" id="t-j"></div>';
+  h+='<div class="fig-t">Les deux séries</div><div class="leg"><span><i style="background:'+COUL.a+'"></i>série A</span><span><i style="background:'+COUL.b+'"></i>série B</span><span><i class="b" style="background:'+COUL.pt+';opacity:.35"></i>moyenne ± s</span><span><i class="b" style="background:'+COUL.ink+';height:3px"></i>intervalle de confiance de la moyenne ('+f(100*(1-al),0)+' %)</span></div><div class="fig" id="t-f"></div>';
+  h+=etapes(['x̄<sub>A</sub> = <span class="num">'+f(ma,dm)+'</span>, s<sub>A</sub> = <span class="num">'+fsig(Math.sqrt(va),3)+'</span> (n = '+na+') ; x̄<sub>B</sub> = <span class="num">'+f(mb,dm)+'</span>, s<sub>B</sub> = <span class="num">'+fsig(Math.sqrt(vb),3)+'</span> (n = '+nb+')',
+    'Test F : F = '+f(F,3)+(egal?' ≤ ':' &gt; ')+'F<sub>crit</sub>('+f1+' ; '+f2+') = '+f(Fc,3)+' → '+(egal?'variances égales':'variances différentes'),
+    egal?'Écart-type commun s<sub>p</sub> = √[((n<sub>A</sub>−1)s²<sub>A</sub> + (n<sub>B</sub>−1)s²<sub>B</sub>) / (n<sub>A</sub>+n<sub>B</sub>−2)] = <span class="num">'+fsig(sp,3)+'</span> ; erreur-type = s<sub>p</sub>·√(1/n<sub>A</sub> + 1/n<sub>B</sub>) = <span class="num">'+fsig(se,3)+'</span>'
+        :'Erreur-type de Welch = √(s²<sub>A</sub>/n<sub>A</sub> + s²<sub>B</sub>/n<sub>B</sub>) = <span class="num">'+fsig(se,3)+'</span> ; ddl de Welch = '+f(ddlW,2)+' → arrondi à <b>'+ddl+'</b>',
+    't = |x̄<sub>A</sub> − x̄<sub>B</sub>| / erreur-type = '+f(Math.abs(diff),dm)+' / '+fsig(se,3)+' = <b class="num">'+f(t,3)+'</b>',
+    't<sub>crit</sub> (bilatéral, '+alp+', ddl = '+ddl+') = <span class="num">'+f(tc,3)+'</span> → '+(sig?'t &gt; t<sub>crit</sub> : moyennes différentes':'t ≤ t<sub>crit</sub> : moyennes égales')]);
+  h+=concl('Test t de Student'+(egal?'':' (Welch)')+' au risque '+alp+' : x̄A = '+f(ma,dm)+' (n = '+na+'), x̄B = '+f(mb,dm)+' (n = '+nb+') ; t = '+f(t,3)+(sig?' > ':' ≤ ')+'t crit = '+f(tc,3)+' (ddl = '+ddl+') : '+(sig?'les deux moyennes sont significativement différentes.':'pas de différence significative entre les deux moyennes.'));
+  out.innerHTML=h;
+  $('t-j').innerHTML=jauge({v:t,lab:'t',d:3,sens:'haut',min:0,max:Math.min(Math.max(t,tc)*1.15,tc*3),seuils:[{v:tc,lab:'t crit '+alp+' : '+f(tc,3),on:true}]},$('t-j'));
+  var row=function(x,lab,c){var m=moy(x),s=ety(x),n=x.length,e=tBi(al,n-1)*s/Math.sqrt(n);return {lab:lab,col:c,pts:x.map(function(v){return {v:v,c:c,tip:f(v,d)}}),m:m,band:[m-s,m+s],bandLab:'moyenne ± s',ci:s>0?[m-e,m+e]:null,ciLab:'IC de la moyenne'};};
+  $('t-f').innerHTML=bande({aria:'Valeurs des deux séries',rows:[row(a,'A',COUL.a),row(b,'B',COUL.b)]},$('t-f'));}
+['t-a','t-b'].forEach(function(i){$(i).addEventListener('input',calculer)});
+document.querySelectorAll('input[name="t-al"]').forEach(function(r){r.addEventListener('change',calculer)});
+$('t-ex').onclick=function(){remplir('t-a',EX.a.split(' ; ').join('\n'));remplir('t-b',EX.b.split(' ; ').join('\n'));};
+$('t-raz').onclick=function(){remplir('t-a','');remplir('t-b','');$('t-a').focus();};
+calculer();
 
-            // Tables F et T. Alpha correspond à un test bilatéral.
-            const f_table_005 = {1:{1:161.45,2:18.51,3:10.13,4:7.71,5:6.61,10:4.96,20:4.35,30:4.17},2:{1:199.50,2:19.00,3:9.55,4:6.94,5:5.79,10:4.10,20:3.49,30:3.32},3:{1:215.71,2:19.16,3:9.28,4:6.59,5:5.41,10:3.71,20:3.10,30:2.92},4:{1:224.58,2:19.25,3:9.12,4:6.39,5:5.19,10:3.48,20:2.87,30:2.69},5:{1:230.16,2:19.30,3:9.01,4:6.26,5:5.05,10:3.33,20:2.71,30:2.53},10:{1:241.88,2:19.40,3:8.79,4:5.96,5:4.74,10:2.98,20:2.35,30:2.16},20:{1:248.01,2:19.45,3:8.66,4:5.80,5:4.56,10:2.77,20:2.12,30:1.93},30:{1:250.09,2:19.46,3:8.62,4:5.75,5:4.50,10:2.70,20:2.04,30:1.84}};
-            const t_table = {'0.05':{1:12.71,2:4.30,3:3.18,4:2.78,5:2.57,6:2.45,7:2.36,8:2.31,9:2.26,10:2.23,11:2.20,12:2.18,13:2.16,14:2.14,15:2.13,16:2.12,17:2.11,18:2.10,19:2.09,20:2.09,25:2.06,30:2.04,40:2.02,60:2.00},'0.10':{1:6.31,2:2.92,3:2.35,4:2.13,5:2.02,6:1.94,7:1.89,8:1.86,9:1.83,10:1.81,11:1.80,12:1.78,13:1.77,14:1.76,15:1.75,16:1.75,17:1.74,18:1.73,19:1.73,20:1.72,25:1.71,30:1.70,40:1.68,60:1.67}};
-
-            const addValueInput = (container) => {
-                if (container.querySelectorAll('input').length < 100) {
-                    const newInput = document.createElement('input');
-                    newInput.type = 'number';
-                    newInput.placeholder = 'Valeur';
-                    container.appendChild(newInput);
-                    newInput.focus();
-                }
-            };
-
-            const getStats = (values) => {
-                const n = values.length;
-                if (n === 0) return { n: 0, mean: 0, variance: 0 };
-                const mean = values.reduce((a, b) => a + b, 0) / n;
-                const variance = n > 1 ? values.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) : 0;
-                return { n, mean, variance };
-            };
-
-            const calculateStudentTest = () => {
-                const values1 = Array.from(container1.querySelectorAll('input')).map(i => parseFloat(i.value)).filter(v => !isNaN(v));
-                const values2 = Array.from(container2.querySelectorAll('input')).map(i => parseFloat(i.value)).filter(v => !isNaN(v));
-
-                if (values1.length < 2 || values2.length < 2) {
-                    resultSummary.textContent = "Chaque série doit avoir au moins 2 valeurs.";
-                    resultSummary.className = 'info';
-                    fTestResultSpan.textContent = 'Test de variance non effectué';
-                    tCalculatedSpan.textContent = "N/A"; tCriticalSpan.textContent = "N/A"; dfSpan.textContent = "N/A";
-                    return;
-                }
-
-                const stats1 = getStats(values1);
-                const stats2 = getStats(values2);
-                
-                // 1. Test F pour l'égalité des variances
-                const f_crit_table = f_table_005;
-                const df1_f = stats1.variance > stats2.variance ? stats1.n - 1 : stats2.n - 1;
-                const df2_f = stats1.variance > stats2.variance ? stats2.n - 1 : stats1.n - 1;
-                const f_calc = stats1.variance > stats2.variance ? stats1.variance / stats2.variance : stats2.variance / stats1.variance;
-                
-                const df1_f_key = Object.keys(f_crit_table).reverse().find(k => df1_f >= k);
-                const df2_f_key = df1_f_key ? Object.keys(f_crit_table[df1_f_key]).reverse().find(k => df2_f >= k) : null;
-                const f_crit = (df1_f_key && df2_f_key) ? f_crit_table[df1_f_key][df2_f_key] : null;
-
-                const variancesAreEqual = f_crit ? (f_calc <= f_crit) : true; // On assume l'égalité si hors table
-
-                // 2. Calcul du t de Student ou de Welch
-                let t_calc, df;
-                if (variancesAreEqual) {
-                    fTestResultSpan.textContent = `Test F : Variances considérées ÉGALES.`;
-                    // Test t de Student classique (variances poolées)
-                    const pooledVar = ((stats1.n - 1) * stats1.variance + (stats2.n - 1) * stats2.variance) / (stats1.n + stats2.n - 2);
-                    t_calc = (stats1.mean - stats2.mean) / Math.sqrt(pooledVar * (1/stats1.n + 1/stats2.n));
-                    df = stats1.n + stats2.n - 2;
-                } else {
-                    fTestResultSpan.textContent = `Test F : Variances considérées DIFFÉRENTES.`;
-                    // Test t de Welch
-                    const term1 = stats1.variance / stats1.n;
-                    const term2 = stats2.variance / stats2.n;
-                    t_calc = (stats1.mean - stats2.mean) / Math.sqrt(term1 + term2);
-                    df = (term1 + term2)**2 / ( (term1**2 / (stats1.n - 1)) + (term2**2 / (stats2.n - 1)) );
-                }
-                
-                // 3. Comparaison à la valeur critique t
-                const alpha = alphaSelect.value;
-                const t_crit_table = t_table[alpha];
-                const df_key = Object.keys(t_crit_table).reverse().find(k => Math.floor(df) >= k);
-                const t_crit = df_key ? t_crit_table[df_key] : null;
-
-                // 4. Affichage des résultats
-                tCalculatedSpan.textContent = Math.abs(t_calc).toFixed(3);
-                dfSpan.textContent = df.toFixed(2);
-                
-                if (t_crit) {
-                    tCriticalSpan.textContent = t_crit.toFixed(3);
-                    if (Math.abs(t_calc) > t_crit) {
-                        resultSummary.textContent = "Les moyennes sont significativement différentes.";
-                        resultSummary.className = 'moyennes-differentes';
-                    } else {
-                        resultSummary.textContent = "Les moyennes ne sont pas significativement différentes.";
-                        resultSummary.className = 'moyennes-egales';
-                    }
-                } else {
-                     resultSummary.textContent = `t critique non disponible pour ddl=${Math.floor(df)}`;
-                     resultSummary.className = 'info';
-                     tCriticalSpan.textContent = "N/A";
-                }
-            };
-            
-            [container1, container2, alphaSelect].forEach(el => el.addEventListener('input', calculateStudentTest));
-            [container1, container2].forEach(container => {
-                 container.addEventListener('keydown', (e) => {
-                    if (e.key === 'ArrowDown' && e.target.nodeName === 'INPUT') {
-                        e.preventDefault();
-                        addValueInput(container);
-                    }
-                });
-            });
-            
-            clearButton.addEventListener('click', () => {
-                container1.innerHTML = '<input type="number" placeholder="Valeur">';
-                container2.innerHTML = '<input type="number" placeholder="Valeur">';
-                container1.querySelector('input').focus();
-                calculateStudentTest();
-            });
-
-            calculateStudentTest();
-        });
-    </script>
-
+</script>
 </body>
 </html>
