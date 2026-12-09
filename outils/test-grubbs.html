@@ -175,8 +175,8 @@
             <div class="input-section">
                 <label for="alpha">Niveau de risque :</label>
                 <select id="alpha">
-                    <option value="0.05">5%</option>
-                    <option value="0.10" selected>10%</option>
+                    <option value="0.05" selected>5 %</option>
+                    <option value="0.01">1 %</option>
                 </select>
             </div>
             <label>Valeurs (Flèche bas pour ajouter) :</label>
@@ -205,10 +205,10 @@
             const gCriticalSpan = document.getElementById('g-critical');
             const clearButton = document.getElementById('clear-button');
 
-            // Table des valeurs critiques de Grubbs (G) pour un test bilatéral. [2]
+            // Valeurs critiques de Grubbs (test simple) selon ISO 5725-2, seuils 5 % et 1 % (convention du site).
             const gCriticalValues = {
                 '0.05': {3: 1.155, 4: 1.481, 5: 1.715, 6: 1.887, 7: 2.020, 8: 2.126, 9: 2.215, 10: 2.290, 11: 2.355, 12: 2.412, 13: 2.462, 14: 2.507, 15: 2.549, 16: 2.585, 17: 2.620, 18: 2.651, 19: 2.681, 20: 2.709},
-                '0.10': {3: 1.153, 4: 1.463, 5: 1.672, 6: 1.822, 7: 1.938, 8: 2.032, 9: 2.110, 10: 2.176, 11: 2.234, 12: 2.285, 13: 2.331, 14: 2.371, 15: 2.409, 16: 2.443, 17: 2.475, 18: 2.504, 19: 2.532, 20: 2.557}
+                '0.01': {3: 1.155, 4: 1.496, 5: 1.764, 6: 1.973, 7: 2.139, 8: 2.274, 9: 2.387, 10: 2.482, 11: 2.564, 12: 2.636, 13: 2.699, 14: 2.755, 15: 2.806, 16: 2.852, 17: 2.894, 18: 2.932, 19: 2.968, 20: 3.001}
             };
             
             const addValueInput = () => {
@@ -238,6 +238,8 @@
                 
                 const values = data.map(item => item.val);
                 const n = values.length;
+                // une ancienne saisie gardée sur l'appareil (seuil 10 %, retiré) revient à 5 %
+                if (!gCriticalValues[alphaSelect.value]) alphaSelect.value = '0.05';
                 const alpha = alphaSelect.value;
 
                 // Calcul de la moyenne et de l'écart-type

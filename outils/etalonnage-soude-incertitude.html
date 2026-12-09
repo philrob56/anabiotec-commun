@@ -830,12 +830,12 @@
 
     const u_P = (uP_pct / 100.0) / Math.sqrt(3);
 
-    const u_tol_v = tol_v / Math.sqrt(3);
+    const u_tol_v = tol_v / Math.sqrt(6);   // verrerie jaugée : loi triangulaire (convention du cours M6)
     const u_rep_v = s_f;
     const u_temp_v = (GAMMA_EAU * V_nom * Math.abs(temp - 20)) / Math.sqrt(3);
     const u_v = Math.sqrt(u_tol_v * u_tol_v + u_rep_v * u_rep_v + u_temp_v * u_temp_v);
 
-    const u_tol_va = tol_va / Math.sqrt(3);
+    const u_tol_va = tol_va / Math.sqrt(6); // verrerie jaugée : loi triangulaire (convention du cours M6)
     const u_rep_va = s_p;
     const u_temp_va = (GAMMA_EAU * Va_nom * Math.abs(temp - 20)) / Math.sqrt(3);
     const u_va = Math.sqrt(u_tol_va * u_tol_va + u_rep_va * u_rep_va + u_temp_va * u_temp_va);
