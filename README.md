@@ -14,6 +14,9 @@ Une modification ici s'applique à **toutes les pages d'un coup**, sans retouche
 |---|---|
 | `anb-commun.js` | Le code commun, chargé par chaque page : bandeau, impression, messages, sauvegarde des saisies. |
 | `stockage.html` | Petite page invisible qui garde les données des élèves (saisies, nom, classe). **Ne pas supprimer ni renommer.** |
+| `outils/` | Les 53 pages-outils (GitHub Pages), intégrées dans le site Google Sites. |
+| `lib/` | Copies locales des bibliothèques de graphiques (Chart.js, Plotly, ExcelJS, Font Awesome), en version fixe : les outils marchent sans CDN et ne cassent pas à la sortie d'une nouvelle version. |
+| `rendu/` | Rendu de résultats des TP : page étudiant, tableau de bord enseignant, copie de référence du code Apps Script. |
 | `README.md` | Ce mode d'emploi. |
 
 Adresses publiques (GitHub Pages) :
@@ -33,7 +36,7 @@ Dans chaque bloc « Intégrer » du site, en haut du code, se trouve cette ligne
 Pour une **nouvelle page-outil**, il suffit de copier cette ligne dans son `<head>`, et de reprendre le bandeau
 (le bloc `<div class="anb-head">…</div>` placé au début du `<body>` d'une page existante, en changeant le fil d'Ariane).
 
-48 pages utilisent ce fichier. Les deux pages d'étalonnage des micropipettes (« Étalonnage des micropipettes »
+54 pages utilisent ce fichier. Les deux pages d'étalonnage des micropipettes (« Étalonnage des micropipettes »
 et « … — TP ») gardent leur propre charte et leur propre compte rendu : elles ne prennent au fichier commun
 que les messages (module 3) et le stockage.
 

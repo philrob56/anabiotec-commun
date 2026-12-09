@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pureté d’un pic en HPLC-DAD : simulation | BTSa ANABIOTEC</title>
     <!-- Inclusion de la bibliothèque de graphiques Plotly.js -->
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="../lib/plotly-basic-4.3.1.min.js"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
@@ -121,8 +121,8 @@ body{padding:10px}
     const initialImpurMaxInfo = findLambdaMax(wavelengths, mainCompoundSpectrum);
 
     // --- Configuration des graphiques ---
-    const chromatoLayout = { title: 'Chromatogramme', xaxis: { title: 'Temps de rétention (min)' }, yaxis: { title: 'Absorbance (UA)', range: [0, 1.6] }, margin: { t: 40, b: 40, l: 50, r: 20 }, hovermode: 'x unified' };
-    const baseSpectrumLayout = { title: 'Spectre UV', xaxis: { title: 'Longueur d\'onde (nm)', range: [200, 400] }, yaxis: { title: 'Absorbance (UA)', autorange: true }, margin: { t: 40, b: 40, l: 50, r: 20 }, legend: { x: 0.55, y: 0.95 } };
+    const chromatoLayout = { title: { text: 'Chromatogramme' }, xaxis: { title: { text: 'Temps de rétention (min)' } }, yaxis: { title: { text: 'Absorbance (UA)' }, range: [0, 1.6] }, margin: { t: 40, b: 40, l: 50, r: 20 }, hovermode: 'x unified' };
+    const baseSpectrumLayout = { title: { text: 'Spectre UV' }, xaxis: { title: { text: 'Longueur d\'onde (nm)' }, range: [200, 400] }, yaxis: { title: { text: 'Absorbance (UA)' }, autorange: true }, margin: { t: 40, b: 40, l: 50, r: 20 }, legend: { x: 0.55, y: 0.95 } };
 
     // --- Initialisation du Pic Pur ---
     const pureSpectrumLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${pureMaxInfo.lambdaMax.toFixed(1)} nm</b>`, showarrow: false, font: { color: 'green', size: 14 }, xanchor: 'right' }] };
