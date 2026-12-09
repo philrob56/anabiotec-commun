@@ -840,7 +840,7 @@
     const u_temp_va = (GAMMA_EAU * Va_nom * Math.abs(temp - 20)) / Math.sqrt(3);
     const u_va = Math.sqrt(u_tol_va * u_tol_va + u_rep_va * u_rep_va + u_temp_va * u_temp_va);
 
-    const u_tol_veq = tol_burette / Math.sqrt(3);
+    const u_tol_veq = tol_burette / Math.sqrt(6); // verrerie de classe A : loi triangulaire (convention du cours M6)
     const u_rep_veq = s_b;
     const u_temp_veq = (GAMMA_EAU * Veq * Math.abs(temp - 20)) / Math.sqrt(3);
     const u_lec_veq = (grad_burette / 2.0) / Math.sqrt(3) * Math.sqrt(2);
