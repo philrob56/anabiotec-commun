@@ -1,498 +1,324 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 <meta name="description" content="Simulateur d’électrophorèse sur gel d’agarose : migration des fragments d’ADN, marqueur de taille et estimation de la taille des fragments. Outil du BTSa ANABIOTEC, lycée Le Gros Chêne, Pontivy.">
 <link rel="canonical" href="https://philrob56.github.io/anabiotec-commun/outils/gel-agarose.html">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Électrophorèse sur gel d’agarose : analyse de fragments d’ADN | BTSa ANABIOTEC</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f0f2f5;
-            color: #333;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            background-color: #ffffff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 1200px;
-        }
-        h1 {
-            color: #004d40;
-            text-align: center;
-        }
-        #controles {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-        .control-group, fieldset {
-            border: 1px solid #b2dfdb;
-            border-radius: 8px;
-            padding: 15px;
-        }
-        .control-group label, legend {
-            font-weight: bold;
-            color: #00695c;
-        }
-        input[type="range"] {
-            width: 100%;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-        .param-display {
-            font-weight: bold;
-            color: #d84315;
-            font-size: 1.1em;
-        }
-        fieldset {
-            grid-column: 1 / -1;
-        }
-        #samples-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
-        }
-        .well-control {
-            display: flex;
-            flex-direction: column;
-        }
-        .well-control label {
-            font-size: 0.9em;
-            margin-bottom: 5px;
-            color: #004d40;
-        }
-        .well-control select {
-            padding: 5px;
-            border-radius: 4px;
-            border: 1px solid #b2dfdb;
-            cursor: pointer;
-            background-color: #faffff;
-        }
-        .boutons-action {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-top: 20px;
-            grid-column: 1 / -1;
-            justify-content: center;
-        }
-        button {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-        }
-        #start-btn { background-color: #00796b; color: white; }
-        #start-btn:hover { background-color: #004d40; }
-        #pause-btn { background-color: #f57c00; color: white; }
-        #pause-btn:hover { background-color: #e65100; }
-        #reset-btn { background-color: #6c757d; color: white; }
-        #reset-btn:hover { background-color: #5a6268; }
-        #graph-btn { background-color: #5e35b1; color: white; }
-        #graph-btn:hover { background-color: #311b92; }
-        button:disabled {
-            background-color: #e0e0e0;
-            cursor: not-allowed;
-            color: #9e9e9e;
-        }
-        .results-wrapper {
-            display: flex;
-            gap: 20px;
-            width: 100%;
-        }
-        #simulation-container, #graph-container {
-            flex: 1;
-            min-width: 0;
-            position: relative;
-        }
-        #gel-canvas, #graph-canvas {
-            width: 100%;
-            height: 400px;
-            border-radius: 4px;
-            cursor: default;
-        }
-        #gel-canvas { background-color: #eceff1; }
-        #graph-canvas { background-color: #fff; border: 1px solid #cfd8dc; }
-        #graph-container { margin-top: 0; }
-        #tooltip {
-            position: absolute;
-            background-color: rgba(0, 0, 0, 0.75);
-            color: white;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-size: 0.9em;
-            pointer-events: none;
-            display: none;
-        }
-        @media (max-width: 800px) {
-            .results-wrapper { flex-direction: column; }
-            #graph-container { margin-top: 20px; }
-        }
-        #custom-sample-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-        #custom-sample-input {
-            flex-grow: 1;
-            padding: 8px;
-            border: 1px solid #b2dfdb;
-            border-radius: 4px;
-        }
-        #custom-sample-btn {
-            background-color: #004d40;
-            color: white;
-            padding: 8px 15px;
-        }
-    </style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Électrophorèse sur gel d’agarose : analyse de fragments d’ADN | BTSa ANABIOTEC</title>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<style>
+:root{--bg:#F3F6F6;--panel:#fff;--ink:#13201F;--muted:#5B6B69;--line:#D5DEDD;--soft:#EEF3F2;--acc:#0F766E;--acc-soft:#E2F3F1;--ok:#1C8A4E;--ok-z:#E3F3E9;--warn:#B45309;--warn-z:#FBF0D9;--bad:#BE123C;--bad-z:#FBE4E2;--num:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);margin:0;font-size:14px;line-height:1.4;padding:8px 12px 12px}
+.st{width:100%;max-width:1240px;margin:0 auto}
+.top{margin:0 0 10px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(21px,2.6vw,26px);line-height:1.12;margin:1px 0 2px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0;font-size:13.5px;max-width:80ch}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:12px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.gt{font-size:11px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--soft)}
+.gt:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) 54px 34px;align-items:center;gap:6px;margin:0 0 6px}
+.row label{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.row input[type=number]{width:100%;font:600 13px var(--num);text-align:right;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#FAFCFC;color:var(--ink);-moz-appearance:textfield}
+.row input[type=number]::-webkit-outer-spin-button,.row input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.row input[type=number]:focus{outline:2px solid var(--acc);outline-offset:0;background:#fff}
+.row .u{font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;margin:0;accent-color:var(--acc);cursor:pointer}
+select,input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#FAFCFC;color:var(--ink);min-width:0;width:100%}
+select:focus,input[type=text]:focus{outline:2px solid var(--acc);outline-offset:0;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--soft);position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;user-select:none}
+.seg input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:1px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default;border-color:var(--line);color:var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{filter:brightness(1.08);color:#fff}
+.btn.p:disabled{filter:none}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.note b{color:var(--ink)}
+.plie{margin:8px 0 0;border:1px solid var(--line);border-radius:8px;background:#FAFCFC}
+.plie summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.plie summary::-webkit-details-marker{display:none}
+.plie summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+.plie[open] summary::before{transform:rotate(90deg)}
+.plie summary small{margin-left:auto;color:var(--acc);font-weight:600}
+.plie[open] summary small{visibility:hidden}
+.plie .in{padding:0 10px 10px}
+.plie summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:8px}
+.res{display:flex;flex-direction:column;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:4px 9px;min-width:0}
+.kpi small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font:600 16px/1.25 var(--num);white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.kpi.ok{border-color:#bfe3cc;background:var(--ok-z)}.kpi.mid{border-color:#f0d9a8;background:var(--warn-z)}.kpi.ko{border-color:#f3c2c9;background:var(--bad-z)}.kpi.acc{border-color:#b5dcd7;background:var(--acc-soft)}
+.resume{font-size:12px;color:var(--muted);border-top:1px solid var(--soft);padding-top:6px}
+.resume b{color:var(--ink);font-weight:600}
+canvas{display:block;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media (max-width:820px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{.plie summary small{display:none}.st,.st *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.btns{display:none}.grid{grid-template-columns:minmax(0,1fr)}}
+.puits{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.puits label{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px;align-items:center;font:600 12px var(--num);color:var(--muted)}
+.puits select{font:500 12.5px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:3px 2px}
+.vis{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;height:clamp(300px,calc(100vh - 290px),470px)}
+.box{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0;background:#fff}
+.box .cap{position:absolute;left:10px;top:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.box.gel .cap{color:#9fb3c8}
+.perso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
+@media (max-width:820px){.vis{grid-template-columns:minmax(0,1fr);height:auto}.vis .box{height:340px}.vis .box.cour{height:280px}.res{order:-1}}
+</style>
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Électrophorèse</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
-    <div class="container">
-        <h1>Analyse par Électrophorèse sur Gel d'Agarose</h1>
-        <div id="controles">
-            <div class="control-group">
-                <label>Tension : <span id="voltage-value" class="param-display">80</span> V</label>
-                <input type="range" id="voltage-slider" min="20" max="150" value="80" step="5">
-            </div>
-            <div class="control-group">
-                <label>Agarose : <span id="agarose-value" class="param-display">1.0</span> %</label>
-                <input type="range" id="agarose-slider" min="0.5" max="2.5" value="1.0" step="0.1">
-            </div>
-            <div class="control-group">
-                <label>Vitesse de simulation : <span id="speed-value" class="param-display">1</span>x</label>
-                <input type="range" id="speed-slider" min="1" max="10" value="1" step="1">
-            </div>
-            <fieldset>
-                <legend>Charger les puits</legend>
-                <div id="samples-container"></div>
-            </fieldset>
-            <fieldset>
-                <legend>Créer un échantillon personnalisé</legend>
-                <p style="font-size: 0.9em; color: #555; margin: 0 0 10px 0;">Entrez les tailles des fragments en paires de bases (pb), séparées par des virgules.</p>
-                <div id="custom-sample-controls">
-                    <input type="text" id="custom-sample-input" placeholder="Ex: 500, 1500, 4000">
-                    <button id="custom-sample-btn">Ajouter / Mettre à jour</button>
-                </div>
-            </fieldset>
-            <div class="boutons-action">
-                <button id="start-btn">Démarrer</button>
-                <button id="pause-btn">Pause</button>
-                <button id="reset-btn">Réinitialiser</button>
-                <button id="graph-btn">Tracer la courbe d'étalonnage</button>
-            </div>
-        </div>
-        <div class="results-wrapper">
-            <div id="simulation-container">
-                <canvas id="gel-canvas"></canvas>
-                <div id="tooltip"></div>
-            </div>
-            <div id="graph-container">
-                <canvas id="graph-canvas"></canvas>
-            </div>
-        </div>
-    </div>
+<div class="st">
+<header class="top"><div class="eyebrow">Électrophorèse · ADN sur gel d’agarose</div><h1>Électrophorèse sur gel d’agarose</h1><p class="lede">Chargez les puits, lancez la migration, puis touchez une bande : sa taille est lue sur la droite d’étalonnage.</p></header>
+<div class="grid">
 
-    <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const ADN_SAMPLES = {
-            'ladder': { name: 'Échelle 1kb (Ladder)', fragments: [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 750, 500, 250], intensites: [1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1], color: '#333333' },
-            'sampleA': { name: 'Produit de PCR A', fragments: [4500, 1200], color: '#d32f2f' },
-            'sampleB': { name: 'Plasmide digéré B', fragments: [8000, 3000, 500], color: '#0e7c7b' },
-            'sampleC': { name: 'Inconnu C', fragments: [2000], color: '#388e3c' },
-            'sampleD': { name: 'Contamination D', fragments: [10000, 1500, 250], color: '#f57c00' },
-            'sampleE': { name: 'Produit de PCR E', fragments: [600], color: '#5e35b1'},
-            'degraded': { name: 'ADN Dégradé (Smear)', type: 'smear', fragments: [], color: '#4E342E' },
-            'failed': { name: 'PCR Échouée (Vide)', fragments: [], color: '#BDBDBD' }
-        };
-        const voltageSlider = document.getElementById('voltage-slider'), voltageValue = document.getElementById('voltage-value');
-        const agaroseSlider = document.getElementById('agarose-slider'), agaroseValue = document.getElementById('agarose-value');
-        const speedSlider = document.getElementById('speed-slider'), speedValue = document.getElementById('speed-value');
-        const samplesContainer = document.getElementById('samples-container');
-        const startBtn = document.getElementById('start-btn'), pauseBtn = document.getElementById('pause-btn'), resetBtn = document.getElementById('reset-btn'), graphBtn = document.getElementById('graph-btn');
-        const canvas = document.getElementById('gel-canvas'), ctx = canvas.getContext('2d');
-        const graphCanvas = document.getElementById('graph-canvas'), gtx = graphCanvas.getContext('2d');
-        const tooltip = document.getElementById('tooltip');
-        const customSampleInput = document.getElementById('custom-sample-input');
-        const customSampleBtn = document.getElementById('custom-sample-btn');
-        let simulationEnCours = false, estEnPause = false, tempsEcoule = 0, DUREE_SIMULATION_MAX = 5000, animationFrameId;
-        const NOMBRE_PUITS = 8;
-        let tempsFinal = DUREE_SIMULATION_MAX;
-        let regressionParams = null;
-        let positionsDesBandes = [];
-        let graphDataPoints = [];
-        
-        function resizeCanvases() { [canvas, graphCanvas].forEach(c => { const rect = c.getBoundingClientRect(); c.width = rect.width; c.height = rect.height; }); }
-        function genererSelecteursDePuits() {
-            const selectionsActuelles = Array.from(samplesContainer.querySelectorAll('.well-selector')).map(s => s.value);
-            samplesContainer.innerHTML = '';
-            for (let i = 1; i <= NOMBRE_PUITS; i++) {
-                const wellDiv = document.createElement('div'); wellDiv.className = 'well-control';
-                const label = document.createElement('label'); label.htmlFor = `well-${i}`; label.textContent = `Puits ${i}`;
-                const select = document.createElement('select'); select.id = `well-${i}`; select.className = 'well-selector';
-                select.add(new Option('Vide', 'empty'));
-                for (const [key, sample] of Object.entries(ADN_SAMPLES)) { select.add(new Option(sample.name, key)); }
-                if (selectionsActuelles[i-1] && select.querySelector(`option[value="${selectionsActuelles[i-1]}"]`)) { select.value = selectionsActuelles[i-1]; } 
-                else if (i === 1) { select.value = 'ladder'; }
-                wellDiv.appendChild(label); wellDiv.appendChild(select); samplesContainer.appendChild(wellDiv);
-            }
-        }
-        
-        function dessinerGel(bandeSurlignee = null) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#eceff1"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillStyle = '#333'; ctx.fillText('(-)', canvas.width / 2, 15);
-            ctx.fillStyle = '#e53935'; ctx.fillText('(+)', canvas.width / 2, canvas.height - 5);
-            const puitsWidth = 20, puitsHeight = 15;
-            const puitsSpacing = (canvas.width - (NOMBRE_PUITS * puitsWidth)) / (NOMBRE_PUITS + 1);
-            samplesContainer.querySelectorAll('.well-selector').forEach((select, i) => {
-                const x = puitsSpacing * (i + 1) + puitsWidth * i;
-                if (select.value !== 'empty' && ADN_SAMPLES[select.value]) {
-                    ctx.fillStyle = ADN_SAMPLES[select.value].color;
-                    ctx.globalAlpha = 0.8;
-                    ctx.fillRect(x, 25, puitsWidth, puitsHeight);
-                    ctx.globalAlpha = 1.0;
-                }
-                ctx.strokeStyle = '#546e7a';
-                ctx.strokeRect(x, 25, puitsWidth, puitsHeight);
-            });
-            positionsDesBandes = [];
-            samplesContainer.querySelectorAll('.well-selector').forEach((select, i) => {
-                if(select.value === 'empty' || !ADN_SAMPLES[select.value]) return;
-                const sample = ADN_SAMPLES[select.value];
-                const centerX = puitsSpacing * (i + 1) + puitsWidth * i + (puitsWidth / 2);
-                if (sample.type === 'smear') {
-                    if (tempsEcoule > 0) {
-                        const largeurSmear = puitsWidth * 1.5; const x = centerX - (largeurSmear / 2);
-                        const startY = 45; const endY = 45 + calculerDistanceMigration(50, tempsEcoule);
-                        const smearGradient = ctx.createLinearGradient(x, startY, x, endY);
-                        const r = parseInt(sample.color.slice(1, 3), 16), g = parseInt(sample.color.slice(3, 5), 16), b = parseInt(sample.color.slice(5, 7), 16);
-                        smearGradient.addColorStop(0, `rgba(${r},${g},${b},0.3)`);
-                        smearGradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
-                        ctx.fillStyle = smearGradient;
-                        ctx.fillRect(x, startY, largeurSmear, endY - startY);
-                    }
-                } else if (sample.fragments && sample.fragments.length > 0) {
-                    sample.fragments.forEach((taille, fragmentIndex) => {
-                        const distance = calculerDistanceMigration(taille, tempsEcoule);
-                        const y = 45 + distance;
-                        if (y < canvas.height - 10) {
-                            const largeurBande = puitsWidth * 1.5; const hauteurBande = 2 + (1 - (taille / 12000)) * 6; const x = centerX - (largeurBande / 2);
-                            positionsDesBandes.push({ x, y, width: largeurBande, height: hauteurBande, distance, size: taille });
-                            let intensite = (sample.intensites && sample.intensites[fragmentIndex]) ? sample.intensites[fragmentIndex] : 1.0;
-                            const gradient = ctx.createLinearGradient(x, y, x, y + hauteurBande);
-                            const baseAlpha = Math.max(0.4, 1 - (tempsEcoule / DUREE_SIMULATION_MAX)) * intensite;
-                            const r = parseInt(sample.color.slice(1, 3), 16), g = parseInt(sample.color.slice(3, 5), 16), b = parseInt(sample.color.slice(5, 7), 16);
-                            gradient.addColorStop(0, `rgba(${r},${g},${b}, 0)`);
-                            gradient.addColorStop(0.5, `rgba(${r},${g},${b}, ${baseAlpha})`);
-                            gradient.addColorStop(1, `rgba(${r},${g},${b}, 0)`);
-                            ctx.fillStyle = gradient;
-                            ctx.fillRect(x, y, largeurBande, hauteurBande);
-                            const estSurlignee = bandeSurlignee && bandeSurlignee.size === taille;
-                            if (estSurlignee) {
-                                ctx.strokeStyle = '#FFFF00'; ctx.lineWidth = 2;
-                                ctx.strokeRect(x, y, largeurBande, hauteurBande);
-                                ctx.lineWidth = 1;
-                            }
-                        }
-                    });
-                }
-                // MODIFICATION : Seul le Bleu de Bromophénol est dessiné
-                if (tempsEcoule > 0 && select.value !== 'empty') {
-                    const dye = { size: 300, color: '#0e7c7b', height: 2 }; // Bleu de Bromophénol
-                    const distance = calculerDistanceMigration(dye.size, tempsEcoule);
-                    const y = 45 + distance;
-                    if (y < canvas.height - 10) {
-                        const largeurBande = puitsWidth * 1.5;
-                        const x = centerX - (largeurBande / 2);
-                        ctx.fillStyle = dye.color;
-                        ctx.globalAlpha = 0.7;
-                        ctx.fillRect(x, y, largeurBande, dye.height);
-                        ctx.globalAlpha = 1.0;
-                    }
-                }
-            });
-        }
-        
-        function calculerDistanceMigration(taille_pb, temps) {
-            const voltage = parseFloat(voltageSlider.value), concentration = parseFloat(agaroseSlider.value);
-            const mobilite = Math.log10(15000) - Math.log10(taille_pb), facteurGel = 1 / (concentration * 1.5), facteurVoltage = voltage / 100;
-            return Math.max(0, mobilite * facteurGel * facteurVoltage * temps * 0.15);
-        }
+<section class="card" aria-label="Réglages">
+ <div class="gt">Conditions de migration</div>
+ <div class="row"><label for="tension">Tension</label><input type="range" id="tension" min="50" max="150" step="5" value="100"><input type="number" id="tension-n" min="50" max="150" step="5" value="100" aria-label="Tension"><span class="u">V</span></div>
+ <div class="row"><label for="agarose">Agarose</label><input type="range" id="agarose" min="0.5" max="2" step="0.1" value="1"><input type="number" id="agarose-n" min="0.5" max="2" step="0.1" value="1.0" aria-label="Concentration en agarose"><span class="u">%</span></div>
+ <div class="gt">Dépôts dans les puits</div>
+ <div class="puits" id="puits"></div>
+ <details class="plie" id="perso-det"><summary>Échantillon personnalisé <small>créer</small></summary><div class="in">
+  <div class="perso"><input type="text" id="perso" placeholder="Tailles en pb : 500, 1500, 4000" aria-label="Tailles des fragments en pb"><button type="button" class="btn" id="perso-ok">Ajouter</button></div>
+  <p class="note" id="perso-msg">Il apparaît dans la liste des puits sous le nom « Personnalisé ».</p>
+ </div></details>
+ <div class="btns"><button type="button" class="btn p" id="lancer">Lancer</button><button type="button" class="btn" id="pause" disabled>Pause</button><button type="button" class="btn" id="raz">Réinitialiser</button></div>
+ <p class="note">L’ADN, chargé négativement, migre vers l’anode (+). Le <b>bleu de bromophénol</b> sert de front de migration : on arrête quand il arrive en bas du gel.</p>
+</section>
 
-        function calculerRegressionLineaire(points) {
-            const n = points.length; if (n < 2) return null;
-            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-            points.forEach(p => { sumX += p.distance; sumY += p.logSize; sumXY += p.distance * p.logSize; sumXX += p.distance * p.distance; });
-            const m = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
-            const c = (sumY - m * sumX) / n;
-            let ssTot = 0, ssRes = 0; const meanY = sumY / n;
-            points.forEach(p => { ssTot += (p.logSize - meanY) ** 2; const predictedY = m * p.distance + c; ssRes += (p.logSize - predictedY) ** 2; });
-            return { m, c, r2: 1 - (ssRes / ssTot) };
-        }
-        
-        function tracerCourbeEtalonnage(pointSurligne = null) {
-            gtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
-            regressionParams = null; graphDataPoints = [];
-            const ladderLoaded = Array.from(document.querySelectorAll('.well-selector')).some(s => s.value === 'ladder');
-            if (!ladderLoaded) {
-                gtx.font = "16px sans-serif"; gtx.fillStyle = "red"; gtx.textAlign = "center";
-                gtx.fillText("L'échelle (ladder) doit être chargée.", graphCanvas.width / 2, graphCanvas.height / 2);
-                return;
-            }
-            const dataPoints = ADN_SAMPLES['ladder'].fragments.map(size => ({ size: size, logSize: Math.log10(size), distance: calculerDistanceMigration(size, tempsFinal) }));
-            const padding = 50; const maxX = Math.max(...dataPoints.map(p => p.distance));
-            const minLogY = Math.log10(100); const maxLogY = Math.log10(10000);
-            const mapX = (dist) => padding + (dist / maxX) * (graphCanvas.width - padding * 2);
-            const mapY = (logSize) => (graphCanvas.height - padding) - ((logSize - minLogY) / (maxLogY - minLogY)) * (graphCanvas.height - padding * 2);
-            gtx.beginPath(); gtx.moveTo(padding, padding); gtx.lineTo(padding, graphCanvas.height - padding); gtx.lineTo(graphCanvas.width - padding, graphCanvas.height - padding);
-            gtx.strokeStyle = '#333'; gtx.stroke();
-            gtx.fillStyle = '#000'; gtx.textAlign = 'center'; gtx.fillText("Distance de migration (pixels)", graphCanvas.width / 2, graphCanvas.height - 15);
-            gtx.save(); gtx.translate(15, graphCanvas.height / 2); gtx.rotate(-Math.PI / 2); gtx.fillText("log10(Taille en pb)", 0, 0); gtx.restore();
-            for (let i = 1000; i <= 10000; i*=10) { gtx.fillText(i, padding - 25, mapY(Math.log10(i))); }
-            gtx.fillText("100", padding - 25, mapY(Math.log10(100)));
-            const regression = calculerRegressionLineaire(dataPoints);
-            regressionParams = regression;
-            if (regression) {
-                gtx.beginPath(); const startY = regression.m * 0 + regression.c; const endY = regression.m * maxX + regression.c;
-                gtx.moveTo(mapX(0), mapY(startY)); gtx.lineTo(mapX(maxX), mapY(endY));
-                gtx.strokeStyle = 'blue'; gtx.lineWidth = 2; gtx.stroke(); gtx.lineWidth = 1;
-                gtx.fillStyle = 'blue'; gtx.font = '12px sans-serif'; gtx.textAlign = 'right';
-                gtx.fillText(`y = ${regression.m.toFixed(4)}x + ${regression.c.toFixed(4)}`, graphCanvas.width - padding, padding + 5);
-                gtx.fillText(`R² = ${regression.r2.toFixed(4)}`, graphCanvas.width - padding, padding + 20);
-            }
-            dataPoints.forEach(p => {
-                const x = mapX(p.distance); const y = mapY(p.logSize);
-                graphDataPoints.push({ x, y, size: p.size });
-                const estSurligne = pointSurligne && pointSurligne.size === p.size;
-                gtx.beginPath(); gtx.arc(x, y, estSurligne ? 8 : 4, 0, Math.PI * 2);
-                gtx.fillStyle = estSurligne ? '#FFFF00' : 'red'; gtx.fill();
-                if (estSurligne) { gtx.strokeStyle = 'red'; gtx.stroke(); }
-            });
-        }
-        
-        function animer() {
-            if (estEnPause) return;
-            tempsEcoule += parseInt(speedSlider.value, 10);
-            dessinerGel();
-            let unFragmentEstSorti = false;
-            const premierColorantDistance = calculerDistanceMigration(300, tempsEcoule);
-            if (45 + premierColorantDistance >= canvas.height - 10) { unFragmentEstSorti = true; }
-            const aDepasseLeTemps = tempsEcoule > DUREE_SIMULATION_MAX;
-            if (unFragmentEstSorti || aDepasseLeTemps) {
-                simulationEnCours = false; tempsFinal = tempsEcoule;
-                startBtn.disabled = true; pauseBtn.disabled = true; pauseBtn.textContent = 'Pause'; graphBtn.disabled = false;
-                canvas.style.cursor = 'pointer'; graphCanvas.style.cursor = 'pointer';
-                return; 
-            }
-            animationFrameId = requestAnimationFrame(animer);
-        }
-        
-        voltageSlider.addEventListener('input', () => { voltageValue.textContent = voltageSlider.value; });
-        agaroseSlider.addEventListener('input', () => { agaroseValue.textContent = parseFloat(agaroseSlider.value).toFixed(1); });
-        speedSlider.addEventListener('input', () => { speedValue.textContent = speedSlider.value; });
-        startBtn.addEventListener('click', () => {
-            simulationEnCours = true; estEnPause = false; tempsEcoule = 0; tempsFinal = DUREE_SIMULATION_MAX;
-            startBtn.disabled = true; pauseBtn.disabled = false; resetBtn.disabled = false; graphBtn.disabled = true;
-            [voltageSlider, agaroseSlider, speedSlider, customSampleInput, customSampleBtn].forEach(s => s.disabled = true);
-            samplesContainer.querySelectorAll('select').forEach(s => s.disabled = true);
-            gtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
-            canvas.style.cursor = 'default'; graphCanvas.style.cursor = 'default'; tooltip.style.display = 'none';
-            animer();
-        });
-        pauseBtn.addEventListener('click', () => {
-            estEnPause = !estEnPause;
-            if (estEnPause) { pauseBtn.textContent = 'Reprendre'; if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            } else { pauseBtn.textContent = 'Pause'; animer(); }
-        });
-        resetBtn.addEventListener('click', () => {
-            simulationEnCours = false; estEnPause = false; if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            tempsEcoule = 0;
-            startBtn.disabled = false; pauseBtn.disabled = true; pauseBtn.textContent = 'Pause'; resetBtn.disabled = true; graphBtn.disabled = true;
-            [voltageSlider, agaroseSlider, speedSlider, customSampleInput, customSampleBtn].forEach(s => s.disabled = false);
-            samplesContainer.querySelectorAll('select').forEach(s => s.disabled = false);
-            dessinerGel();
-            gtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
-            canvas.style.cursor = 'default'; graphCanvas.style.cursor = 'default'; tooltip.style.display = 'none';
-        });
-        graphBtn.addEventListener('click', () => tracerCourbeEtalonnage(null));
-        customSampleBtn.addEventListener('click', () => {
-            const fragments = customSampleInput.value.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
-            if (fragments.length > 0) {
-                if (!ADN_SAMPLES['custom']) { ADN_SAMPLES['custom'] = { name: 'Échantillon Personnalisé', fragments: [], color: '#9C27B0' }; }
-                ADN_SAMPLES['custom'].fragments = fragments.sort((a, b) => b - a);
-                genererSelecteursDePuits();
-                dessinerGel();
-            }
-        });
-        canvas.addEventListener('mousemove', e => {
-            if (simulationEnCours || !regressionParams) return;
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left, mouseY = e.clientY - rect.top;
-            let bandeSurvolee = null;
-            for (const bande of positionsDesBandes) {
-                if (mouseX >= bande.x && mouseX <= bande.x + bande.width && mouseY >= bande.y && mouseY <= bande.y + bande.height) {
-                    bandeSurvolee = bande; break;
-                }
-            }
-            if (bandeSurvolee) {
-                const { m, c } = regressionParams;
-                const tailleEstimee = Math.round(10 ** (m * bandeSurvolee.distance + c));
-                tooltip.style.display = 'block'; tooltip.style.left = `${e.clientX - rect.left + 15}px`; tooltip.style.top = `${e.clientY - rect.top}px`;
-                tooltip.textContent = `Taille estimée : ${tailleEstimee} pb`;
-                dessinerGel(bandeSurvolee);
-            } else { tooltip.style.display = 'none'; dessinerGel(null); }
-        });
-        canvas.addEventListener('mouseleave', () => { if (!simulationEnCours) { tooltip.style.display = 'none'; dessinerGel(null); } });
-        graphCanvas.addEventListener('mousemove', e => {
-            if (simulationEnCours || !regressionParams || graphDataPoints.length === 0) return;
-            const rect = graphCanvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left, mouseY = e.clientY - rect.top;
-            let pointSurvole = null;
-            for (const point of graphDataPoints) {
-                const dist = Math.sqrt((mouseX - point.x) ** 2 + (mouseY - point.y) ** 2);
-                if (dist < 8) { pointSurvole = point; break; }
-            }
-            tracerCourbeEtalonnage(pointSurvole);
-            const bandeAViser = pointSurvole ? positionsDesBandes.find(b => b.size === pointSurvole.size) : null;
-            dessinerGel(bandeAViser);
-        });
-        graphCanvas.addEventListener('mouseleave', () => {
-            if (!simulationEnCours) { tracerCourbeEtalonnage(null); dessinerGel(null); }
-        });
-        
-        function initialisation() {
-            resizeCanvases();
-            genererSelecteursDePuits();
-            dessinerGel();
-            samplesContainer.addEventListener('change', () => { if (!simulationEnCours) dessinerGel(); });
-            resetBtn.disabled = true; pauseBtn.disabled = true; graphBtn.disabled = true;
-        }
-        initialisation();
-        window.addEventListener('resize', () => {
-            resizeCanvases();
-            dessinerGel();
-            if(!graphBtn.disabled) { tracerCourbeEtalonnage(null); }
-        });
-    });
-    </script>
+<section class="card res" aria-label="Gel et étalonnage">
+ <div class="kpis">
+  <div class="kpi" id="k-t"><small>Durée réelle de migration</small><b id="v-t">—</b></div>
+  <div class="kpi"><small>Front du bleu</small><b id="v-front">0 mm</b></div>
+  <div class="kpi" id="k-r2"><small>Étalonnage (R²)</small><b id="v-r2">—</b></div>
+  <div class="kpi acc" id="k-sel"><small id="l-sel">Bande sélectionnée</small><b id="v-sel">—</b></div>
+ </div>
+ <div class="vis">
+  <div class="box gel"><span class="cap">Gel · révélation UV</span><canvas id="gel" aria-label="Gel d’agarose simulé"></canvas></div>
+  <div class="box cour"><span class="cap">Droite d’étalonnage du marqueur</span><canvas id="courbe" aria-label="Droite d’étalonnage log(taille) en fonction de la distance"></canvas></div>
+ </div>
+ <div class="resume" id="resume"></div>
+</section>
 
+</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fr=(x,d)=>x.toFixed(d).replace('.',',');
+const mil=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+
+/* ===== Échantillons ===== */
+const ECH={
+ ladder:{nom:'Marqueur 1 kb',fr:[10000,8000,6000,5000,4000,3000,2000,1500,1000,750,500,250],int:[1,1,1,1,1,1.8,1,1,1,1,1,1]},
+ A:{nom:'PCR A',fr:[4500,1200]},
+ B:{nom:'Plasmide digéré B',fr:[8000,3000,500]},
+ C:{nom:'Inconnu C',fr:[2000]},
+ D:{nom:'Contaminé D',fr:[10000,1500,250]},
+ E:{nom:'PCR E',fr:[600]},
+ smear:{nom:'ADN dégradé',smear:true,fr:[]},
+ vide:{nom:'PCR échouée',fr:[]}
+};
+const NB=8, DEFAUT=['ladder','A','B','C','rien','rien','rien','rien'];
+const GEL_MM=80, ARRET=0.88;   /* gel de 8 cm, arrêt quand le bleu a parcouru 88 % */
+
+/* ===== Modèle de mobilité =====
+   Mobilité relative m = 1 / (1 + L/L*) : zone log-linéaire autour de L*, compression aux extrémités.
+   L* diminue quand le % d'agarose augmente (mailles plus serrées) : L* = 3000 pb à 1 %, ∝ C^-2.
+   Le bleu de bromophénol migre comme un fragment de L* ÷ 10 (≈ 300 pb à 1 %). */
+const Letoile=C=>3000/(C*C);
+const mob=(L,C)=>1/(1+L/Letoile(C));
+const mobBleu=C=>mob(Letoile(C)/10,C);
+
+/* ===== Puits ===== */
+const puitsDiv=$('puits');
+for(let i=0;i<NB;i++){
+ const lab=document.createElement('label'); lab.innerHTML=`<span>${i+1}</span>`;
+ const s=document.createElement('select'); s.id='puits-'+(i+1); s.setAttribute('aria-label','Puits '+(i+1));
+ lab.appendChild(s); puitsDiv.appendChild(lab);
+}
+const sels=[...puitsDiv.querySelectorAll('select')];
+function remplirSelects(){
+ sels.forEach((s,i)=>{
+  const v=s.value||DEFAUT[i]; s.innerHTML='';
+  s.add(new Option('— vide —','rien'));
+  for(const [k,e] of Object.entries(ECH)) s.add(new Option(e.nom,k));
+  s.value=[...s.options].some(o=>o.value===v)?v:'rien';
+  if(!ECH.perso&&v==='perso') s.value='rien';
+ });
+}
+sels.forEach((s,i)=>{s.dataset.def=DEFAUT[i];});
+remplirSelects();
+sels.forEach((s,i)=>{[...s.options].forEach(o=>o.defaultSelected=(o.value===DEFAUT[i]));});
+
+/* ===== Curseurs liés ===== */
+function lier(r,n,dec){
+ r.addEventListener('input',()=>{n.value=dec?fr(+r.value,dec).replace(',','.'):r.value;maj();});
+ n.addEventListener('change',()=>{let v=+n.value;if(isNaN(v))v=+r.value;v=Math.min(+r.max,Math.max(+r.min,v));r.value=v;n.value=dec?v.toFixed(dec):v;maj();});
+ n.addEventListener('input',()=>{const v=+n.value;if(!isNaN(v)&&v>=+r.min&&v<=+r.max){r.value=v;maj();}});
+}
+lier($('tension'),$('tension-n'),0); lier($('agarose'),$('agarose-n'),1);
+sels.forEach(s=>s.addEventListener('change',maj));
+
+/* ===== Échantillon personnalisé ===== */
+$('perso-ok').addEventListener('click',()=>{
+ const t=$('perso').value.split(/[,;\s]+/).map(x=>parseInt(x,10)).filter(x=>x>=20&&x<=50000);
+ if(!t.length){$('perso-msg').textContent='Entrez au moins une taille entre 20 et 50 000 pb.';return;}
+ ECH.perso={nom:'Personnalisé',fr:t.sort((a,b)=>b-a)};
+ remplirSelects();
+ const libre=sels.find(s=>s.value==='rien'); if(libre) libre.value='perso';
+ $('perso-msg').textContent=`Ajouté (${t.map(mil).join(', ')} pb)`+(libre?` dans le puits ${sels.indexOf(libre)+1}.`:'. Choisissez un puits.');
+ maj();
+});
+
+/* ===== Animation ===== */
+let p=0, enCours=false, raf=null, t0=0, p0=0;
+const DUREE_ANIM=7000;  /* ms pour une migration complète */
+function boucle(ts){
+ if(!enCours) return;
+ p=Math.min(1,p0+(ts-t0)/DUREE_ANIM);
+ if(p>=1){enCours=false;etatBoutons();}
+ dessiner();
+ if(enCours) raf=requestAnimationFrame(boucle);
+}
+$('lancer').addEventListener('click',()=>{
+ if(p>=1) p=0;
+ enCours=true; p0=p; t0=performance.now(); etatBoutons(); raf=requestAnimationFrame(boucle);
+});
+$('pause').addEventListener('click',()=>{ if(enCours){enCours=false;cancelAnimationFrame(raf);} else {enCours=true;p0=p;t0=performance.now();raf=requestAnimationFrame(boucle);} etatBoutons(); });
+$('raz').addEventListener('click',()=>{enCours=false;cancelAnimationFrame(raf);p=0;sel=null;etatBoutons();dessiner();});
+function etatBoutons(){
+ $('lancer').textContent=p>=1?'Relancer':'Lancer';
+ $('lancer').disabled=enCours;
+ $('pause').disabled=!(enCours||(p>0&&p<1)); $('pause').textContent=(!enCours&&p>0&&p<1)?'Reprendre':'Pause';
+ if(!enCours&&p>0&&p<1) $('lancer').disabled=true;
+}
+
+/* ===== Calculs ===== */
+function distance(L){ const C=+$('agarose').value; return p*ARRET*GEL_MM*mob(L,C)/mobBleu(C); }
+function regression(){
+ const C=+$('agarose').value;
+ if(!sels.some(s=>s.value==='ladder')||p<0.15) return null;
+ const pts=ECH.ladder.fr.map(L=>({L,d:distance(L)})).filter(q=>q.d<GEL_MM-1);
+ if(pts.length<3) return null;
+ const n=pts.length; let sx=0,sy=0,sxy=0,sxx=0,syy=0;
+ pts.forEach(q=>{const y=Math.log10(q.L);sx+=q.d;sy+=y;sxy+=q.d*y;sxx+=q.d*q.d;syy+=y*y;});
+ const a=(n*sxy-sx*sy)/(n*sxx-sx*sx), b=(sy-a*sx)/n;
+ let sr=0,st=0; pts.forEach(q=>{const y=Math.log10(q.L);sr+=(y-(a*q.d+b))**2;st+=(y-sy/n)**2;});
+ return {a,b,r2:1-sr/st,pts};
+}
+
+/* ===== Dessin ===== */
+const gel=$('gel'), cg=gel.getContext('2d'), cour=$('courbe'), cc=cour.getContext('2d');
+let bandes=[], sel=null, reg=null;
+function taille(c){ const r=c.getBoundingClientRect(), k=window.devicePixelRatio||1; if(c.width!==Math.round(r.width*k)||c.height!==Math.round(r.height*k)){c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);} const x=c.getContext('2d'); x.setTransform(k,0,0,k,0,0); return {w:r.width,h:r.height}; }
+
+function dessiner(){
+ const {w,h}=taille(gel), C=+$('agarose').value;
+ const top=46, bas=h-22, Hg=bas-top, mm=Hg/GEL_MM;
+ const marge=18, pas=(w-2*marge)/NB, lw=Math.min(40,pas*0.66);
+ cg.fillStyle='#0d1b2a'; cg.fillRect(0,0,w,h);
+ const gr=cg.createLinearGradient(0,top,0,bas); gr.addColorStop(0,'#16283d'); gr.addColorStop(1,'#0f2033');
+ cg.fillStyle=gr; cg.fillRect(marge-6,top-14,w-2*marge+12,Hg+18);
+ cg.font='600 12px system-ui,sans-serif'; cg.textAlign='center';
+ cg.fillStyle='#93a4b8'; cg.textAlign='right'; cg.fillText('(−) cathode',w-10,top-24); cg.textAlign='center';
+ cg.fillStyle='#f87171'; cg.fillText('(+) anode',w/2,h-6);
+ bandes=[];
+ sels.forEach((s,i)=>{
+  const cx=marge+pas*(i+0.5), x=cx-lw/2, e=ECH[s.value];
+  cg.fillStyle='#93a4b8'; cg.font='600 10px ui-monospace,monospace'; cg.fillText(i+1,cx,top-4+0);
+  cg.strokeStyle='#5b7088'; cg.lineWidth=1; cg.strokeRect(x+0.5,top-1.5,lw-1,6);
+  if(!e) return;
+  if(p===0){ cg.fillStyle='rgba(99,102,241,.75)'; cg.fillRect(x+1,top-1,lw-2,5); }
+  if(e.smear&&p>0){
+   const y1=top+distance(Letoile(C)/12)*mm, g2=cg.createLinearGradient(0,top+4,0,y1);
+   g2.addColorStop(0,'rgba(255,190,120,.55)'); g2.addColorStop(0.55,'rgba(255,170,90,.30)'); g2.addColorStop(1,'rgba(255,170,90,0)');
+   cg.fillStyle=g2; cg.fillRect(x+2,top+4,lw-4,Math.max(0,y1-top-4));
+  }
+  if(p>0) e.fr.forEach((L,j)=>{
+   const d=distance(L); if(d>GEL_MM) return;
+   const y=top+4+d*mm, I=(e.int&&e.int[j])||1, ep=Math.max(2,3.2-0.25*Math.log10(L/250));
+   const lum=Math.min(1,0.55+0.25*I);
+   cg.shadowColor='rgba(255,180,90,.9)'; cg.shadowBlur=6*I;
+   cg.fillStyle=`rgba(255,${Math.round(200+30*lum)},${Math.round(150+60*lum)},${lum})`;
+   cg.fillRect(x+2,y-ep/2,lw-4,ep);
+   cg.shadowBlur=0;
+   bandes.push({i,x,y,w:lw,L,d,ech:s.value});
+  });
+  if(p>0){ const y=top+4+p*ARRET*GEL_MM*mm; cg.fillStyle='rgba(96,165,250,.55)'; cg.fillRect(x+2,y-2,lw-4,4); }
+ });
+ if(sel){ const b=bandes.find(q=>q.i===sel.i&&q.L===sel.L); if(b){cg.strokeStyle='#facc15';cg.lineWidth=2;cg.strokeRect(b.x+0.5,b.y-5,b.w-1,10);} else sel=null; }
+ if(p===0){ cg.fillStyle='rgba(226,232,240,.85)'; cg.font='600 13px system-ui,sans-serif'; cg.fillText('Puits chargés : lancez la migration',w/2,top+Hg*0.45); }
+ /* règle en mm */
+ cg.fillStyle='#5b7088'; cg.font='9px ui-monospace,monospace'; cg.textAlign='left';
+ for(let d=0;d<=GEL_MM;d+=20){const y=top+4+d*mm; cg.fillRect(marge-10,y,5,1); cg.fillText(d,1,y+3);}
+ reg=regression(); courbe(); kpis();
+}
+
+function courbe(){
+ const {w,h}=taille(cour); cc.clearRect(0,0,w,h);
+ const g=36,dr=12,ht=28,bs=32, W=w-g-dr, H=h-ht-bs;
+ const X=d=>g+d/GEL_MM*W, Ymin=2, Ymax=4.2, Y=v=>ht+(Ymax-v)/(Ymax-Ymin)*H;
+ cc.strokeStyle='#E6ECEB'; cc.lineWidth=1; cc.fillStyle='#5B6B69'; cc.font='10px ui-monospace,monospace'; cc.textAlign='right';
+ [100,200,500,1000,2000,5000,10000].forEach(L=>{const y=Y(Math.log10(L)); cc.beginPath();cc.moveTo(g,y);cc.lineTo(w-dr,y);cc.stroke(); cc.fillText(L>=1000?(L/1000)+'k':L,g-4,y+3);});
+ cc.textAlign='center'; for(let d=0;d<=GEL_MM;d+=20){const x=X(d); cc.beginPath();cc.moveTo(x,ht);cc.lineTo(x,ht+H);cc.stroke(); cc.fillText(d,x,ht+H+12);}
+ cc.font='11px system-ui,sans-serif'; cc.fillText('distance de migration (mm)',g+W/2,h-6);
+ cc.save(); cc.translate(10,ht+H/2); cc.rotate(-Math.PI/2); cc.fillText('taille (pb, échelle log)',0,0); cc.restore();
+ if(!reg){ cc.fillStyle='#5B6B69'; cc.font='600 12.5px system-ui,sans-serif';
+  cc.fillText(sels.some(s=>s.value==='ladder')?'La droite apparaît pendant la migration.':'Déposez le marqueur 1 kb dans un puits.',g+W/2,ht+H/2); return; }
+ cc.strokeStyle='#0F766E'; cc.lineWidth=2; cc.beginPath();
+ const d0=0,d1=GEL_MM; cc.moveTo(X(d0),Y(reg.a*d0+reg.b)); cc.lineTo(X(d1),Y(reg.a*d1+reg.b)); cc.save(); cc.rect(g,ht,W,H); cc.clip(); cc.stroke(); cc.restore();
+ reg.pts.forEach(q=>{cc.beginPath();cc.arc(X(q.d),Y(Math.log10(q.L)),3.5,0,7);cc.fillStyle='#13201F';cc.fill();});
+ if(sel){ const b=bandes.find(q=>q.i===sel.i&&q.L===sel.L); if(b){ const y=reg.a*b.d+reg.b;
+  cc.setLineDash([4,3]); cc.strokeStyle='#B45309'; cc.lineWidth=1.2; cc.beginPath(); cc.moveTo(X(b.d),ht+H); cc.lineTo(X(b.d),Y(y)); cc.lineTo(g,Y(y)); cc.stroke(); cc.setLineDash([]);
+  cc.beginPath(); cc.arc(X(b.d),Y(y),5,0,7); cc.fillStyle='#facc15'; cc.fill(); cc.strokeStyle='#B45309'; cc.stroke(); } }
+ cc.textAlign='right'; cc.fillStyle='#0F766E'; cc.font='600 11.5px ui-monospace,monospace';
+ cc.fillText(`log L = ${fr(reg.a,4)}·d + ${fr(reg.b,3)}`,w-dr-6,ht+H-8);
+}
+
+function kpis(){
+ const V=+$('tension').value, C=+$('agarose').value;
+ const tmin=ARRET*GEL_MM/10/(0.17*V/100);   /* bleu : 0,17 cm/min à 100 V */
+ $('v-t').textContent=p>=1?`${Math.round(tmin)} min`:`${Math.round(tmin*p)} / ${Math.round(tmin)} min`;
+ $('v-front').textContent=`${fr(p*ARRET*GEL_MM,0)} mm`;
+ const kr=$('k-r2'); kr.className='kpi';
+ if(reg){ $('v-r2').textContent=fr(reg.r2,4); kr.classList.add(reg.r2>=0.99?'ok':reg.r2>=0.97?'mid':'ko'); } else $('v-r2').textContent='—';
+ const b=sel&&bandes.find(q=>q.i===sel.i&&q.L===sel.L);
+ if(b&&reg){ $('l-sel').textContent=`Puits ${b.i+1} · ${fr(b.d,1)} mm`; $('v-sel').textContent=`≈ ${mil(10**(reg.a*b.d+reg.b))} pb`; }
+ else { $('l-sel').textContent='Bande sélectionnée'; $('v-sel').textContent=p>0?'à choisir':'—'; }
+ const zone=`${mil(Letoile(C)/5)} à ${mil(Letoile(C)*4)} pb`;
+ $('resume').innerHTML=`<b>Agarose ${fr(C,1)} %</b> : séparation la plus fine entre ${zone} environ. Plus le gel est concentré, mieux il sépare les petits fragments. `+
+  `Le bleu de bromophénol migre comme un fragment d’environ ${mil(Letoile(C)/10)} pb. `+
+  (reg&&reg.r2<0.99?'La droite n’est valable que dans la zone linéaire : les très grands fragments s’en écartent.':'');
+}
+
+/* ===== Sélection d'une bande ===== */
+function choisir(ev){
+ const r=gel.getBoundingClientRect(), mx=ev.clientX-r.left, my=ev.clientY-r.top;
+ let best=null,bd=9; bandes.forEach(b=>{ if(mx>=b.x-2&&mx<=b.x+b.w+2){const dd=Math.abs(my-b.y); if(dd<bd){bd=dd;best=b;}} });
+ const nv=best?{i:best.i,L:best.L}:null;
+ if(JSON.stringify(nv)!==JSON.stringify(sel)){ sel=nv; if(!enCours) dessiner(); }
+ gel.style.cursor=best?'pointer':'default';
+}
+gel.addEventListener('mousemove',choisir); gel.addEventListener('click',choisir);
+
+function maj(){ if(!enCours) dessiner(); }
+window.addEventListener('resize',dessiner);
+etatBoutons(); dessiner();
+})();
+</script>
 </body>
 </html>

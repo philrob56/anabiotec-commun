@@ -1,473 +1,259 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-<meta name="description" content="Simulateur interactif du principe de l’électrophorèse : migration des acides aminés selon leur charge et le pH du tampon, dans un champ électrique. Outil du BTSa ANABIOTEC, lycée Le Gros Chêne, Pontivy.">
+<meta charset="UTF-8">
+<meta name="description" content="Simulation de l’électrophorèse des acides aminés : charge nette calculée à partir des pKa selon le pH du tampon, point isoélectrique et sens de migration. Outil du BTSa ANABIOTEC, lycée Le Gros Chêne, Pontivy.">
 <link rel="canonical" href="https://philrob56.github.io/anabiotec-commun/outils/principe-electrophorese.html">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulation d’électrophorèse des acides aminés : principe | BTSa ANABIOTEC</title>
-    <style>
-        /* --- Styles Généraux --- */
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f0f2f5;
-            color: #333;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding: 20px;
-        }
-
-        h1 {
-            color: #1a237e;
-            text-align: center;
-        }
-
-        /* --- Conteneur Principal --- */
-        .container {
-            background-color: #ffffff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 900px;
-        }
-
-        /* --- Zone de Contrôles --- */
-        #controles {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 25px;
-            margin-bottom: 25px;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        label, legend {
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #3949ab;
-        }
-        
-        /* --- Slider de pH --- */
-        #ph-slider {
-            width: 100%;
-            cursor: pointer;
-        }
-
-        #ph-valeur {
-            font-weight: bold;
-            color: #c51162;
-            font-size: 1.1em;
-        }
-
-        /* --- Sélection des Acides Aminés --- */
-        fieldset {
-            border: 1px solid #c5cae9;
-            border-radius: 8px;
-            padding: 15px;
-        }
-        
-        .fieldset-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            margin-bottom: 15px;
-        }
-        
-        .select-buttons button {
-            background: none;
-            border: 1px solid #3949ab;
-            color: #3949ab;
-            font-size: 0.8em;
-            padding: 5px 10px;
-            border-radius: 4px;
-            margin-left: 5px;
-        }
-        .select-buttons button:hover {
-            background-color: #e8eaf6;
-        }
-
-        #checkboxes-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 10px;
-        }
-        
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-        }
-        
-        .checkbox-item input {
-            margin-right: 8px;
-            cursor: pointer;
-        }
-        
-        .charge-display {
-            font-weight: bold;
-            margin-left: 5px;
-            width: 20px; /* Espace réservé pour la charge */
-            display: inline-block;
-        }
-        .charge-pos { color: #1e88e5; } /* Bleu pour positif */
-        .charge-neg { color: #e53935; } /* Rouge pour négatif */
-        .charge-zero { color: #757575; } /* Gris pour neutre */
-
-        /* --- Boutons --- */
-        .boutons-action {
-            display: flex;
-            gap: 15px;
-            margin-top: 10px;
-        }
-
-        button {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-        }
-
-        #start-pause-btn {
-            background-color: #2962ff;
-            color: white;
-        }
-        #start-pause-btn:hover {
-            background-color: #0039cb;
-        }
-
-        #reset-btn {
-            background-color: #6c757d;
-            color: white;
-        }
-        #reset-btn:hover {
-            background-color: #5a6268;
-        }
-        
-        button:active {
-            transform: translateY(1px);
-        }
-        
-        button:disabled {
-            background-color: #e0e0e0;
-            cursor: not-allowed;
-            color: #9e9e9e;
-        }
-
-        /* --- Canvas de Simulation --- */
-        #simulation-canvas {
-            width: 100%;
-            height: 150px;
-            border: 1px solid #9fa8da;
-            background-color: #e8eaf6;
-            border-radius: 8px;
-        }
-    </style>
-<style id="responsive-patch">
-@media (max-width: 700px) {
-*,*::before,*::after{box-sizing:border-box}
-img,svg,video,canvas{max-width:100%}
-body{padding:8px}
-.container{max-width:100%;padding-left:12px;padding-right:12px}
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation d’électrophorèse des acides aminés : principe | BTSa ANABIOTEC</title>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<style>
+:root{--bg:#F3F6F6;--panel:#fff;--ink:#13201F;--muted:#5B6B69;--line:#D5DEDD;--soft:#EEF3F2;--acc:#0F766E;--acc-soft:#E2F3F1;--ok:#1C8A4E;--ok-z:#E3F3E9;--warn:#B45309;--warn-z:#FBF0D9;--bad:#BE123C;--bad-z:#FBE4E2;--num:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);margin:0;font-size:14px;line-height:1.4;padding:8px 12px 12px}
+.st{width:100%;max-width:1240px;margin:0 auto}
+.top{margin:0 0 10px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(21px,2.6vw,26px);line-height:1.12;margin:1px 0 2px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0;font-size:13.5px;max-width:80ch}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:12px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.gt{font-size:11px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--soft)}
+.gt:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) 54px 34px;align-items:center;gap:6px;margin:0 0 6px}
+.row label{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.row input[type=number]{width:100%;font:600 13px var(--num);text-align:right;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#FAFCFC;color:var(--ink);-moz-appearance:textfield}
+.row input[type=number]::-webkit-outer-spin-button,.row input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.row input[type=number]:focus{outline:2px solid var(--acc);outline-offset:0;background:#fff}
+.row .u{font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;margin:0;accent-color:var(--acc);cursor:pointer}
+select,input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#FAFCFC;color:var(--ink);min-width:0;width:100%}
+select:focus,input[type=text]:focus{outline:2px solid var(--acc);outline-offset:0;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--soft);position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;user-select:none}
+.seg input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:1px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default;border-color:var(--line);color:var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{filter:brightness(1.08);color:#fff}
+.btn.p:disabled{filter:none}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.note b{color:var(--ink)}
+.plie{margin:8px 0 0;border:1px solid var(--line);border-radius:8px;background:#FAFCFC}
+.plie summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.plie summary::-webkit-details-marker{display:none}
+.plie summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+.plie[open] summary::before{transform:rotate(90deg)}
+.plie summary small{margin-left:auto;color:var(--acc);font-weight:600}
+.plie[open] summary small{visibility:hidden}
+.plie .in{padding:0 10px 10px}
+.plie summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:8px}
+.res{display:flex;flex-direction:column;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:4px 9px;min-width:0}
+.kpi small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font:600 16px/1.25 var(--num);white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.kpi.ok{border-color:#bfe3cc;background:var(--ok-z)}.kpi.mid{border-color:#f0d9a8;background:var(--warn-z)}.kpi.ko{border-color:#f3c2c9;background:var(--bad-z)}.kpi.acc{border-color:#b5dcd7;background:var(--acc-soft)}
+.resume{font-size:12px;color:var(--muted);border-top:1px solid var(--soft);padding-top:6px}
+.resume b{color:var(--ink);font-weight:600}
+canvas{display:block;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media (max-width:820px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{.plie summary small{display:none}.st,.st *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.btns{display:none}.grid{grid-template-columns:minmax(0,1fr)}}
+.presets{display:flex;gap:4px;margin:-2px 0 4px 92px;flex-wrap:wrap}
+.presets button{font:600 11.5px var(--num);border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 8px;cursor:pointer;color:var(--muted)}
+.presets button:hover{border-color:var(--acc);color:var(--acc)}
+.aas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.aa{position:relative}
+.aa input{position:absolute;opacity:0;width:1px;height:1px}
+.aa label{display:flex;flex-direction:column;align-items:center;gap:0;border:1px solid var(--line);border-radius:8px;padding:3px 2px 2px;cursor:pointer;background:#fff;user-select:none;line-height:1.15}
+.aa label b{font-size:12.5px}
+.aa label span{font:600 10.5px var(--num);color:var(--muted)}
+.aa input:checked+label{border-color:var(--acc);background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.aa input:focus-visible+label{outline:2px solid var(--acc);outline-offset:1px}
+.aa label.pos span{color:#1d4ed8}.aa label.neg span{color:var(--bad)}
+.aa.hl label{outline:2px solid #facc15}
+.minis{display:flex;gap:6px;margin:6px 0 0}
+.vis{display:grid;grid-template-rows:minmax(0,1fr) 128px;gap:8px;height:clamp(330px,calc(100vh - 290px),520px)}
+.box{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0;background:#fff}
+@media (max-width:820px){.res{order:-1}.vis{height:auto;grid-template-rows:auto 128px}.vis .box:first-child{height:360px}}
+</style>
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Électrophorèse</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
+<div class="st">
+<header class="top"><div class="eyebrow">Électrophorèse · Principe</div><h1>Migration des acides aminés selon le pH</h1><p class="lede">Chargé +, l’acide aminé va vers la cathode ; chargé −, vers l’anode ; à son pI, il reste au dépôt.</p></header>
+<div class="grid">
 
-    <div class="container">
-        <h1>Simulation d'Électrophorèse d'Acides Aminés</h1>
+<section class="card" aria-label="Réglages">
+ <div class="gt">Tampon</div>
+ <div class="row"><label for="ph">pH</label><input type="range" id="ph" min="1" max="13" step="0.1" value="6"><input type="number" id="ph-n" min="1" max="13" step="0.1" value="6.0" aria-label="pH du tampon"><span class="u"></span></div>
+ <div class="presets" aria-label="pH usuels"><button type="button" data-ph="2">2</button><button type="button" data-ph="4">4</button><button type="button" data-ph="6">6</button><button type="button" data-ph="8.6">8,6</button><button type="button" data-ph="11">11</button></div>
+ <div class="gt">Acides aminés déposés <span style="float:right;text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)">charge au pH choisi</span></div>
+ <div class="aas" id="aas"></div>
+ <div class="minis"><button type="button" class="btn" id="tout">Tout</button><button type="button" class="btn" id="rien">Aucun</button></div>
+ <div class="btns"><button type="button" class="btn p" id="lancer">Lancer la migration</button><button type="button" class="btn" id="raz">Remettre au dépôt</button></div>
+</section>
 
-        <div id="controles">
-            <div class="control-group">
-                <label for="ph-slider">pH du tampon : <span id="ph-valeur">7.0</span></label>
-                <input type="range" id="ph-slider" min="1" max="14" value="7" step="0.1">
-            </div>
+<section class="card res" aria-label="Migration">
+ <div class="kpis">
+  <div class="kpi"><small>Vers l’anode (+)</small><b id="v-an">—</b></div>
+  <div class="kpi"><small>Vers la cathode (−)</small><b id="v-ca">—</b></div>
+  <div class="kpi"><small>Immobiles (pH ≈ pI)</small><b id="v-im">—</b></div>
+  <div class="kpi acc"><small id="l-sel">Acide aminé survolé</small><b id="v-sel">—</b></div>
+ </div>
+ <div class="vis">
+  <div class="box"><canvas id="bande" aria-label="Migration des acides aminés, une piste par acide aminé"></canvas></div>
+  <div class="box"><canvas id="charge" aria-label="Charge nette en fonction du pH"></canvas></div>
+ </div>
+ <div class="resume" id="resume"></div>
+</section>
 
-            <fieldset>
-                <div class="fieldset-header">
-                    <legend>Choisir les acides aminés</legend>
-                    <div class="select-buttons">
-                        <button id="select-all-btn">Tout sélectionner</button>
-                        <button id="deselect-all-btn">Tout désélectionner</button>
-                    </div>
-                </div>
-                <div id="checkboxes-container"></div>
-            </fieldset>
-            
-            <div class="boutons-action">
-                <button id="start-pause-btn">Démarrer la migration</button>
-                <button id="reset-btn">Réinitialiser</button>
-            </div>
-        </div>
+</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fr=(x,d)=>x.toFixed(d).replace('.',',');
+const moins=s=>s.replace('-','−');
+const fz=q=>Math.abs(q)<0.005?'0,00':(q>0?'+':'−')+fr(Math.abs(q),2);
 
-        <canvas id="simulation-canvas"></canvas>
-    </div>
+/* ===== pKa (α-COOH, α-NH3+, chaîne latérale) et masse molaire (g/mol) =====
+   Valeurs usuelles à 25 °C (Lehninger). type R : 'a' acide (devient −), 'b' basique (porte +). */
+const AA=[
+ ['Gly','Glycine',2.34,9.60,null,null,75],['Ala','Alanine',2.34,9.69,null,null,89],['Val','Valine',2.32,9.62,null,null,117],['Leu','Leucine',2.36,9.60,null,null,131],
+ ['Ile','Isoleucine',2.36,9.68,null,null,131],['Pro','Proline',1.99,10.96,null,null,115],['Phe','Phénylalanine',1.83,9.13,null,null,165],['Trp','Tryptophane',2.38,9.39,null,null,204],
+ ['Met','Méthionine',2.28,9.21,null,null,149],['Ser','Sérine',2.21,9.15,null,null,105],['Thr','Thréonine',2.11,9.62,null,null,119],['Asn','Asparagine',2.02,8.80,null,null,132],
+ ['Gln','Glutamine',2.17,9.13,null,null,146],['Cys','Cystéine',1.96,10.28,8.18,'a',121],['Tyr','Tyrosine',2.20,9.11,10.07,'a',181],['Asp','Acide aspartique',1.88,9.60,3.65,'a',133],
+ ['Glu','Acide glutamique',2.19,9.67,4.25,'a',147],['His','Histidine',1.82,9.17,6.00,'b',155],['Lys','Lysine',2.18,8.95,10.53,'b',146],['Arg','Arginine',2.17,9.04,12.48,'b',174]
+].map(([ab,nom,c,n,r,t,M],i)=>({ab,nom,c,n,r,t,M,col:`hsl(${(i*137)%360} 62% 42%)`}));
+const DEFAUT=['Asp','Gly','His','Lys'];
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
+/* Charge nette moyenne (Henderson-Hasselbalch) */
+function z(a,pH){
+ const pos=p=>1/(1+10**(pH-p)), neg=p=>-1/(1+10**(p-pH));
+ let q=pos(a.n)+neg(a.c);
+ if(a.t==='a') q+=neg(a.r); if(a.t==='b') q+=pos(a.r);
+ return q;
+}
+/* pI : pH où z = 0 (dichotomie) */
+AA.forEach(a=>{let lo=0,hi=14;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(z(a,m)>0)lo=m;else hi=m;}a.pi=(lo+hi)/2;});
 
-            // --- DONNÉES SCIENTIFIQUES (avec couleurs) ---
-            const acidesAmines = [
-                { nom: 'Alanine', abbr: 'Ala', pI: 6.00, color: '#1abc9c' },
-                { nom: 'Arginine', abbr: 'Arg', pI: 10.76, color: '#0e7c7b' },
-                { nom: 'Asparagine', abbr: 'Asn', pI: 5.41, color: '#9b59b6' },
-                { nom: 'Acide Aspartique', abbr: 'Asp', pI: 2.77, color: '#e74c3c' },
-                { nom: 'Cystéine', abbr: 'Cys', pI: 5.07, color: '#f1c40f' },
-                { nom: 'Acide Glutamique', abbr: 'Glu', pI: 3.22, color: '#e67e22' },
-                { nom: 'Glutamine', abbr: 'Gln', pI: 5.65, color: '#2ecc71' },
-                { nom: 'Glycine', abbr: 'Gly', pI: 5.97, color: '#16a085' },
-                { nom: 'Histidine', abbr: 'His', pI: 7.59, color: '#0a5c5b' },
-                { nom: 'Isoleucine', abbr: 'Ile', pI: 6.02, color: '#8e44ad' },
-                { nom: 'Leucine', abbr: 'Leu', pI: 5.98, color: '#c0392b' },
-                { nom: 'Lysine', abbr: 'Lys', pI: 9.74, color: '#d35400' },
-                { nom: 'Méthionine', abbr: 'Met', pI: 5.74, color: '#f39c12' },
-                { nom: 'Phénylalanine', abbr: 'Phe', pI: 5.48, color: '#27ae60' },
-                { nom: 'Proline', abbr: 'Pro', pI: 6.30, color: '#34495e' },
-                { nom: 'Sérine', abbr: 'Ser', pI: 5.68, color: '#7f8c8d' },
-                { nom: 'Thréonine', abbr: 'Thr', pI: 5.60, color: '#95a5a6' },
-                { nom: 'Tryptophane', abbr: 'Trp', pI: 5.89, color: '#bdc3c7' },
-                { nom: 'Tyrosine', abbr: 'Tyr', pI: 5.66, color: '#ecf0f1' },
-                { nom: 'Valine', abbr: 'Val', pI: 5.96, color: '#2c3e50' }
-            ];
+/* ===== Pastilles ===== */
+const box=$('aas');
+AA.forEach(a=>{
+ const d=document.createElement('div'); d.className='aa'; d.dataset.ab=a.ab;
+ d.innerHTML=`<input type="checkbox" id="aa-${a.ab}" ${DEFAUT.includes(a.ab)?'checked':''}><label for="aa-${a.ab}" title="${a.nom} · pI ${fr(a.pi,2)}"><b>${a.ab}</b><span id="q-${a.ab}"></span></label>`;
+ d.querySelector('input').addEventListener('change',()=>dessiner());
+ d.addEventListener('mouseenter',()=>{sel=a.ab;dessiner();}); d.addEventListener('mouseleave',()=>{sel=null;dessiner();});
+ box.appendChild(d);
+});
+$('tout').onclick=()=>{box.querySelectorAll('input').forEach(i=>{i.checked=true;});dessiner();};
+$('rien').onclick=()=>{box.querySelectorAll('input').forEach(i=>{i.checked=false;});dessiner();};
+const choisis=()=>AA.filter(a=>$('aa-'+a.ab).checked);
 
-            // --- RÉFÉRENCES DOM ---
-            const phSlider = document.getElementById('ph-slider');
-            const phValeur = document.getElementById('ph-valeur');
-            const checkboxesContainer = document.getElementById('checkboxes-container');
-            const startPauseBtn = document.getElementById('start-pause-btn');
-            const resetBtn = document.getElementById('reset-btn');
-            const selectAllBtn = document.getElementById('select-all-btn');
-            const deselectAllBtn = document.getElementById('deselect-all-btn');
-            const canvas = document.getElementById('simulation-canvas');
-            const ctx = canvas.getContext('2d');
+/* ===== pH ===== */
+const ph=$('ph'), phn=$('ph-n');
+ph.addEventListener('input',()=>{phn.value=(+ph.value).toFixed(1);dessiner();});
+phn.addEventListener('input',()=>{const v=+phn.value;if(v>=1&&v<=13){ph.value=v;dessiner();}});
+phn.addEventListener('change',()=>{let v=+phn.value;if(isNaN(v))v=6;v=Math.min(13,Math.max(1,v));ph.value=v;phn.value=v.toFixed(1);dessiner();});
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{ph.value=b.dataset.ph;phn.value=(+b.dataset.ph).toFixed(1);dessiner();});
 
-            // --- VARIABLES DE SIMULATION ---
-            let simulationEnCours = false, simulationCommencee = false;
-            let positionsAcidesAmines = {};
-            let animationFrameId;
+/* ===== Migration : déplacement ∝ charge × (75/M)^(1/3), intégré dans le temps ===== */
+let pos={}, enCours=false, raf=null, last=0, tps=0;
+const DUREE=6;  /* s pour une migration complète */
+function boucle(ts){
+ if(!enCours) return;
+ const dt=Math.min(0.05,(ts-last)/1000); last=ts; tps+=dt;
+ const pH=+ph.value;
+ choisis().forEach(a=>{ pos[a.ab]=(pos[a.ab]||0)- dt/DUREE * z(a,pH)*Math.cbrt(75/a.M);  /* + = vers l'anode, à droite */ pos[a.ab]=Math.max(-1,Math.min(1,pos[a.ab])); });
+ if(tps>=DUREE){enCours=false;}
+ dessiner(); $('lancer').textContent=enCours?'Pause':'Relancer';
+ if(enCours) raf=requestAnimationFrame(boucle);
+}
+$('lancer').onclick=()=>{
+ if(enCours){enCours=false;$('lancer').textContent='Reprendre';return;}
+ if(tps>=DUREE){tps=0;pos={};}
+ enCours=true; last=performance.now(); raf=requestAnimationFrame(boucle); $('lancer').textContent='Pause';
+};
+$('raz').onclick=()=>{enCours=false;cancelAnimationFrame(raf);pos={};tps=0;$('lancer').textContent='Lancer la migration';dessiner();};
 
-            // --- INITIALISATION ---
+/* ===== Dessin ===== */
+const cb=$('bande'), xb=cb.getContext('2d'), cc=$('charge'), xc=cc.getContext('2d');
+let sel=null, pistes=[];
+function prep(c){const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;if(c.width!==Math.round(r.width*k)||c.height!==Math.round(r.height*k)){c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);}const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);return [r.width,r.height];}
 
-            function resizeCanvas() {
-                const rect = canvas.getBoundingClientRect();
-                canvas.width = rect.width;
-                canvas.height = rect.height;
-            }
+function dessiner(){
+ const pH=+ph.value, L=choisis();
+ /* pastilles : signe de la charge */
+ AA.forEach(a=>{const q=z(a,pH),s=$('q-'+a.ab),lab=s.parentNode; s.textContent=(q>0.005?'+':q<-0.005?'−':'')+fr(Math.abs(q),2); lab.className=q>0.1?'pos':q<-0.1?'neg':''; box.querySelector(`[data-ab="${a.ab}"]`).classList.toggle('hl',sel===a.ab);});
+ /* bande */
+ const [w,h]=prep(cb); xb.clearRect(0,0,w,h);
+ const g=58, d=58, top=24, bas=h-8, W=w-g-d, mid=g+W/2;
+ xb.fillStyle='#EEF2FF'; xb.fillRect(g,top,W,bas-top);
+ xb.fillStyle='#1d4ed8'; xb.font='700 12px system-ui,sans-serif'; xb.textAlign='center';
+ xb.fillText('(−)',g/2,top+16); xb.font='600 10.5px system-ui,sans-serif'; xb.fillText('cathode',g/2,top+30);
+ xb.fillStyle='#BE123C'; xb.font='700 12px system-ui,sans-serif'; xb.fillText('(+)',w-d/2,top+16); xb.font='600 10.5px system-ui,sans-serif'; xb.fillText('anode',w-d/2,top+30);
+ xb.fillStyle='#1d4ed8'; xb.fillRect(g-4,top,4,bas-top); xb.fillStyle='#BE123C'; xb.fillRect(w-d,top,4,bas-top);
+ xb.strokeStyle='rgba(19,32,31,.35)'; xb.setLineDash([4,4]); xb.beginPath(); xb.moveTo(mid,top-4); xb.lineTo(mid,bas); xb.stroke(); xb.setLineDash([]);
+ xb.fillStyle='#5B6B69'; xb.font='600 11px system-ui,sans-serif'; xb.fillText('dépôt',mid,top-8);
+ pistes=[];
+ if(!L.length){ xb.fillStyle='#5B6B69'; xb.font='600 13px system-ui,sans-serif'; xb.fillText('Choisissez des acides aminés à gauche',mid,(top+bas)/2); }
+ const hp=Math.min(26,(bas-top-6)/Math.max(1,L.length));
+ let an=0,ca=0,im=0;
+ L.forEach((a,i)=>{
+  const y=top+4+(bas-top-6-hp*L.length)/2+hp*(i+0.5), q=z(a,pH), p=pos[a.ab]||0, x=mid+p*(W/2-10);
+  if(q<-0.05) an++; else if(q>0.05) ca++; else im++;
+  if(sel===a.ab){xb.fillStyle='rgba(250,204,21,.25)';xb.fillRect(g,y-hp/2,W,hp);}
+  xb.strokeStyle='rgba(99,102,241,.18)'; xb.beginPath(); xb.moveTo(g,y); xb.lineTo(w-d,y); xb.stroke();
+  const r=Math.max(3.5,Math.min(7,hp*0.32));
+  xb.fillStyle=a.col; xb.beginPath(); xb.ellipse(x,y,r*1.6,r,0,0,7); xb.fill();
+  xb.fillStyle='#13201F'; xb.font=`600 ${hp<16?10:11.5}px system-ui,sans-serif`; xb.textAlign=p>0.55?'right':'left';
+  xb.fillText(a.ab,x+(p>0.55?-r*1.6-4:r*1.6+4),y+4);
+  pistes.push({ab:a.ab,y,h:hp});
+ });
+ $('v-an').textContent=L.length?an:'—'; $('v-ca').textContent=L.length?ca:'—'; $('v-im').textContent=L.length?im:'—';
+ /* acide aminé survolé */
+ const s=sel&&AA.find(a=>a.ab===sel);
+ if(s){ const q=z(s,pH); $('l-sel').textContent=`${s.nom} · pI ${fr(s.pi,2)}`; $('v-sel').textContent=`z = ${fz(q)}`; }
+ else { $('l-sel').textContent='Acide aminé survolé'; $('v-sel').textContent='—'; }
+ courbe(s,pH);
+ const ex=s||L[0];
+ $('resume').innerHTML=ex?`À pH ${fr(pH,1)}, <b>${ex.nom}</b> porte une charge nette de <b>${fz(z(ex,pH))}</b> (pI = ${fr(ex.pi,2)}) : `+
+  (Math.abs(z(ex,pH))<0.05?'elle est quasi nulle, l’acide aminé ne migre pas.':(z(ex,pH)<0?'pH > pI, il migre vers l’anode (+).':'pH < pI, il migre vers la cathode (−).'))+
+  ' La vitesse dépend de la charge et, un peu, de la taille de la molécule.':'';
+}
 
-            function mettreAJourCharges() {
-                const ph = parseFloat(phSlider.value);
-                const tolerance = 0.2;
-                acidesAmines.forEach(aa => {
-                    const chargeSpan = document.getElementById(`charge-${aa.abbr}`);
-                    if (!chargeSpan) return;
-                    
-                    if (ph < aa.pI - tolerance) {
-                        chargeSpan.textContent = '(+)';
-                        chargeSpan.className = 'charge-display charge-pos';
-                    } else if (ph > aa.pI + tolerance) {
-                        chargeSpan.textContent = '(-)';
-                        chargeSpan.className = 'charge-display charge-neg';
-                    } else {
-                        chargeSpan.textContent = '(0)';
-                        chargeSpan.className = 'charge-display charge-zero';
-                    }
-                });
-            }
+function courbe(s,pH){
+ const [w,h]=prep(cc); xc.clearRect(0,0,w,h);
+ const g=34,d=10,t=16,b=22,W=w-g-d,H=h-t-b, X=p=>g+(p-1)/12*W, Y=q=>t+(2.2-q)/4.4*H;
+ xc.strokeStyle='#E6ECEB'; xc.fillStyle='#5B6B69'; xc.font='10px ui-monospace,monospace'; xc.textAlign='right';
+ [-2,-1,0,1,2].forEach(q=>{xc.beginPath();xc.moveTo(g,Y(q));xc.lineTo(w-d,Y(q));xc.stroke();xc.fillText(q>0?'+'+q:moins(String(q)),g-4,Y(q)+3);});
+ xc.textAlign='center'; for(let p=1;p<=13;p+=2){xc.fillText(p,X(p),h-8);}
+ xc.strokeStyle='#94A3B8'; xc.beginPath(); xc.moveTo(g,Y(0)); xc.lineTo(w-d,Y(0)); xc.stroke();
+ xc.fillStyle='#5B6B69'; xc.textAlign='left'; xc.font='600 10.5px system-ui,sans-serif'; xc.fillText('CHARGE NETTE EN FONCTION DU pH',g+4,11);
+ const liste=s?[s]:choisis();
+ liste.forEach(a=>{ xc.strokeStyle=a.col; xc.lineWidth=s?2.2:1.3; xc.globalAlpha=s?1:0.8; xc.beginPath(); for(let p=1;p<=13;p+=0.05){const y=Y(z(a,p)); p===1?xc.moveTo(X(p),y):xc.lineTo(X(p),y);} xc.stroke(); xc.globalAlpha=1; });
+ if(s){ xc.fillStyle='#13201F'; xc.beginPath(); xc.arc(X(s.pi),Y(0),3.5,0,7); xc.fill(); xc.font='600 10.5px system-ui,sans-serif'; xc.textAlign='center'; xc.fillText('pI '+fr(s.pi,2),X(s.pi),Y(0)-7);
+  xc.beginPath(); xc.arc(X(pH),Y(z(s,pH)),4,0,7); xc.fillStyle='#facc15'; xc.fill(); xc.strokeStyle='#B45309'; xc.lineWidth=1; xc.stroke(); }
+ xc.strokeStyle='#0F766E'; xc.lineWidth=1.5; xc.setLineDash([3,3]); xc.beginPath(); xc.moveTo(X(pH),t); xc.lineTo(X(pH),t+H); xc.stroke(); xc.setLineDash([]);
+ xc.fillStyle='#0F766E'; xc.font='600 10.5px ui-monospace,monospace'; xc.textAlign=pH>11?'right':'left'; xc.fillText('pH '+fr(pH,1),X(pH)+(pH>11?-4:4),t+9);
+}
 
-            function genererCheckboxes() {
-                acidesAmines.sort((a,b) => a.nom.localeCompare(b.nom));
-                acidesAmines.forEach(aa => {
-                    const div = document.createElement('div');
-                    div.className = 'checkbox-item';
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.id = aa.abbr;
-                    checkbox.value = aa.abbr;
-                    const label = document.createElement('label');
-                    label.htmlFor = aa.abbr;
-                    label.innerHTML = `${aa.nom} (${aa.abbr}) - pI: ${aa.pI.toFixed(2)} <span class="charge-display" id="charge-${aa.abbr}"></span>`;
-                    
-                    div.appendChild(checkbox);
-                    div.appendChild(label);
-                    checkboxesContainer.appendChild(div);
-                });
-            }
-
-            function dessinerGelEtMarqueurs() {
-                const width = canvas.width;
-                const height = canvas.height;
-                const midX = width / 2;
-                
-                ctx.clearRect(0, 0, width, height);
-                ctx.fillStyle = '#e8eaf6';
-                ctx.fillRect(0, 0, width, height);
-                
-                ctx.strokeStyle = 'rgba(159, 168, 218, 0.7)';
-                ctx.font = '10px sans-serif';
-                ctx.fillStyle = '#5c6bc0';
-                ctx.textAlign = 'center';
-                for (let i = 1; i < 10; i++) {
-                    const x = (width / 10) * i;
-                    ctx.beginPath();
-                    ctx.moveTo(x, 0);
-                    ctx.lineTo(x, height);
-                    ctx.stroke();
-                    if(i !== 5) ctx.fillText(`${(i-5)*10}%`, x, 12);
-                }
-
-                ctx.font = 'bold 16px sans-serif';
-                ctx.fillStyle = '#1a237e';
-
-                // --- DÉBUT DE LA CORRECTION ---
-                // Pôle Anode (+) à droite, aligné à droite
-                ctx.textAlign = 'right';
-                ctx.fillText('(+)', width - 15, height / 2 + 6);
-                ctx.fillText('ANODE', width - 15, height / 2 - 10);
-                
-                // Pôle Cathode (-) à gauche, aligné à gauche
-                ctx.textAlign = 'left';
-                ctx.fillText('(-)', 15, height / 2 + 6);
-                ctx.fillText('CATHODE', 15, height / 2 - 10);
-                // --- FIN DE LA CORRECTION ---
-
-                ctx.textAlign = 'center'; // On remet l'alignement au centre pour le reste
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-                ctx.fillRect(midX - 5, 20, 10, height - 40);
-                ctx.fillStyle = 'black';
-                ctx.font = '12px sans-serif';
-                ctx.fillText('Dépôt', midX, 15);
-            }
-
-            // --- LOGIQUE DE SIMULATION ---
-
-            function animer() {
-                if (!simulationEnCours) return;
-                const width = canvas.width;
-                const ph = parseFloat(phSlider.value);
-
-                dessinerGelEtMarqueurs();
-
-                for (const abbr in positionsAcidesAmines) {
-                    const aa = acidesAmines.find(a => a.abbr === abbr);
-                    const position = positionsAcidesAmines[abbr];
-                    
-                    const vitesse = (ph - aa.pI) * 0.1;
-                    position.x += vitesse;
-                    position.x = Math.max(15, Math.min(width - 15, position.x));
-
-                    ctx.fillStyle = aa.color;
-                    ctx.strokeStyle = '#333';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.arc(position.x, position.y, 6, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.fillStyle = 'black';
-                    ctx.font = 'bold 12px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(aa.abbr, position.x, position.y + 20);
-                }
-
-                animationFrameId = requestAnimationFrame(animer);
-            }
-            
-            function initialiserPositions() {
-                const checkboxes = checkboxesContainer.querySelectorAll('input[type="checkbox"]:checked');
-                positionsAcidesAmines = {};
-                let i = 0;
-                let yStart = (checkboxes.length > 4) ? (canvas.height / 2) - 40 : (canvas.height / 2) - 20;
-                checkboxes.forEach(cb => {
-                    positionsAcidesAmines[cb.value] = { 
-                        x: canvas.width / 2, 
-                        y: yStart + (i * 20)
-                    };
-                    i++;
-                });
-            }
-
-            // --- GESTIONNAIRES D'ÉVÉNEMENTS ---
-
-            phSlider.addEventListener('input', () => {
-                phValeur.textContent = parseFloat(phSlider.value).toFixed(1);
-                mettreAJourCharges();
-            });
-
-            startPauseBtn.addEventListener('click', () => {
-                if (!simulationCommencee) {
-                    const checkboxes = checkboxesContainer.querySelectorAll('input[type="checkbox"]:checked');
-                    if (checkboxes.length === 0) {
-                        alert('Veuillez sélectionner au moins un acide aminé.'); return;
-                    }
-                    simulationCommencee = true;
-                    initialiserPositions();
-                    phSlider.disabled = true;
-                    checkboxesContainer.querySelectorAll('input').forEach(cb => cb.disabled = true);
-                    selectAllBtn.disabled = true;
-                    deselectAllBtn.disabled = true;
-                }
-                simulationEnCours = !simulationEnCours;
-                if (simulationEnCours) {
-                    startPauseBtn.textContent = 'Mettre en Pause';
-                    startPauseBtn.style.backgroundColor = '#d32f2f';
-                    resetBtn.disabled = false;
-                    animer();
-                } else {
-                    if (animationFrameId) cancelAnimationFrame(animationFrameId);
-                    startPauseBtn.textContent = 'Reprendre';
-                    startPauseBtn.style.backgroundColor = '#388e3c';
-                }
-            });
-
-            resetBtn.addEventListener('click', () => {
-                simulationEnCours = false;
-                simulationCommencee = false;
-                if (animationFrameId) cancelAnimationFrame(animationFrameId);
-                
-                phSlider.disabled = false;
-                checkboxesContainer.querySelectorAll('input').forEach(cb => cb.disabled = false);
-                selectAllBtn.disabled = false;
-                deselectAllBtn.disabled = false;
-
-                startPauseBtn.textContent = 'Démarrer la migration';
-                startPauseBtn.style.backgroundColor = '#2962ff';
-                resetBtn.disabled = true;
-
-                positionsAcidesAmines = {};
-                dessinerGelEtMarqueurs();
-            });
-            
-            selectAllBtn.addEventListener('click', () => {
-                checkboxesContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
-            });
-            
-            deselectAllBtn.addEventListener('click', () => {
-                checkboxesContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-            });
-            
-            // --- Exécution initiale ---
-            resizeCanvas();
-            window.addEventListener('resize', () => {
-                resizeCanvas();
-                dessinerGelEtMarqueurs();
-            });
-            genererCheckboxes();
-            mettreAJourCharges();
-            dessinerGelEtMarqueurs();
-            resetBtn.disabled = true;
-        });
-    </script>
-
+/* survol d'une piste */
+function viser(ev){ const r=cb.getBoundingClientRect(), my=ev.clientY-r.top; const p=pistes.find(q=>Math.abs(q.y-my)<=q.h/2); const ab=p?p.ab:null; if(ab!==sel){sel=ab; if(!enCours) dessiner();} }
+cb.addEventListener('mousemove',viser); cb.addEventListener('click',viser); cb.addEventListener('mouseleave',()=>{sel=null;if(!enCours)dessiner();});
+window.addEventListener('resize',dessiner);
+dessiner();
+})();
+</script>
 </body>
 </html>
