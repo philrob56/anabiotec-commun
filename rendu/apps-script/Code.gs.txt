@@ -1,0 +1,338 @@
+/* ==========================================================================
+   Rendu de résultats — BTSa ANABIOTEC (LEGTA Le Gros Chêne)
+   Script Google Apps Script rattaché à la feuille « Rendu de résultats ANABIOTEC ».
+
+   Onglets de la feuille :
+     TP          une ligne par résultat demandé (un TP peut en avoir plusieurs)
+     Séances     une ligne par séance ouverte (code, TP, groupe, références…)
+     Réception   une ligne par valeur reçue (horodatage, binôme, résultat…)
+     Étudiants   facultatif : groupe + nom, pour les listes déroulantes et « qui manque »
+
+   Côté étudiant (sans clé, sans code de séance) :
+     GET  ?action=tps                           → liste des TP et de leurs champs
+     POST {action:"envoyer", tp, etudiant1, valeurs:{…}, id}
+          → rangé dans la dernière séance ouverte de ce TP, créée au besoin (groupe « Libre »)
+     (ancien mode, toujours accepté : GET ?action=seance&code=…, POST {action:"envoyer", code, …})
+   Côté enseignant (avec la clé, toujours en POST) :
+     POST {action:"prof", cle, op:"etat" | "ouvrir" | "resultats" | "references"
+                                 | "fermer" | "rouvrir" | "vider", …}
+   ========================================================================== */
+
+var ONGLETS = {
+  TP:        ['TP', 'Titre', 'Clé', 'Résultat demandé', 'Unité', 'Décimales'],
+  SEANCES:   ['Code', 'TP', 'Groupe', 'Ouverte le', 'Ouverte', 'Tolérance (%)', 'Références (JSON)'],
+  RECEPTION: ['Horodatage', 'Code séance', 'TP', 'Groupe', 'Étudiant 1', 'Étudiant 2', 'Clé', 'Valeur', 'Id envoi'],
+  ETUDIANTS: ['Groupe', 'Nom Prénom']
+};
+var NOMS = { TP: 'TP', SEANCES: 'Séances', RECEPTION: 'Réception', ETUDIANTS: 'Étudiants' };
+
+var TP_DEPART = [
+  ['TP1', "Cations d'une eau (SAA)", 'Na',  'Sodium Na',                   'mg/100 mL', 2],
+  ['TP1', "Cations d'une eau (SAA)", 'Mg',  'Magnésium Mg',                'mg/100 mL', 2],
+  ['TP1', "Cations d'une eau (SAA)", 'K',   'Potassium K',                 'mg/100 mL', 2],
+  ['TP2', "Degré d'un vinaigre",     'deg', "Degré d'acidité",             '%',         1],
+  ['TP3', "Caféine d'un cola",       'caf', 'Teneur en caféine',           'mg/L',      0],
+  ['TP4', "Degré alcoolique d'un vin", 'tav', 'Titre alcoométrique',       '% vol',     1],
+  ['TP5', "Acide phosphorique d'un cola", 'h3po4', 'Concentration en H₃PO₄', 'g/L',    3]
+];
+
+var ALPHABET_CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var TOLERANCE_DEFAUT = 10;
+
+/* ---------- Menu dans la feuille ---------- */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Rendu de résultats')
+    .addItem('Installer / réparer la feuille', 'installer')
+    .addItem('Afficher la clé enseignant', 'afficherCle')
+    .addItem('Créer une nouvelle clé', 'nouvelleCle')
+    .addToUi();
+}
+
+function installer() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(NOMS).forEach(function (k) {
+    var sh = ss.getSheetByName(NOMS[k]) || ss.insertSheet(NOMS[k]);
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, ONGLETS[k].length).setValues([ONGLETS[k]]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+  });
+  var tp = ss.getSheetByName(NOMS.TP);
+  if (tp.getLastRow() < 2) tp.getRange(2, 1, TP_DEPART.length, 6).setValues(TP_DEPART);
+  var defaut = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1');
+  if (defaut && defaut.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(defaut);
+  if (!cleProf_()) nouvelleCle_();
+  montrer_('Installation terminée.\n\nClé enseignant : ' + cleProf_() +
+    '\n\nCopiez-la dans le tableau de bord (bouton ⚙). Ne la donnez pas aux étudiants.');
+}
+
+function afficherCle() { montrer_('Clé enseignant : ' + (cleProf_() || '(aucune : lancez « Installer »)')); }
+function nouvelleCle() {
+  nouvelleCle_();
+  montrer_("Nouvelle clé enseignant : " + cleProf_() + "\n\nL'ancienne ne fonctionne plus.");
+}
+
+function cleProf_() { return PropertiesService.getScriptProperties().getProperty('CLE_PROF') || ''; }
+function nouvelleCle_() {
+  var c = '';
+  for (var i = 0; i < 20; i++) c += ALPHABET_CODE.charAt(Math.floor(Math.random() * ALPHABET_CODE.length));
+  PropertiesService.getScriptProperties().setProperty('CLE_PROF', c);
+  return c;
+}
+function montrer_(msg) {
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+}
+
+/* ---------- Points d'entrée web ---------- */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  try {
+    if (p.action === 'tps') return json_({ ok: true, tps: tps_() });
+    if (p.action === 'seance') return json_(seancePublique_(p.code));
+    return json_({ ok: true, service: 'Rendu de résultats ANABIOTEC' });
+  } catch (err) { return json_({ ok: false, erreur: String(err.message || err) }); }
+}
+
+function doPost(e) {
+  var d;
+  try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
+  catch (err) { return json_({ ok: false, erreur: 'Requête illisible.' }); }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    if (d.action === 'envoyer') return json_(envoyer_(d));
+    if (d.action === 'prof') return json_(prof_(d));
+    return json_({ ok: false, erreur: 'Action inconnue.' });
+  } catch (err) {
+    return json_({ ok: false, erreur: String(err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- Lecture de la feuille ---------- */
+function feuille_(k) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOMS[k]);
+  if (!sh) throw new Error('Onglet « ' + NOMS[k] + ' » introuvable : lancez « Installer » dans le menu.');
+  return sh;
+}
+function lignes_(k) {
+  var v = feuille_(k).getDataRange().getValues();
+  v.shift();
+  v.forEach(function (r, i) { r._ligne = i + 2; });   // numéro de ligne réel dans la feuille
+  return v.filter(function (r) { return r.some(function (c) { return c !== '' && c !== null; }); });
+}
+function txt_(x) { return String(x === null || x === undefined ? '' : x).trim(); }
+
+function tps_() {
+  var out = {}, ordre = [];
+  lignes_('TP').forEach(function (r) {
+    var id = txt_(r[0]); if (!id) return;
+    if (!out[id]) { out[id] = { tp: id, titre: txt_(r[1]), champs: [] }; ordre.push(id); }
+    var dec = parseInt(r[5], 10);
+    out[id].champs.push({ cle: txt_(r[2]), libelle: txt_(r[3]) || txt_(r[2]), unite: txt_(r[4]),
+                          decimales: isNaN(dec) ? 2 : dec });
+  });
+  return ordre.map(function (id) { return out[id]; });
+}
+function tp_(id) {
+  var t = tps_().filter(function (x) { return x.tp === id; })[0];
+  if (!t) throw new Error('Le TP « ' + id + ' » n\'existe plus dans l\'onglet TP.');
+  return t;
+}
+
+function seances_() {
+  return lignes_('SEANCES').map(function (r) {
+    var refs = {};
+    try { refs = JSON.parse(txt_(r[6]) || '{}'); } catch (e) {}
+    var tol = parseFloat(r[5]);
+    return { ligne: r._ligne, code: txt_(r[0]).toUpperCase(), tp: txt_(r[1]), groupe: txt_(r[2]),
+             ouverteLe: r[3], ouverte: txt_(r[4]).toUpperCase() !== 'NON',
+             tolerance: isNaN(tol) ? TOLERANCE_DEFAUT : tol, refs: refs };
+  });
+}
+function seance_(code) {
+  code = txt_(code).toUpperCase();
+  var s = seances_().filter(function (x) { return x.code === code; })[0];
+  if (!s) throw new Error('Code de séance inconnu : vérifiez le code affiché au tableau.');
+  return s;
+}
+
+function etudiants_(groupe) {
+  return lignes_('ETUDIANTS')
+    .filter(function (r) { return !groupe || txt_(r[0]) === groupe; })
+    .map(function (r) { return { groupe: txt_(r[0]), nom: txt_(r[1]) }; })
+    .filter(function (x) { return x.nom; });
+}
+
+/* ---------- Côté étudiant ---------- */
+function seancePublique_(code) {
+  var s = seance_(code), t = tp_(s.tp);
+  return { ok: true, seance: { code: s.code, tp: t.tp, titre: t.titre, groupe: s.groupe, ouverte: s.ouverte,
+           champs: t.champs, etudiants: etudiants_(s.groupe).map(function (x) { return x.nom; }) } };
+}
+
+function propre_(x, max) {
+  var s = txt_(x).replace(/\s+/g, ' ').slice(0, max || 60);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;           // pas de formule injectée dans la feuille
+  return s;
+}
+
+/* Dernière séance ouverte du TP ; si aucune, une séance « Libre » est ouverte automatiquement. */
+function seanceLibre_(tpId) {
+  var t = tp_(txt_(tpId));
+  var ouvertes = seances_().filter(function (x) { return x.tp === t.tp && x.ouverte; });
+  if (ouvertes.length) return ouvertes[ouvertes.length - 1];
+  var code = nouveauCode_();
+  feuille_('SEANCES').appendRow([code, t.tp, 'Libre', new Date(), 'OUI', TOLERANCE_DEFAUT, '{}']);
+  return seance_(code);
+}
+
+function envoyer_(d) {
+  var s = d.code ? seance_(d.code) : seanceLibre_(d.tp);
+  if (!s.ouverte) throw new Error('Cette séance est fermée : les envois ne sont plus acceptés.');
+  var t = tp_(s.tp);
+  var e1 = propre_(d.etudiant1), e2 = propre_(d.etudiant2);
+  if (!e1) throw new Error('Indiquez au moins un nom.');
+  var id = propre_(d.id, 40);
+  var rec = feuille_('RECEPTION');
+  if (id) {
+    var deja = lignes_('RECEPTION').some(function (r) { return txt_(r[8]) === id; });
+    if (deja) return { ok: true, deja: true, recu: new Date().toISOString() };
+  }
+  var vals = d.valeurs || {}, maintenant = new Date(), lignes = [];
+  /* Champs vides permis : un groupe peut rendre 1, 2 ou 3 résultats. Il en faut au moins un. */
+  t.champs.forEach(function (c) {
+    var brut = vals[c.cle];
+    if (brut === undefined || brut === null || String(brut).trim() === '') return;   // non rendu
+    var v = Number(String(brut).replace(',', '.'));
+    if (!isFinite(v)) throw new Error('Valeur incorrecte : ' + c.libelle + '.');
+    lignes.push([maintenant, s.code, s.tp, s.groupe, e1, e2, c.cle, v, id]);
+  });
+  if (!lignes.length) throw new Error('Saisissez au moins un résultat.');
+  rec.getRange(rec.getLastRow() + 1, 1, lignes.length, lignes[0].length).setValues(lignes);
+  return { ok: true, recu: maintenant.toISOString() };
+}
+
+/* ---------- Côté enseignant ---------- */
+function prof_(d) {
+  var cle = cleProf_();
+  if (!cle || txt_(d.cle) !== cle) throw new Error('Clé enseignant incorrecte.');
+  switch (d.op) {
+    case 'etat': return etat_();
+    case 'ouvrir': return ouvrir_(d);
+    case 'resultats': return resultats_(d.code);
+    case 'references': return references_(d);
+    case 'fermer': return basculer_(d.code, 'NON');
+    case 'rouvrir': return basculer_(d.code, 'OUI');
+    case 'vider': return vider_(d);
+    case 'supprimerDemo': return supprimerDemo_();
+  }
+  throw new Error('Opération inconnue.');
+}
+
+function etat_() {
+  var compte = {};
+  lignes_('RECEPTION').forEach(function (r) {
+    var c = txt_(r[1]); compte[c] = compte[c] || {};
+    compte[c][binome_(r[4], r[5])] = 1;
+  });
+  var groupes = {};
+  etudiants_().forEach(function (x) { groupes[x.groupe] = (groupes[x.groupe] || 0) + 1; });
+  return { ok: true, tps: tps_(), groupes: groupes,
+    seances: seances_().map(function (s) {
+      return { code: s.code, tp: s.tp, groupe: s.groupe, ouverteLe: s.ouverteLe, ouverte: s.ouverte,
+               tolerance: s.tolerance, binomes: Object.keys(compte[s.code] || {}).length };
+    }).reverse() };
+}
+
+function binome_(a, b) {
+  return [txt_(a), txt_(b)].filter(String).map(function (x) { return x.toLowerCase(); }).sort().join(' + ');
+}
+
+function nouveauCode_() {
+  var pris = {};
+  seances_().forEach(function (s) { pris[s.code] = 1; });
+  for (var essai = 0; essai < 200; essai++) {
+    var c = '';
+    for (var i = 0; i < 4; i++) c += ALPHABET_CODE.charAt(Math.floor(Math.random() * ALPHABET_CODE.length));
+    if (!pris[c]) return c;
+  }
+  throw new Error('Impossible de créer un code libre.');
+}
+
+function refsPropres_(t, refs) {
+  var out = {};
+  t.champs.forEach(function (c) {
+    var r = refs && refs[c.cle];
+    if (r === '' || r === null || r === undefined) return;
+    var v = Number(String(r).replace(',', '.'));
+    if (isFinite(v)) out[c.cle] = v;
+  });
+  return out;
+}
+function tolPropre_(x) {
+  var v = Number(String(x === undefined || x === '' ? TOLERANCE_DEFAUT : x).replace(',', '.'));
+  return isFinite(v) && v > 0 ? v : TOLERANCE_DEFAUT;
+}
+
+function ouvrir_(d) {
+  var t = tp_(txt_(d.tp));
+  var groupe = propre_(d.groupe, 40);
+  if (!groupe) throw new Error('Indiquez le groupe.');
+  var code = nouveauCode_();
+  var sh = feuille_('SEANCES');
+  sh.appendRow([code, t.tp, groupe, new Date(), 'OUI', tolPropre_(d.tolerance), JSON.stringify(refsPropres_(t, d.refs))]);
+  return { ok: true, code: code };
+}
+
+function references_(d) {
+  var s = seance_(d.code), t = tp_(s.tp), sh = feuille_('SEANCES');
+  sh.getRange(s.ligne, 6, 1, 2).setValues([[tolPropre_(d.tolerance), JSON.stringify(refsPropres_(t, d.refs))]]);
+  return { ok: true };
+}
+
+function basculer_(code, etat) {
+  var s = seance_(code);
+  feuille_('SEANCES').getRange(s.ligne, 5).setValue(etat);
+  return { ok: true };
+}
+
+function resultats_(code) {
+  var s = seance_(code), t = tp_(s.tp);
+  var lignes = lignes_('RECEPTION').filter(function (r) { return txt_(r[1]) === s.code; })
+    .map(function (r) {
+      return { t: r[0] instanceof Date ? r[0].toISOString() : txt_(r[0]), e1: txt_(r[4]).replace(/^'/, ''),
+               e2: txt_(r[5]).replace(/^'/, ''), cle: txt_(r[6]), v: Number(r[7]), id: txt_(r[8]) };
+    });
+  return { ok: true, seance: { code: s.code, tp: s.tp, titre: t.titre, groupe: s.groupe, ouverte: s.ouverte,
+           ouverteLe: s.ouverteLe, tolerance: s.tolerance, refs: s.refs, champs: t.champs },
+           lignes: lignes, etudiants: etudiants_(s.groupe).map(function (x) { return x.nom; }) };
+}
+
+/* Supprime les séances du groupe « DÉMO » et toutes les valeurs reçues dans ces séances. */
+function supprimerDemo_() {
+  var codes = {}, nS = 0, nR = 0;
+  var sS = feuille_('SEANCES'), vS = sS.getDataRange().getValues();
+  for (var i = vS.length - 1; i >= 1; i--) {
+    if (txt_(vS[i][2]) === 'DÉMO') { codes[txt_(vS[i][0]).toUpperCase()] = 1; sS.deleteRow(i + 1); nS++; }
+  }
+  var sR = feuille_('RECEPTION'), vR = sR.getDataRange().getValues();
+  for (var j = vR.length - 1; j >= 1; j--) {
+    if (codes[txt_(vR[j][1]).toUpperCase()]) { sR.deleteRow(j + 1); nR++; }
+  }
+  return { ok: true, seances: nS, valeurs: nR };
+}
+
+function vider_(d) {
+  if (d.confirmation !== 'VIDER') throw new Error('Confirmation manquante.');
+  ['RECEPTION', 'SEANCES'].forEach(function (k) {
+    var sh = feuille_(k), n = sh.getLastRow();
+    if (n > 1) sh.getRange(2, 1, n - 1, sh.getLastColumn()).clearContent();
+  });
+  return { ok: true };
+}
