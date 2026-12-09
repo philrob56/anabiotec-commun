@@ -123,14 +123,21 @@ input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
   /* ---------- 1. Choix du TP ---------- */
   var tps = [];
   function chargerTPs(){
-    var sel = $('[data-champ="tp"]'), m = $('[data-msg="code"]'); m.textContent = '';
+    var sel = $('[data-champ="tp"]'), m = $('[data-msg="code"]'); m.textContent = ''; m.className = 'err';
     appel('GET', 'action=tps').then(function(j){
       tps = j.tps || [];
       /* Semestre demandé par le bouton du site (?sem=2, ?sem=4). Les TP de S2 et S4 ont un identifiant
          qui commence par « S2- » ou « S4- » ; les autres sont ceux du semestre 1. */
       var sem = new URLSearchParams(location.search).get('sem') || '1';
       tps = tps.filter(function(t){ var m = /^S(\d)-/.exec(t.tp); return (m ? m[1] : '1') === sem; });
-      if (!tps.length) { sel.innerHTML = '<option value="">Aucun TP prévu pour l\'instant</option>'; sel.disabled = true; m.textContent = 'Aucun TP n\'est encore ouvert au rendu pour le semestre ' + sem + '.'; return; }
+      if (!tps.length) {
+        sel.innerHTML = '<option value="">Aucun TP prévu pour l\'instant</option>'; sel.disabled = true;
+        m.className = 'msg info';
+        m.innerHTML = '<b>Le rendu en ligne n\'est pas encore ouvert pour les TP du semestre ' + esc(sem) + '.</b><br>' +
+          'Rendez vos résultats à votre enseignant comme d\'habitude. Cette page proposera vos TP dès qu\'ils seront ouverts au rendu.';
+        $('[data-etape="binome"]').classList.add('cache'); $('[data-etape="valeurs"]').classList.add('cache');
+        return;
+      }
       sel.innerHTML = '<option value="">— choisir le TP —</option>' + tps.map(function(t){ return '<option value="' + esc(t.tp) + '">' + esc(t.tp + ' · ' + t.titre) + '</option>'; }).join('');
       sel.disabled = false;
       var p = new URLSearchParams(location.search).get('tp');
