@@ -175,8 +175,8 @@
             <div class="input-section">
                 <label for="alpha">Niveau de risque :</label>
                 <select id="alpha">
-                    <option value="0.05">5%</option>
-                    <option value="0.10" selected>10%</option>
+                    <option value="0.05" selected>5 %</option>
+                    <option value="0.01">1 %</option>
                 </select>
             </div>
             <label>Valeurs (Flèche bas pour ajouter) :</label>
@@ -205,9 +205,14 @@
             const qCriticalSpan = document.getElementById('q-critical');
             const clearButton = document.getElementById('clear-button');
 
+            /* Valeurs critiques du test de Dixon, bilatéral (le plus grand des deux rapports, comme calculé plus bas) :
+               r10 pour n = 3 à 7, r11 pour 8 à 10, r21 pour 11 à 13, r22 pour 14 à 20.
+               5 % de n = 3 à 10 : tables publiées (Rorabacher, 1991). Les autres valeurs sont obtenues par simulation
+               (24 millions d'échantillons normaux par n) avec exactement ces rapports ; elles retrouvent les tables publiées
+               à 0,003 près là où elles existent. Seuils 5 % et 1 %, comme pour Grubbs (ISO 5725). */
             const qCriticalValues = {
-                '0.05': {3: 0.970, 4: 0.829, 5: 0.710, 6: 0.625, 7: 0.568, 8: 0.608, 9: 0.564, 10: 0.530, 11: 0.502, 12: 0.479, 13: 0.460, 14: 0.444, 15: 0.430, 16: 0.418, 17: 0.408, 18: 0.399, 19: 0.391, 20: 0.384},
-                '0.10': {3: 0.941, 4: 0.765, 5: 0.642, 6: 0.560, 7: 0.507, 8: 0.554, 9: 0.512, 10: 0.477, 11: 0.450, 12: 0.428, 13: 0.410, 14: 0.395, 15: 0.382, 16: 0.371, 17: 0.361, 18: 0.352, 19: 0.344, 20: 0.337}
+                '0.05': {3: 0.970, 4: 0.829, 5: 0.710, 6: 0.625, 7: 0.568, 8: 0.608, 9: 0.564, 10: 0.530, 11: 0.621, 12: 0.591, 13: 0.565, 14: 0.586, 15: 0.564, 16: 0.546, 17: 0.529, 18: 0.514, 19: 0.501, 20: 0.489},
+                '0.01': {3: 0.994, 4: 0.921, 5: 0.823, 6: 0.743, 7: 0.681, 8: 0.719, 9: 0.673, 10: 0.635, 11: 0.707, 12: 0.676, 13: 0.649, 14: 0.671, 15: 0.647, 16: 0.627, 17: 0.610, 18: 0.594, 19: 0.580, 20: 0.567}
             };
             
             const addValueInput = () => {
@@ -245,6 +250,8 @@
 
                 values.sort((a, b) => a.val - b.val);
                 const n = values.length;
+                // une ancienne saisie gardée sur l'appareil (seuil 10 %, retiré) revient à 5 %
+                if (!qCriticalValues[alphaSelect.value]) alphaSelect.value = '0.05';
                 const alpha = alphaSelect.value;
                 const x = i => values[i].val;
 
