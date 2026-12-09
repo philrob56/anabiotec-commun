@@ -88,7 +88,7 @@ textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--
 </div>
 <div class="reg"><span class="l">Risque α</span><div class="seg" role="radiogroup" aria-label="Risque"><input type="radio" name="f-al" id="f-a5" value="0.05" checked><label for="f-a5">5 %</label><input type="radio" name="f-al" id="f-a10" value="0.10"><label for="f-a10">10 %</label></div></div>
 <div class="btns"><button class="btn p" type="button" id="f-ex">Exemple</button><button class="btn" type="button" id="f-raz">Effacer</button></div>
-<p class="note">Une valeur par ligne, ou séparées par « ; ». Les deux séries peuvent avoir des effectifs différents.</p></section>
+<p class="note">Une valeur par ligne, ou séparées par « ; ». Les deux séries peuvent avoir des effectifs différents. Test bilatéral : F<sub>crit</sub> lu à 1 − α/2 (97,5 % pour α = 5 %).</p></section>
 <section class="card" aria-live="polite"><h2><span class="n">2</span>Résultat</h2><div id="f-o"></div></section>
 </div>
 </div>
@@ -194,9 +194,10 @@ var redessin=null;window.addEventListener('resize',function(){clearTimeout(redes
 
 /* ===== Propre à cette page ===== */
 
-/* Convention de la table F : comme la version précédente de cet outil, F critique = F(1 − α ; ν1 ; ν2)
-   (table unilatérale : 6,39 pour ν1 = ν2 = 4 à 5 %). Mettre true pour la convention bilatérale F(1 − α/2) (9,60). */
-var F_BILATERAL=false;
+/* Question posée : « les deux fidélités sont-elles identiques ? » → test bilatéral. La plus grande variance étant au numérateur,
+   F critique = F(1 − α/2 ; ν1 ; ν2) : 9,60 pour ν1 = ν2 = 4 à 5 % (même convention que Statistique appliquée).
+   Mettre false pour la lecture unilatérale F(1 − α) (6,39), réservée au cas où le sens est fixé à l’avance. */
+var F_BILATERAL=true;
 var EX={a:'98,2 ; 99,1 ; 97,8 ; 98,9 ; 98,4 ; 99,3',b:'98,6 ; 98,8 ; 98,5 ; 98,7 ; 98,9 ; 98,6'};
 function lire(id,aid){var p=serie($(id).value);$(aid).className='aide'+(p.bad?' err':'');$(aid).textContent=p.bad?p.bad+' saisie(s) ignorée(s)':(p.v.length?'n = '+p.v.length:'');return p.v;}
 function calculer(){var a=lire('f-a','f-aa'),b=lire('f-b','f-ab'),al=+radio('f-al'),alp=pc(al),out=$('f-o');

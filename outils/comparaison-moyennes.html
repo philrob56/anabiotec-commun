@@ -194,8 +194,8 @@ var redessin=null;window.addEventListener('resize',function(){clearTimeout(redes
 
 /* ===== Propre à cette page ===== */
 
-/* Test F préalable : au risque 5 %, même convention que l’outil Test F (F(1 − α ; ν1 ; ν2), table unilatérale). */
-var F_BILATERAL=false,ALPHA_F=0.05;
+/* Test F préalable au risque 5 %, bilatéral comme l’outil Test F : F(1 − α/2 ; ν1 ; ν2), 9,60 pour 4 et 4 ddl. */
+var F_BILATERAL=true,ALPHA_F=0.05;
 var EX={a:'12,12 ; 12,25 ; 12,18 ; 12,30 ; 12,21 ; 12,15',b:'12,31 ; 12,40 ; 12,28 ; 12,45 ; 12,36 ; 12,33'};
 function lire(id,aid){var p=serie($(id).value);$(aid).className='aide'+(p.bad?' err':'');$(aid).textContent=p.bad?p.bad+' saisie(s) ignorée(s)':(p.v.length?'n = '+p.v.length:'');return p.v;}
 function calculer(){var a=lire('t-a','t-aa'),b=lire('t-b','t-ab'),al=+radio('t-al'),alp=pc(al),out=$('t-o');
