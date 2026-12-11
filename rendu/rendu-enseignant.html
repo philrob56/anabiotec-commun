@@ -350,7 +350,7 @@ var ANBSTATS = (function(){
     if (cacheTps) return Promise.resolve(cacheTps);
     return fetch(reglages().api + '?action=tps').then(function(r){ return r.json(); }).then(function(j){ cacheTps = j.tps || []; return cacheTps; });
   }
-  function refsLocales(tp){ try { return (JSON.parse(localStorage.getItem(CLE_REFS) || '{}'))[code] || { refs: {}, tolerance: 10 }; } catch(e){ return { refs: {}, tolerance: 10 }; } }
+  function refsLocales(tp){ try { return (JSON.parse(localStorage.getItem(CLE_REFS) || '{}'))[tp] || { refs: {}, tolerance: 10 }; } catch(e){ return { refs: {}, tolerance: 10 }; } }
   function lecture(op, extra){
     if (op === 'references') {
       try { var o = JSON.parse(localStorage.getItem(CLE_REFS) || '{}'); o[extra.tp] = { refs: extra.refs, tolerance: isFinite(extra.tolerance) ? extra.tolerance : 10 }; localStorage.setItem(CLE_REFS, JSON.stringify(o)); } catch(e){}
