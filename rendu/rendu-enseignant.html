@@ -79,6 +79,20 @@ table.res td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:no
 .vl.off{opacity:.55}.vl.off .x{text-decoration:line-through}
 .badge{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#f5cba7;color:#7e4a0e}
 .grubbs-msg{font-size:13px;margin:2px 0 6px}
+.badge.ab{background:#c0392b;color:#fff}
+.badge.is{background:#f5cba7;color:#7e4a0e}
+.badge.hp{background:#e4dcf5;color:#4a2d8a}
+.vl.aber{border-color:#e6a49c;background:#fdecea}
+.vl.hamp{border-color:#c9b8ee;background:#f6f2fd}
+.tst{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:2px 0 8px;align-items:baseline}
+.tst .nom{font-weight:600;color:var(--teal-f);white-space:nowrap}
+.proj .tst .nom{color:#b8d63a}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--doux);margin-top:6px}
+.leg span{display:inline-flex;align-items:center;gap:4px}
+.sems{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}
+.sems button{border:1px solid var(--bord);background:#fff;border-radius:999px;padding:4px 10px;font:600 12px Inter,system-ui,sans-serif;color:var(--teal-f);cursor:pointer}
+.sems button.actif{background:var(--teal);border-color:var(--teal);color:#fff}
+.sems button small{font-weight:500;opacity:.75}
 .refs label,.modal label{display:block;font-size:12px;font-weight:600;color:var(--doux);margin-bottom:3px}
 input[type=text],input[type=password],select{padding:7px 9px;border:1.5px solid var(--bord);border-radius:8px;font:14px Inter,system-ui,sans-serif;background:#fff;color:var(--texte)}
 .refs input{width:110px}
@@ -199,7 +213,8 @@ var ANBSTATS = (function(){
 
   /* ---------- Grubbs (ISO 5725-2 § 7.3.4) ----------
      Simple sur la plus forte et la plus faible valeur ; s'il ne détecte rien, double sur les deux plus fortes et les deux plus faibles.
-     Choix de l'enseignant : toute valeur significative au seuil de 5 % est exclue (les valeurs critiques à 1 % sont affichées pour information). Les tests sont répétés après chaque exclusion. */
+     Convention ISO 5725-2 : significative à 1 % → aberrante (proposée à l'élimination, le test est répété) ;
+     significative à 5 % seulement → isolée (gardée, à faire vérifier). */
   function grubbs(valeurs){
     var v = valeurs.slice(), etapes = [], exclues = [], isolees = [];
     for (var tour = 0; tour < 10 && v.length >= 3; tour++) {
@@ -209,7 +224,7 @@ var ANBSTATS = (function(){
       var gH = (tri[n - 1] - m) / s, gB = (m - tri[0]) / s;
       var haut = gH >= gB, g = Math.max(gH, gB), x = haut ? tri[n - 1] : tri[0];
       var c5 = table(G1_5, n), c1 = table(G1_1, n);
-      var e = { test: 'simple', n: n, valeurs: [x], g: g, c5: c5, c1: c1, verdict: g > c5 ? 'aberrante' : 'aucune' };
+      var e = { test: 'simple', n: n, valeurs: [x], g: g, c5: c5, c1: c1, verdict: g > c1 ? 'aberrante' : (g > c5 ? 'isolée' : 'aucune') };
       etapes.push(e);
       if (e.verdict === 'aberrante') { exclues.push(x); v.splice(v.indexOf(x), 1); continue; }
       if (e.verdict === 'isolée') { isolees.push(x); break; }
@@ -217,7 +232,7 @@ var ANBSTATS = (function(){
       var s0 = sc(v), sH = sc(tri.slice(0, n - 2)), sB = sc(tri.slice(2));
       var hautD = sH <= sB, gD = (hautD ? sH : sB) / s0, paire = hautD ? [tri[n - 2], tri[n - 1]] : [tri[0], tri[1]];
       var d5 = table(G2_5, n), d1 = table(G2_1, n);
-      var e2 = { test: 'double', n: n, valeurs: paire, g: gD, c5: d5, c1: d1, verdict: gD < d5 ? 'aberrante' : 'aucune' };
+      var e2 = { test: 'double', n: n, valeurs: paire, g: gD, c5: d5, c1: d1, verdict: gD < d1 ? 'aberrante' : (gD < d5 ? 'isolée' : 'aucune') };
       etapes.push(e2);
       if (e2.verdict === 'aberrante') { paire.forEach(function(x){ exclues.push(x); v.splice(v.indexOf(x), 1); }); continue; }
       if (e2.verdict === 'isolée') paire.forEach(function(x){ isolees.push(x); });
@@ -282,7 +297,33 @@ var ANBSTATS = (function(){
     return r;
   }
 
-  return { grubbs: grubbs, shapiro: shapiro, resume: resume, tCritique: tCritique, tBilateral: tBilateral, probit: probit };
+  /* ---------- Dixon : r10 (n = 3…7), r11 (8…10), r21 (11…13), r22 (14…25) ----------
+     Même convention : au-delà de la valeur critique à 1 % → aberrante ; entre 5 % et 1 % → isolée. */
+  var D5 = {3:0.941,4:0.765,5:0.642,6:0.560,7:0.507,8:0.554,9:0.512,10:0.477,11:0.576,12:0.546,13:0.521,14:0.546,15:0.525,16:0.507,17:0.490,18:0.475,19:0.462,20:0.450,21:0.440,22:0.430,23:0.421,24:0.413,25:0.406};
+  var D1 = {3:0.988,4:0.889,5:0.780,6:0.698,7:0.637,8:0.683,9:0.635,10:0.597,11:0.679,12:0.642,13:0.615,14:0.641,15:0.616,16:0.595,17:0.577,18:0.561,19:0.547,20:0.535,21:0.524,22:0.514,23:0.505,24:0.497,25:0.489};
+  function dixon(valeurs){
+    var x = valeurs.slice().sort(function(a, b){ return a - b; }), n = x.length;
+    if (n < 3 || n > 25 || x[n - 1] === x[0]) return null;
+    var nom, bas, haut;
+    if (n <= 7)       { nom = 'r₁₀'; bas = (x[1] - x[0]) / (x[n - 1] - x[0]); haut = (x[n - 1] - x[n - 2]) / (x[n - 1] - x[0]); }
+    else if (n <= 10) { nom = 'r₁₁'; bas = (x[1] - x[0]) / (x[n - 2] - x[0]); haut = (x[n - 1] - x[n - 2]) / (x[n - 1] - x[1]); }
+    else if (n <= 13) { nom = 'r₂₁'; bas = (x[2] - x[0]) / (x[n - 2] - x[0]); haut = (x[n - 1] - x[n - 3]) / (x[n - 1] - x[1]); }
+    else              { nom = 'r₂₂'; bas = (x[2] - x[0]) / (x[n - 3] - x[0]); haut = (x[n - 1] - x[n - 3]) / (x[n - 1] - x[2]); }
+    function v(r){ return r > D1[n] ? 'aberrante' : (r > D5[n] ? 'isolée' : 'aucune'); }
+    return { n: n, nom: nom, c5: D5[n], c1: D1[n], bas: { x: x[0], r: bas, verdict: v(bas) }, haut: { x: x[n - 1], r: haut, verdict: v(haut) } };
+  }
+
+  /* ---------- Contrôle de Hampel : z robuste = (x − médiane) / (1,4826 × MAD), alerte si |z| > 3 ----------
+     Détecte l'effet de masque (valeurs suspectes de part et d'autre). C'est une alerte, pas un test d'élimination ISO 5725. */
+  function mediane(v){ var t = v.slice().sort(function(a, b){ return a - b; }), n = t.length; return n % 2 ? t[(n - 1) / 2] : (t[n / 2 - 1] + t[n / 2]) / 2; }
+  function hampel(valeurs){
+    if (valeurs.length < 4) return null;
+    var med = mediane(valeurs), mad = mediane(valeurs.map(function(x){ return Math.abs(x - med); })), sR = 1.4826 * mad;
+    if (!(sR > 0)) return null;
+    return { med: med, mad: mad, sR: sR, z: valeurs.map(function(x){ return (x - med) / sR; }) };
+  }
+
+  return { grubbs: grubbs, dixon: dixon, hampel: hampel, shapiro: shapiro, resume: resume, tCritique: tCritique, tBilateral: tBilateral, probit: probit };
 })();
 </script>
 <script>
@@ -419,12 +460,25 @@ var ANBSTATS = (function(){
     return prof('etat').then(function(j){
       etat = j; cnx(true); afficherListe();
       if (modeLecture()) $('[data-zone="cnx"]').textContent = '● consultation';
-      if (!choisir && !actuel && etat.seances.length) choisir = etat.seances[0].code;
+      if (!choisir && !actuel && seancesVisibles().length) choisir = seancesVisibles()[0].code;
       if (choisir) ouvrirSeance(choisir);
     }).catch(function(e){
       cnx(false); $('[data-zone="seances"]').innerHTML = '<div class="msg rouge">' + esc(e.message) + '</div>';
       if (e.message && /cl[ée]/i.test(e.message)) ouvrirConnexion('Code incorrect.');
     });
+  }
+  /* ---------- Semestres ----------
+     Comme sur la page étudiante : les TP des semestres 2 et 4 ont un identifiant qui commence par « S2- » ou « S4- »
+     (S2-TP1, S4-TP3…) ; les autres sont ceux du semestre 1. Le filtre choisi est gardé sur cet ordinateur. */
+  var SEMESTRES = ['1', '2', '4'];
+  function semestreTP(tp){ var m = /^S(\d)-/.exec(tp || ''); return m ? m[1] : '1'; }
+  function semestreChoisi(){
+    var r = lire(); if (r.semestre === 'tous' || SEMESTRES.indexOf(r.semestre) >= 0) return r.semestre;
+    return etat && etat.seances.length ? semestreTP(etat.seances[0].tp) : '1';   // par défaut : celui de la séance la plus récente
+  }
+  function seancesVisibles(){ var sem = semestreChoisi(); return etat.seances.filter(function(x){ return sem === 'tous' || semestreTP(x.tp) === sem; }); }
+  function tpsParSemestre(tps){
+    return SEMESTRES.map(function(sem){ return { sem: sem, tps: tps.filter(function(t){ return semestreTP(t.tp) === sem; }) }; }).filter(function(g){ return g.tps.length; });
   }
   function titreTP(id){ var t = (etat.tps || []).filter(function(x){ return x.tp === id; })[0]; return t ? t.titre : id; }
   function majBoutons(){
@@ -436,8 +490,14 @@ var ANBSTATS = (function(){
     var demo = etat.seances.some(function(s){ return s.groupe === 'DÉMO'; });
     $('[data-action="demo"]').classList.toggle('cache', !demo);
     var z = $('[data-zone="seances"]');
-    if (!etat.seances.length) { z.innerHTML = '<div class="note">Aucun résultat reçu pour l\'instant. Une séance apparaît ici dès que des étudiants envoient leurs résultats (délai de 5 min environ).</div>'; return; }
-    z.innerHTML = etat.seances.map(function(s){
+    var sem = semestreChoisi(), nb = function(x){ return etat.seances.filter(function(s){ return x === 'tous' || semestreTP(s.tp) === x; }).length; };
+    var filtre = '<div class="sems">' + SEMESTRES.concat(['tous']).map(function(x){
+      return '<button type="button" data-sem="' + x + '"' + (x === sem ? ' class="actif"' : '') + '>' + (x === 'tous' ? 'Tous' : 'S' + x) + ' <small>' + nb(x) + '</small></button>';
+    }).join('') + '</div>';
+    var liste = seancesVisibles();
+    if (!etat.seances.length) { z.innerHTML = filtre + '<div class="note">Aucun résultat reçu pour l\'instant. Une séance apparaît ici dès que des étudiants envoient leurs résultats (délai de 5 min environ).</div>'; return; }
+    if (!liste.length) { z.innerHTML = filtre + '<div class="note">Aucune séance pour le semestre ' + esc(sem) + ' pour l\'instant. Les TP de ce semestre ont un identifiant qui commence par « S' + esc(sem) + '- » dans l\'onglet TP de la feuille.</div>'; return; }
+    z.innerHTML = filtre + liste.map(function(s){
       return '<button class="sea' + (s.code === actuel ? ' actif' : '') + '" type="button" data-seance="' + esc(s.code) + '">' +
         '<span class="pastille ' + (s.ouverte ? 'o">ouverte' : 'f">fermée') + '</span>' +
         '<b>' + esc(s.code) + '</b> · ' + esc(s.tp) + '<small>' + esc(titreTP(s.tp)) + '</small>' +
@@ -486,8 +546,10 @@ var ANBSTATS = (function(){
   }
 
   /* ---------- Analyse statistique d'un résultat demandé ----------
-     Grubbs simple puis double (ISO 5725-2, 5 %) sur toutes les valeurs reçues : il SIGNALE les valeurs suspectes.
-     C'est l'enseignant qui décide de les enlever (cases à cocher, mémorisées sur cet ordinateur).
+     Grubbs simple puis double (ISO 5725-2) sur toutes les valeurs reçues, puis Dixon et contrôle de Hampel sur les
+     valeurs que Grubbs n'a pas déclarées aberrantes. Convention ISO 5725 : aberrante à 1 % → proposée à l'élimination ;
+     isolée à 5 % ou alerte Hampel → gardée, à faire vérifier. Les tests SIGNALENT : c'est l'enseignant qui décide
+     d'enlever (cases à cocher, mémorisées sur cet ordinateur).
      Sur les valeurs retenues : moyenne, s, IC 95 % (incertitude), normalité, Student / référence. */
   var CLE_EXCL = 'anbRenduExcl';
   function exclusions(code, champ){ try { var o = JSON.parse(localStorage.getItem(CLE_EXCL) || '{}'); return ((o[code] || {})[champ]) || []; } catch(e){ return []; } }
@@ -499,9 +561,19 @@ var ANBSTATS = (function(){
     var pts = bins.map(function(b, i){ return { v: b.v[c.cle], nom: anonyme ? 'Binôme ' + (i + 1) : b.e1 + (b.e2 ? ' + ' + b.e2 : ''), cle: b.cle, exclu: exc.indexOf(b.cle) >= 0 }; })
       .filter(function(p){ return isFinite(p.v); });
     var g = ANBSTATS.grubbs(pts.map(function(p){ return p.v; }));
-    g.exclues.forEach(function(x){ var p = pts.filter(function(q){ return q.v === x && !q.suspect; })[0]; if (p) p.suspect = true; });
+    function marquer(liste, prop){ liste.forEach(function(x){ var p = pts.filter(function(q){ return q.v === x && !q[prop]; })[0]; if (p) p[prop] = true; }); }
+    marquer(g.exclues, 'aberG'); marquer(g.isolees, 'isoG');
+    var base = pts.filter(function(p){ return !p.aberG; });
+    var dx = ANBSTATS.dixon(base.map(function(p){ return p.v; }));
+    if (dx) ['bas', 'haut'].forEach(function(cote){
+      var e = dx[cote]; if (e.verdict === 'aucune') return;
+      var p = base.filter(function(q){ return q.v === e.x; })[0]; if (p) p.dixon = e.verdict;
+    });
+    var hp = ANBSTATS.hampel(base.map(function(p){ return p.v; }));
+    if (hp) base.forEach(function(p, j){ p.z = hp.z[j]; p.hamp = Math.abs(hp.z[j]) > 3; });
+    pts.forEach(function(p){ p.suspect = !!(p.aberG || p.dixon === 'aberrante'); p.isole = !p.suspect && !!(p.isoG || p.dixon === 'isolée'); });
     var ret = pts.filter(function(p){ return !p.exclu; }).map(function(p){ return p.v; }), ref = s.refs[c.cle];
-    return { pts: pts, grubbs: g, r: ANBSTATS.resume(ret, ref), sw: ANBSTATS.shapiro(ret), ref: ref };
+    return { pts: pts, grubbs: g, dixon: dx, hampel: hp, base: base, r: ANBSTATS.resume(ret, ref), sw: ANBSTATS.shapiro(ret), ref: ref };
   }
   function exclusParBinome(bins, s){
     var ex = {};
@@ -563,31 +635,54 @@ var ANBSTATS = (function(){
     } else if (!anonyme && !isFinite(ref)) html += '<div class="note" style="margin-top:4px">Saisis la valeur de référence pour comparer la moyenne (test de Student). Elle n\'est jamais visible des étudiants.</div>';
     html += '</div>';
 
-    /* 3. Grubbs simple + double et choix des valeurs */
-    html += '<div class="bloc"><h4>Valeurs aberrantes · test de Grubbs simple et double (5 %)</h4>';
+    /* 3. Valeurs aberrantes : Grubbs, Dixon (isolée à 5 %, aberrante à 1 %) et contrôle de Hampel */
+    html += '<div class="bloc"><h4>Valeurs aberrantes · Grubbs, Dixon (ISO 5725 : isolée à 5 %, aberrante à 1 %) et Hampel</h4>';
     var susp = a.pts.filter(function(p){ return p.suspect; });
+    var aSurveiller = a.pts.filter(function(p){ return !p.suspect && (p.isole || p.hamp); });
+    var qui = function(p){ return '<b>' + fr(p.v, d) + '</b>' + (anonyme ? '' : ' (' + esc(p.nom) + ')'); };
     if (a.pts.length < 3) html += '<div class="grubbs-msg note">Il faut au moins 3 valeurs.</div>';
-    else if (!susp.length) html += '<div class="grubbs-msg"><span class="ok">Aucune valeur aberrante détectée.</span></div>';
     else {
-      html += '<div class="grubbs-msg"><span class="av">Grubbs signale ' + susp.length + ' valeur' + (susp.length > 1 ? 's' : '') + ' :</span> ' + susp.map(function(p){ return '<b>' + fr(p.v, d) + '</b>' + (anonyme ? '' : ' (' + esc(p.nom) + ')'); }).join(', ') + '.</div>';
-      if (!anonyme && susp.some(function(p){ return !p.exclu; })) html += '<button class="btn" type="button" data-action="enlever-grubbs" data-champ="' + esc(c.cle) + '" style="margin-bottom:6px">Enlever ' + (susp.length > 1 ? 'ces valeurs' : 'cette valeur') + '</button>';
+      var gTxt = [];
+      if (g.exclues.length) gTxt.push('<span class="ko">aberrante' + (g.exclues.length > 1 ? 's' : '') + ' à 1 %</span> : ' + a.pts.filter(function(p){ return p.aberG; }).map(qui).join(', '));
+      if (g.isolees.length) gTxt.push('<span class="av">isolée' + (g.isolees.length > 1 ? 's' : '') + ' à 5 %</span> : ' + a.pts.filter(function(p){ return p.isoG; }).map(qui).join(', '));
+      var dTxt = !a.dixon ? '<span class="note">non applicable (n &lt; 3 ou &gt; 25)</span>' :
+        a.pts.filter(function(p){ return p.dixon; }).map(function(p){ return (p.dixon === 'aberrante' ? '<span class="ko">aberrante à 1 %</span>' : '<span class="av">isolée à 5 %</span>') + ' : ' + qui(p); }).join(' · ');
+      var hTxt = !a.hampel ? '<span class="note">non calculable (moins de 4 valeurs ou dispersion nulle)</span>' :
+        a.pts.filter(function(p){ return p.hamp; }).map(function(p){ return '<span style="color:#4a2d8a;font-weight:600">à vérifier</span> : ' + qui(p) + ' z = ' + fr(p.z, 1); }).join(' · ');
+      var rien = '<span class="ok">rien à signaler</span>';
+      html += '<div class="tst"><span class="nom">Grubbs</span><span>' + (gTxt.join(' · ') || rien) + '</span>' +
+        '<span class="nom">Dixon</span><span>' + (dTxt || rien) + '</span>' +
+        '<span class="nom">Hampel</span><span>' + (hTxt || rien) + '</span></div>';
+      if (!anonyme && susp.some(function(p){ return !p.exclu; })) html += '<button class="btn" type="button" data-action="enlever-grubbs" data-champ="' + esc(c.cle) + '" style="margin-bottom:6px">Enlever ' + (susp.length > 1 ? 'les valeurs aberrantes' : 'la valeur aberrante') + ' (1 %)</button>';
+      if (!anonyme && aSurveiller.length) html += '<div class="note" style="margin-bottom:6px">Valeurs isolées ou signalées par Hampel : gardées dans le calcul. À faire vérifier par le groupe ; décoche-les seulement si une cause est trouvée.</div>';
     }
     if (!anonyme) {
       html += '<div class="vals">' + a.pts.map(function(p){
-        return '<label class="vl' + (p.suspect ? ' susp' : '') + (p.exclu ? ' off' : '') + '"><input type="checkbox" data-garder="' + esc(c.cle) + '" value="' + esc(p.cle) + '"' + (p.exclu ? '' : ' checked') + '>' +
-          '<span class="n">' + esc(p.nom) + '</span>' + (p.suspect ? '<span class="badge">Grubbs</span>' : '') + '<span class="x">' + fr(p.v, d) + '</span></label>';
+        var badges = '', cls = '';
+        if (p.suspect) { badges += '<span class="badge ab">' + (p.aberG ? 'Grubbs' : 'Dixon') + ' 1 %</span>'; cls = ' aber'; }
+        if (p.isoG && !p.aberG) { badges += '<span class="badge is">Grubbs isolée</span>'; cls = cls || ' susp'; }
+        if (p.dixon === 'isolée') { badges += '<span class="badge is">Dixon isolée</span>'; cls = cls || ' susp'; }
+        if (p.hamp) { badges += '<span class="badge hp">Hampel z = ' + fr(p.z, 1) + '</span>'; cls = cls || ' hamp'; }
+        return '<label class="vl' + cls + (p.exclu ? ' off' : '') + '"><input type="checkbox" data-garder="' + esc(c.cle) + '" value="' + esc(p.cle) + '"' + (p.exclu ? '' : ' checked') + '>' +
+          '<span class="n">' + esc(p.nom) + '</span>' + badges + '<span class="x">' + fr(p.v, d) + '</span></label>';
       }).join('') + '</div><div class="note" style="margin-top:4px">Décoche une valeur pour l\'enlever du calcul ; recoche-la pour la remettre.' + (nEnl ? ' <button class="lien" type="button" data-action="tout-garder" data-champ="' + esc(c.cle) + '" style="border:0;background:none;color:var(--teal);text-decoration:underline;cursor:pointer;font:inherit">Tout remettre</button>' : '') + '</div>';
-      html += '<details style="margin-top:6px"><summary class="note" style="cursor:pointer">Détail des calculs de Grubbs</summary><div class="note" style="margin-top:4px">' +
+      html += '<details style="margin-top:6px"><summary class="note" style="cursor:pointer">Détail des calculs</summary><div class="note" style="margin-top:4px">' +
+        '<b>Grubbs</b> (toutes les valeurs reçues, répété après chaque valeur aberrante) :<br>' +
         g.etapes.map(function(e){
-          return (e.test === 'simple' ? 'simple' : 'double') + ', n = ' + e.n + ', ' + e.valeurs.map(function(x){ return fr(x, D); }).join(' et ') + ' : G = ' + fr(e.g, e.test === 'simple' ? 3 : 4) +
-            ' (crit. 5 % : ' + fr(e.c5, e.test === 'simple' ? 3 : 4) + ') → ' + (e.verdict === 'aberrante' ? 'aberrante' : 'rien à signaler');
-        }).join('<br>') + '</div></details>';
+          var f = e.test === 'simple' ? 3 : 4;
+          return '&nbsp;· ' + e.test + ', n = ' + e.n + ', ' + e.valeurs.map(function(x){ return fr(x, D); }).join(' et ') + ' : G = ' + fr(e.g, f) + (e.test === 'double' ? ' (rejet si inférieur)' : '') +
+            ' — crit. 5 % : ' + fr(e.c5, f) + ', 1 % : ' + fr(e.c1, f) + ' → ' + (e.verdict === 'aberrante' ? '<span class="ko">aberrante</span>' : e.verdict === 'isolée' ? '<span class="av">isolée</span>' : 'rien à signaler');
+        }).join('<br>') +
+        (a.dixon ? '<br><b>Dixon</b> (' + a.dixon.nom + ', n = ' + a.dixon.n + ', sans les aberrantes de Grubbs) : plus faible ' + fr(a.dixon.bas.x, d) + ' → r = ' + fr(a.dixon.bas.r, 3) + ' ; plus forte ' + fr(a.dixon.haut.x, d) + ' → r = ' + fr(a.dixon.haut.r, 3) + ' — crit. 5 % : ' + fr(a.dixon.c5, 3) + ', 1 % : ' + fr(a.dixon.c1, 3) : '') +
+        (a.hampel ? '<br><b>Hampel</b> : médiane = ' + fr(a.hampel.med, D) + ', MAD = ' + fr(a.hampel.mad, D) + ', s robuste = 1,4826 × MAD = ' + fr(a.hampel.sR, D) + ' ; alerte si |z| &gt; 3. Signal d\'effet de masque, pas un test d\'élimination ISO 5725.' : '') +
+        '</div></details>';
     }
     html += '</div>';
 
     /* 4. Graphe et normalité */
     html += '<div class="bloc">' + graphe(a.pts, ref, s.tolerance, r, anonyme) +
       '<div class="note" style="font-size:11.5px">' + (isFinite(ref) ? 'Trait vert : référence, bande verte : ± ' + fr(s.tolerance, 0) + ' %. ' : '') + 'Pointillés : moyenne, bande grise : IC 95 %. Point barré : valeur enlevée.</div>' +
+      '<div class="leg"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#0e7c7b" stroke="#d68910" stroke-width="2.5"/></svg>isolée (5 %)</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#0e7c7b" stroke="#7d5bc7" stroke-width="2" stroke-dasharray="3 2"/></svg>Hampel à vérifier</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#c0392b" stroke="#fff"/></svg>hors tolérance</span></div>' +
       '<div class="test" style="margin-top:6px"><b class="t">Normalité (Shapiro-Wilk, valeurs retenues)</b>' + (sw ? 'W = ' + fr(sw.w, 3) + ', p = ' + fr(sw.p, 3) + ' → ' +
         (sw.p >= 0.05 ? '<span class="ok">compatible avec une loi normale</span>' : '<span class="ko">écart à la normalité</span> : IC et Student à interpréter avec prudence') : 'au moins 3 valeurs non identiques nécessaires') + '.</div>';
     if (isFinite(ref)) {
@@ -620,10 +715,10 @@ var ANBSTATS = (function(){
       var horsT = isFinite(ref) && Math.abs(ecart(p.v, ref)) > tol;
       var y = 30 + (i % 4) * 11, cx = X(p.v);
       if (p.exclu) {
-        svg += '<circle cx="' + cx + '" cy="' + y + '" r="6" fill="none" stroke="#c0392b" stroke-width="2"><title>' + esc(p.nom) + ' : ' + p.v + ' (exclue, Grubbs)</title></circle>' +
+        svg += '<circle cx="' + cx + '" cy="' + y + '" r="6" fill="none" stroke="#c0392b" stroke-width="2"><title>' + esc(p.nom) + ' : ' + p.v + ' (enlevée)</title></circle>' +
                '<line x1="' + (cx - 7) + '" x2="' + (cx + 7) + '" y1="' + (y + 7) + '" y2="' + (y - 7) + '" stroke="#c0392b" stroke-width="2"/>';
       } else {
-        svg += '<circle cx="' + cx + '" cy="' + y + '" r="6" fill="' + (horsT ? '#c0392b' : (sombre ? '#b8d63a' : '#0e7c7b')) + '" fill-opacity=".85" stroke="' + (p.isole ? '#d68910' : '#fff') + '" stroke-width="' + (p.isole ? 2.5 : 1) + '"><title>' + esc(p.nom) + ' : ' + p.v + (p.isole ? ' (isolée, Grubbs)' : '') + '</title></circle>';
+        svg += '<circle cx="' + cx + '" cy="' + y + '" r="6" fill="' + (horsT ? '#c0392b' : (sombre ? '#b8d63a' : '#0e7c7b')) + '" fill-opacity=".85" stroke="' + (p.isole ? '#d68910' : p.hamp ? '#7d5bc7' : '#fff') + '" stroke-width="' + (p.isole ? 2.5 : p.hamp ? 2 : 1) + '"' + (p.hamp && !p.isole ? ' stroke-dasharray="3 2"' : '') + '><title>' + esc(p.nom) + ' : ' + p.v + (p.suspect ? ' (aberrante à 1 %)' : p.isole ? ' (isolée à 5 %)' : '') + (p.hamp ? ' (Hampel z = ' + fr(p.z, 1) + ')' : '') + '</title></circle>';
       }
     });
     svg += '<line x1="' + g + '" x2="' + (W - dr) + '" y1="88" y2="88" stroke="' + doux + '"/>';
@@ -702,14 +797,14 @@ var ANBSTATS = (function(){
     if ($('.fond-modal')) return;
     lireTps().then(function(tps){
       var f = modal('<h2>Valeurs de référence</h2><div class="note" style="margin-bottom:10px">Une valeur par résultat demandé. Elle sert au test de Student et aux écarts, pour toutes les séances du TP. Laisse vide si tu ne la connais pas.</div>' +
-        '<div style="max-height:60vh;overflow:auto">' + tps.map(function(t){
+        '<div style="max-height:60vh;overflow:auto">' + tpsParSemestre(tps).map(function(gr){ return '<h3 style="font-size:14px;color:var(--teal-f);margin:10px 0 2px">Semestre ' + gr.sem + '</h3>' + gr.tps.map(function(t){
           var loc = refsLocales(t.tp);
           return '<div style="border-top:1px solid var(--bord);padding:8px 0"><b>' + esc(t.tp) + '</b> · ' + esc(t.titre) +
             '<div class="refs" style="margin-top:6px">' + (t.champs || []).map(function(c){
               var r = loc.refs[c.cle];
               return '<div><label>' + esc(c.libelle) + ' (' + esc(c.unite) + ')</label><input type="text" inputmode="decimal" data-rtp="' + esc(t.tp) + '" data-rcle="' + esc(c.cle) + '" value="' + (isFinite(r) ? esc(String(r).replace('.', ',')) : '') + '" placeholder="à saisir" style="width:110px"></div>';
             }).join('') + '<div><label>Tolérance (± %)</label><input type="text" inputmode="decimal" data-rtp="' + esc(t.tp) + '" data-rcle="__tol" value="' + esc(String(loc.tolerance).replace('.', ',')) + '" style="width:70px"></div></div></div>';
-        }).join('') + '</div>' +
+        }).join(''); }).join('') + '</div>' +
         '<div class="note" style="margin-top:8px">Ces valeurs sont gardées sur cet ordinateur.</div>' +
         '<div class="actions"><button class="btn sec" type="button" data-r="annuler">Fermer</button><button class="btn" type="button" data-r="ok">Enregistrer</button></div>');
       $('[data-r="annuler"]', f).onclick = function(){ f.remove(); };
@@ -764,7 +859,7 @@ var ANBSTATS = (function(){
     var groupes = Object.keys(etat.groupes || {});
     var dernier = (lire().dernierGroupe) || 'ANA 1';
     var f = modal('<h2>Nouvelle séance</h2>' +
-      '<div class="ch"><label>TP</label><select data-n="tp">' + etat.tps.map(function(t){ return '<option value="' + esc(t.tp) + '">' + esc(t.tp + ' · ' + t.titre) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="ch"><label>TP</label><select data-n="tp">' + tpsParSemestre(etat.tps).map(function(gr){ return '<optgroup label="Semestre ' + gr.sem + '">' + gr.tps.map(function(t){ return '<option value="' + esc(t.tp) + '">' + esc(t.tp + ' · ' + t.titre) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></div>' +
       '<div class="ch"><label>Groupe</label><input type="text" data-n="groupe" list="anb-groupes" value="' + esc(dernier) + '"><datalist id="anb-groupes">' + groupes.map(function(g){ return '<option value="' + esc(g) + '">'; }).join('') + '</datalist>' +
       (groupes.length ? '<div class="note">Groupes de l\'onglet Étudiants : ' + groupes.map(esc).join(', ') + '</div>' : '') + '</div>' +
       '<div data-n="refs"></div>' +
@@ -775,6 +870,8 @@ var ANBSTATS = (function(){
       $('[data-n="refs"]', f).innerHTML = '<label style="margin-bottom:6px">Valeurs de référence (facultatif, modifiables ensuite)</label><div class="refs" style="margin-bottom:12px">' +
         t.champs.map(function(c){ return '<div><label>' + esc(c.libelle) + ' (' + esc(c.unite) + ')</label><input type="text" inputmode="decimal" data-nref="' + esc(c.cle) + '" placeholder="non fixée"></div>'; }).join('') + '</div>';
     }
+    var premier = etat.tps.filter(function(t){ return semestreTP(t.tp) === semestreChoisi(); })[0];   // proposer d'abord un TP du semestre affiché
+    if (premier) $('[data-n="tp"]', f).value = premier.tp;
     majRefs(); $('[data-n="tp"]', f).onchange = majRefs;
     $('[data-n="annuler"]', f).onclick = function(){ f.remove(); };
     $('[data-n="ok"]', f).onclick = function(){
@@ -791,6 +888,13 @@ var ANBSTATS = (function(){
   /* ---------- Actions ---------- */
   document.addEventListener('click', function(ev){
     var s = ev.target.closest('[data-seance]'); if (s) { ouvrirSeance(s.dataset.seance); return; }
+    var sm = ev.target.closest('[data-sem]');
+    if (sm) {
+      var r = lire(); r.semestre = sm.dataset.sem; ecrire(r); afficherListe();
+      var vis = seancesVisibles();
+      if (vis.length && !vis.some(function(x){ return x.code === actuel; })) ouvrirSeance(vis[0].code);
+      return;
+    }
     var a = ev.target.closest('[data-action]'); if (!a) return;
     var act = a.dataset.action;
     if (act === 'reglages') ouvrirReglages();

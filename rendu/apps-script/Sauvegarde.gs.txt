@@ -4,7 +4,8 @@
    crée dans ton Google Drive un fichier « Résultats TP ANABIOTEC · S1 · 2026-2027 »
    avec un onglet par TP du semestre :
      - en haut, pour chaque résultat demandé : n, moyenne, s, CV, incertitude (IC 95 %),
-       intervalle, valeurs écartées par Grubbs simple + double (5 %) ;
+       intervalle, valeurs écartées par Grubbs simple + double au seuil de 1 %
+       (convention ISO 5725 : aberrante à 1 % ; une valeur seulement isolée à 5 % est gardée) ;
      - dessous, la liste des groupes avec leurs valeurs (dernier envoi de chaque groupe).
    Les TP du semestre 1 ont un identifiant sans préfixe (TP1…), ceux des semestres 2 et 4
    commencent par « S2- » ou « S4- ».
@@ -68,7 +69,7 @@ function remplirOnglet_(sh, tp, info, lignes, sem, annee) {
   var envois = envoisParGroupe_(lignes);
 
   sh.getRange(1, 1).setValue(tp + ' · ' + (info.titre || '') + ' — semestre ' + sem + ' — ' + annee).setFontWeight('bold').setFontSize(13);
-  sh.getRange(2, 1).setValue('Sauvegarde du ' + Utilities.formatDate(new Date(), 'Europe/Paris', 'dd/MM/yyyy HH:mm') + ' · dernier envoi de chaque groupe · valeurs aberrantes écartées par Grubbs simple + double au seuil de 5 %').setFontColor('#5b6b69');
+  sh.getRange(2, 1).setValue('Sauvegarde du ' + Utilities.formatDate(new Date(), 'Europe/Paris', 'dd/MM/yyyy HH:mm') + ' · dernier envoi de chaque groupe · valeurs aberrantes écartées par Grubbs simple + double au seuil de 1 % (ISO 5725)').setFontColor('#5b6b69');
 
   /* Tableau de synthèse */
   var tete = ['Résultat', 'Unité', 'Reçues', 'Retenues', 'Moyenne', 'Écart-type s', 'CV (%)', 'Incertitude ± (IC 95 %)', 'IC bas', 'IC haut', 'Valeurs écartées (Grubbs)'];
@@ -126,10 +127,10 @@ function tStudent95_(ddl) {
   if (ddl <= 40) return 2.021; if (ddl <= 60) return 2.000; if (ddl <= 120) return 1.980; return 1.960;
 }
 
-/* Grubbs simple puis double (ISO 5725-2), seuil 5 %, répété tant qu'une valeur est écartée */
+/* Grubbs simple puis double (ISO 5725-2), seuil 1 % (valeurs aberrantes), répété tant qu'une valeur est écartée */
 function grubbsSauv_(valeurs) {
-  var G1 = {3:1.155,4:1.481,5:1.715,6:1.887,7:2.020,8:2.127,9:2.215,10:2.290,11:2.355,12:2.412,13:2.462,14:2.507,15:2.548,16:2.586,17:2.620,18:2.652,19:2.681,20:2.708,21:2.734,22:2.758,23:2.780,24:2.802,25:2.822,26:2.841,27:2.859,28:2.876,29:2.893,30:2.908,31:2.924,32:2.938,33:2.952,34:2.965,35:2.978,36:2.991,37:3.003,38:3.014,39:3.025,40:3.036};
-  var G2 = {4:0.0002,5:0.0090,6:0.0349,7:0.0708,8:0.1101,9:0.1492,10:0.1864,11:0.2213,12:0.2537,13:0.2836,14:0.3112,15:0.3367,16:0.3603,17:0.3822,18:0.4025,19:0.4214,20:0.4391,21:0.4556,22:0.4711,23:0.4857,24:0.4994,25:0.5123,26:0.5245,27:0.5360,28:0.5470,29:0.5574,30:0.5672,31:0.5764,32:0.5858,33:0.5941,34:0.6023,35:0.6102,36:0.6176,37:0.6245,38:0.6323,39:0.6382,40:0.6444};
+  var G1 = {3:1.155,4:1.496,5:1.764,6:1.973,7:2.139,8:2.274,9:2.387,10:2.482,11:2.564,12:2.636,13:2.699,14:2.755,15:2.806,16:2.852,17:2.894,18:2.932,19:2.968,20:3.001,21:3.031,22:3.060,23:3.087,24:3.112,25:3.135,26:3.158,27:3.179,28:3.199,29:3.218,30:3.236,31:3.253,32:3.270,33:3.286,34:3.301,35:3.316,36:3.330,37:3.343,38:3.356,39:3.369,40:3.381};
+  var G2 = {4:0.0000,5:0.0018,6:0.0116,7:0.0308,8:0.0563,9:0.0851,10:0.1150,11:0.1448,12:0.1738,13:0.2016,14:0.2280,15:0.2530,16:0.2767,17:0.2990,18:0.3200,19:0.3398,20:0.3585,21:0.3761,22:0.3927,23:0.4085,24:0.4234,25:0.4376,26:0.4510,27:0.4638,28:0.4759,29:0.4875,30:0.4985,31:0.5078,32:0.5196,33:0.5296,34:0.5379,35:0.5464,36:0.5565,37:0.5632,38:0.5715,39:0.5790,40:0.5869};
   var tab = function (t, n) { return t[Math.min(n, 40)]; };
   var moy = function (v) { return v.reduce(function (a, b) { return a + b; }, 0) / v.length; };
   var sc = function (v) { var m = moy(v); return v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0); };
