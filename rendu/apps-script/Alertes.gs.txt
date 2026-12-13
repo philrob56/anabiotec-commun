@@ -62,6 +62,8 @@ function menuAlertes() {
     .addItem('Sauvegarder le semestre 1', 'sauvegarderS1')
     .addItem('Sauvegarder le semestre 2', 'sauvegarderS2')
     .addItem('Sauvegarder le semestre 4', 'sauvegarderS4')
+    .addSeparator()
+    .addItem('Mettre à jour l\'onglet Résultats', 'majResultats')
     .addToUi();
 }
 
