@@ -64,6 +64,7 @@ body{padding:10px}
 }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Chromatographie</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
@@ -125,7 +126,7 @@ body{padding:10px}
     const baseSpectrumLayout = { title: { text: 'Spectre UV' }, xaxis: { title: { text: 'Longueur d\'onde (nm)' }, range: [200, 400] }, yaxis: { title: { text: 'Absorbance (UA)' }, autorange: true }, margin: { t: 40, b: 40, l: 50, r: 20 }, legend: { x: 0.55, y: 0.95 } };
 
     // --- Initialisation du Pic Pur ---
-    const pureSpectrumLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${pureMaxInfo.lambdaMax.toFixed(1)} nm</b>`, showarrow: false, font: { color: 'green', size: 14 }, xanchor: 'right' }] };
+    const pureSpectrumLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${pureMaxInfo.lambdaMax.toFixedFr(1)} nm</b>`, showarrow: false, font: { color: 'green', size: 14 }, xanchor: 'right' }] };
     Plotly.newPlot('chromato-pur', [{ x: time, y: pureCompoundChromato, type: 'scatter', line: { color: 'royalblue' } }], chromatoLayout);
     Plotly.newPlot('spectre-pur', [{ x: wavelengths, y: pureCompoundSpectrum, type: 'scatter', line: { color: 'green' }, name: 'Spectre' }], pureSpectrumLayout);
 
@@ -134,7 +135,7 @@ body{padding:10px}
         { x: wavelengths, y: mainCompoundSpectrum, type: 'scatter', name: 'Référence (sommet)', line: { color: 'lightgrey', dash: 'dash' } },
         { x: wavelengths, y: mainCompoundSpectrum, type: 'scatter', name: 'Spectre survolé', line: { color: 'green' } }
     ];
-    const initialImpurLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${initialImpurMaxInfo.lambdaMax.toFixed(1)} nm</b>`, showarrow: false, font: { color: 'green', size: 14 }, xanchor: 'right' }] };
+    const initialImpurLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${initialImpurMaxInfo.lambdaMax.toFixedFr(1)} nm</b>`, showarrow: false, font: { color: 'green', size: 14 }, xanchor: 'right' }] };
     Plotly.newPlot('chromato-impur', [{ x: time, y: impurePeakChromato, type: 'scatter', line: { color: 'darkorange' } }], chromatoLayout);
     Plotly.newPlot('spectre-impur', initialImpurData, initialImpurLayout);
 
@@ -155,7 +156,7 @@ body{padding:10px}
                 { x: wavelengths, y: mixedSpectrum, type: 'scatter', name: 'Spectre survolé', line: { color: 'red' } }
             ];
             
-            const dynamicLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${currentMaxInfo.lambdaMax.toFixed(1)} nm</b>`, showarrow: false, font: { color: 'red', size: 14 }, xanchor: 'right' }] };
+            const dynamicLayout = { ...baseSpectrumLayout, annotations: [{ x: 0.98, xref: 'paper', y: 0.95, yref: 'paper', text: `<b>λmax = ${currentMaxInfo.lambdaMax.toFixedFr(1)} nm</b>`, showarrow: false, font: { color: 'red', size: 14 }, xanchor: 'right' }] };
 
             Plotly.react('spectre-impur', hoverData, dynamicLayout);
         }

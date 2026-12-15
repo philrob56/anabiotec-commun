@@ -264,6 +264,7 @@
   .ph { opacity: .25; }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-fix --><style>:root{--blue:#0a5c5b!important;--blue2:#0e7c7b!important}.topbar{background:linear-gradient(135deg,#0a4f4f 0%,#0e7c7b 60%,#2a9d8f 100%)!important}</style><!-- /anb-fix -->
 </head>
 <body>
@@ -497,7 +498,7 @@ function findBracket(cu) {
   return { g1, g2: g1 + 1, d: TABLE[g1], f: TABLE[g1 + 1] };
 }
 
-const fmt = (v, d = 2) => (+v).toFixed(d);
+const fmt = (v, d = 2) => (+v).toFixedFr(d);
 
 // ── ÉTAT ────────────────────────────────────────────────────────────────────
 let mGlu = null;
@@ -615,12 +616,12 @@ function computeCu() {
   fEl.innerHTML =
     'Équivalence : MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O<br>' +
     '1 mol KMnO₄ ≡ 5 mol Cu<br>' +
-    'n(KMnO₄) = ' + c.toFixed(4) + ' × ' + v.toFixed(2) + '/1000 = ' +
-      (c * v / 1000).toExponential(3) + ' mol<br>' +
-    'm(Cu) = 5 × ' + (c * v / 1000).toExponential(3) + ' × ' + M_CU + ' × 1000 = ' +
-      '<strong style="color:var(--blue2)">' + mCuRnd.toFixed(2) + ' mg</strong>';
+    'n(KMnO₄) = ' + c.toFixedFr(4) + ' × ' + v.toFixedFr(2) + '/1000 = ' +
+      anbFr((c * v / 1000).toExponential(3)) + ' mol<br>' +
+    'm(Cu) = 5 × ' + anbFr((c * v / 1000).toExponential(3)) + ' × ' + anbFr(M_CU) + ' × 1000 = ' +
+      '<strong style="color:var(--blue2)">' + mCuRnd.toFixedFr(2) + ' mg</strong>';
 
-  mcuEl.textContent = mCuRnd.toFixed(2);
+  mcuEl.textContent = mCuRnd.toFixedFr(2);
   res.style.display = 'block';
 
   // Injecter dans l'input m(Cu) et déclencher le calcul

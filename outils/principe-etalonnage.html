@@ -66,6 +66,7 @@ body{padding:0.75em}
 }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Chromatographie</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
@@ -74,7 +75,7 @@ body{padding:0.75em}
         <div class="controls">
             <h1>Contrôles</h1>
             <div class="chromatogram-selection">
-                <h2>Gamme d'étalonnage (Tr = 4.5 min)</h2>
+                <h2>Gamme d'étalonnage (Tr = 4,5 min)</h2>
                 <div class="checkbox-group"><input type="checkbox" id="standard1" checked><label for="standard1">Étalon 1</label><input class="concentration-input" type="number" value="10" id="conc1"></div>
                 <div class="checkbox-group"><input type="checkbox" id="standard2" checked><label for="standard2">Étalon 2</label><input class="concentration-input" type="number" value="20" id="conc2"></div>
                 <div class="checkbox-group"><input type="checkbox" id="standard3" checked><label for="standard3">Étalon 3</label><input class="concentration-input" type="number" value="30" id="conc3"></div>
@@ -210,7 +211,7 @@ body{padding:0.75em}
                     { label: 'Échantillon', data: [], backgroundColor: 'var(--sample-color)', radius: 7, borderColor: 'white', borderWidth: 2 }
                 ]},
                 options: getChartOptions('Courbe de Calibration', 'Concentration', 'Aire de Pic (u.a.*min)', true, {
-                    plugins: { tooltip: { callbacks: { label: (ctx) => `Conc: ${ctx.parsed.x.toFixed(2)}, Aire: ${ctx.parsed.y.toFixed(3)}` } } }
+                    plugins: { tooltip: { callbacks: { label: (ctx) => `Conc: ${ctx.parsed.x.toFixedFr(2)}, Aire: ${ctx.parsed.y.toFixedFr(3)}` } } }
                 })
             });
 
@@ -249,15 +250,15 @@ body{padding:0.75em}
                 }
 
                 ptsEl.innerHTML = `Calibration sur <strong>${points.length} points</strong>.`;
-                eqEl.innerHTML = `Équation: <strong>y = ${regression.slope.toFixed(4)}x ${regression.intercept >= 0 ? '+' : '-'} ${Math.abs(regression.intercept).toFixed(3)}</strong>`;
-                r2El.innerHTML = `R²: <strong>${regression.r2.toFixed(4)}</strong>`;
+                eqEl.innerHTML = `Équation: <strong>y = ${regression.slope.toFixedFr(4)}x ${regression.intercept >= 0 ? '+' : '-'} ${Math.abs(regression.intercept).toFixedFr(3)}</strong>`;
+                r2El.innerHTML = `R²: <strong>${regression.r2.toFixedFr(4)}</strong>`;
                 resultSeparator.style.display = 'block';
 
                 if (document.getElementById('sample').checked) {
                     const sampleArea = calculatePeakArea(datasets.sample.data, TR_ETALON, LARGEUR_PIC);
                     const sampleConc = regression.slope !== 0 ? (sampleArea - regression.intercept) / regression.slope : 0;
-                    sampleAreaResultEl.innerHTML = `Aire Échantillon: <strong>${sampleArea.toFixed(3)}</strong>`;
-                    concentrationResultEl.innerHTML = `Conc. Échantillon: <strong>${sampleConc.toFixed(2)}</strong>`;
+                    sampleAreaResultEl.innerHTML = `Aire Échantillon: <strong>${sampleArea.toFixedFr(3)}</strong>`;
+                    concentrationResultEl.innerHTML = `Conc. Échantillon: <strong>${sampleConc.toFixedFr(2)}</strong>`;
                     calibrationChart.data.datasets[2].data = [{ x: sampleConc, y: sampleArea }];
                 } else {
                     sampleAreaResultEl.textContent = "";
@@ -286,7 +287,7 @@ body{padding:0.75em}
                 document.body.classList.toggle('dark-theme');
                 const isDark = document.body.classList.contains('dark-theme');
                 chromatogramChart.options = getChartOptions('Chromatogrammes', 'Temps de rétention (min)', 'Intensité (u.a.)', isDark);
-                calibrationChart.options = getChartOptions('Courbe de Calibration', 'Concentration', 'Aire de Pic (u.a.*min)', isDark, { plugins: { tooltip: { callbacks: { label: (ctx) => `Conc: ${ctx.parsed.x.toFixed(2)}, Aire: ${ctx.parsed.y.toFixed(3)}` } } } });
+                calibrationChart.options = getChartOptions('Courbe de Calibration', 'Concentration', 'Aire de Pic (u.a.*min)', isDark, { plugins: { tooltip: { callbacks: { label: (ctx) => `Conc: ${ctx.parsed.x.toFixedFr(2)}, Aire: ${ctx.parsed.y.toFixedFr(3)}` } } } });
                 datasets.sample.borderColor = isDark ? 'white' : 'black';
                 resultSeparator.style.borderColor = isDark ? 'var(--border-dark)' : 'var(--border-light)';
                 chromatogramChart.update();

@@ -159,6 +159,7 @@ body{padding:10px}
 }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Chromatographie</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
@@ -170,7 +171,7 @@ body{padding:10px}
         <div class="step">
             <h2>Étape 1 : La Courbe de Calibration Externe</h2>
             <div class="explanation">
-                <p>Construisez une <strong>courbe de calibration</strong>. Une courbe valide est précise (points alignés) et possède un R² > 0.99. Testez l'effet du "Bruit de Mesure" sur la qualité de la courbe.</p>
+                <p>Construisez une <strong>courbe de calibration</strong>. Une courbe valide est précise (points alignés) et possède un R² > 0,99. Testez l'effet du "Bruit de Mesure" sur la qualité de la courbe.</p>
             </div>
              <div class="controls">
                 <div>
@@ -199,7 +200,7 @@ body{padding:10px}
         <div class="step">
             <h2>Étape 2 : Le Problème de l'Effet de Matrice (Interactif)</h2>
             <div class="explanation">
-                 <p>La <strong>matrice</strong> peut modifier le signal. Utilisez le slider pour simuler un effet. La concentration <strong>réelle</strong> de l'analyte est toujours de <span class="result">4.0 mg/L</span>.</p>
+                 <p>La <strong>matrice</strong> peut modifier le signal. Utilisez le slider pour simuler un effet. La concentration <strong>réelle</strong> de l'analyte est toujours de <span class="result">4,0 mg/L</span>.</p>
             </div>
             <div class="slider-container">
                 <label for="matrixSlider">Suppression</label>
@@ -302,8 +303,8 @@ body{padding:10px}
             calibrationCurveChart.data.datasets[0].data = scatterData;
             const minX = 0, maxX = 10;
             calibrationCurveChart.data.datasets[1].data = [ {x: minX, y: CALIB_SLOPE * minX + CALIB_INTERCEPT}, {x: maxX, y: CALIB_SLOPE * maxX + CALIB_INTERCEPT} ];
-            const equationString = `y = ${CALIB_SLOPE.toFixed(1)}x + ${CALIB_INTERCEPT.toFixed(1)}`;
-            const r2String = `R² = ${regression.r2.toFixed(4)}`;
+            const equationString = `y = ${CALIB_SLOPE.toFixedFr(1)}x + ${CALIB_INTERCEPT.toFixedFr(1)}`;
+            const r2String = `R² = ${regression.r2.toFixedFr(4)}`;
             let verdict, color;
             if (regression.r2 > 0.995) { verdict = 'Excellente linéarité'; color = '#28a745'; isCurveValid = true; } 
             else if (regression.r2 > 0.990) { verdict = 'Linéarité acceptable'; color = '#ffc107'; isCurveValid = true; } 
@@ -347,7 +348,7 @@ body{padding:10px}
             chromatogramComparisonChart.data.datasets[1].data = peakData(affectedArea);
             chromatogramComparisonChart.update('none');
             effectValueSpan.textContent = (matrixEffectPercent >= 0 ? '+' : '') + matrixEffectPercent + '%';
-            erroneousConcSpan.textContent = erroneousConcentration.toFixed(2) + ' mg/L';
+            erroneousConcSpan.textContent = erroneousConcentration.toFixedFr(2) + ' mg/L';
             if (Math.abs(erroneousConcentration - TRUE_CONCENTRATION) > 0.1) { verdictSpan.textContent = 'complètement faux'; verdictSpan.className = 'verdict-faux'; } else { verdictSpan.textContent = 'correct'; verdictSpan.className = 'verdict-juste'; }
             if (matrixEffectPercent > 0) { explanationSpan.innerHTML = `Avec un effet d'<strong>exaltation de +${matrixEffectPercent}%</strong>, le signal est augmenté.`; } else if (matrixEffectPercent < 0) { explanationSpan.innerHTML = `Avec un effet de <strong>suppression de ${matrixEffectPercent}%</strong>, le signal est diminué.`; } else { explanationSpan.innerHTML = `Avec <strong>aucun effet de matrice</strong>, le signal est correct.`; }
             setupAdditionStep();
@@ -369,7 +370,7 @@ body{padding:10px}
             allAdditionPointsData = [ {x: 0, y: additionIntercept}, {x: 2, y: 2 * additionSlope + additionIntercept}, {x: 4, y: 4 * additionSlope + additionIntercept}, {x: 6, y: 6 * additionSlope + additionIntercept} ];
             labBench.innerHTML = '';
             allAdditionPointsData.forEach((point, index) => {
-                labBench.innerHTML += `<div class="flask-setup"><svg viewBox="0 0 100 150"><path d="M50 145 c-15 0 -25 -10 -25 -25 l0 -50 l-15 0 c-5 0 -5 -5 -5 -5 l0 -10 c0 -5 5 -5 5 -5 l15 0 l0 -25 l-15 0 c-5 0 -5 -5 -5 -5 l0 -10 c0 -5 5 -5 5 -5 l70 0 c5 0 5 5 5 5 l0 10 c0 5 -5 5 -5 5 l-15 0 l0 25 l15 0 c5 0 5 5 5 5 l0 10 c0 5 -5 5 -5 5 l-15 0 l0 50 c0 15 -10 25 -25 25 z" fill="#e7f3ff" stroke="#0a5c5b" stroke-width="2"></path></svg><div>Fiole ${index + 1}: +${point.x.toFixed(1)} mg/L</div><button class="button add-point-btn" data-index="${index}" ${index > 0 ? 'disabled' : ''}>Analyser la Fiole</button></div>`;
+                labBench.innerHTML += `<div class="flask-setup"><svg viewBox="0 0 100 150"><path d="M50 145 c-15 0 -25 -10 -25 -25 l0 -50 l-15 0 c-5 0 -5 -5 -5 -5 l0 -10 c0 -5 5 -5 5 -5 l15 0 l0 -25 l-15 0 c-5 0 -5 -5 -5 -5 l0 -10 c0 -5 5 -5 5 -5 l70 0 c5 0 5 5 5 5 l0 10 c0 5 -5 5 -5 5 l-15 0 l0 25 l15 0 c5 0 5 5 5 5 l0 10 c0 5 -5 5 -5 5 l-15 0 l0 50 c0 15 -10 25 -25 25 z" fill="#e7f3ff" stroke="#0a5c5b" stroke-width="2"></path></svg><div>Fiole ${index + 1}: +${point.x.toFixedFr(1)} mg/L</div><button class="button add-point-btn" data-index="${index}" ${index > 0 ? 'disabled' : ''}>Analyser la Fiole</button></div>`;
             });
             standardAdditionChart.data.datasets.forEach(ds => ds.data = []);
             standardAdditionChart.update();
@@ -386,7 +387,7 @@ body{padding:10px}
                 if (index === 0) {
                     const matrixEffectPercent = parseInt(slider.value);
                     const effectText = (matrixEffectPercent >= 0 ? '+' : '') + matrixEffectPercent + '%';
-                    const areaText = allAdditionPointsData[0].y.toFixed(0);
+                    const areaText = allAdditionPointsData[0].y.toFixedFr(0);
                     additionMessage.innerHTML = `Analyse de la Fiole 1... <strong>Aire mesurée : ${areaText}</strong>.<br><em>C'est le signal affecté par la matrice (${effectText}) de l'étape 2 !</em>`;
                     additionMessage.style.display = 'block';
                 }
@@ -407,7 +408,7 @@ body{padding:10px}
             standardAdditionChart.data.datasets[2].data = [{x: unknownConcentration, y: 0}, {x: 0, y: regression.intercept}];
             standardAdditionChart.data.datasets[3].data = [{x: unknownConcentration, y: 0}];
             standardAdditionChart.update();
-            document.getElementById('finalResult').textContent = `${Math.abs(unknownConcentration).toFixed(2)} mg/L`;
+            document.getElementById('finalResult').textContent = `${Math.abs(unknownConcentration).toFixedFr(2)} mg/L`;
         });
         
         resetAdditionBtn.addEventListener('click', setupAdditionStep);

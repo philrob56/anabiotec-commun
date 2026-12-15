@@ -413,6 +413,7 @@
   }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-fix --><style>header{background:linear-gradient(135deg,#0a4f4f 0%,#0e7c7b 60%,#2a9d8f 100%)!important}.btn-calc{background:#0e7c7b!important}.btn-calc:hover{background:#0a5c5b!important}th{background:#0a5c5b!important}</style><!-- /anb-fix -->
 </head>
 <body>
@@ -635,8 +636,8 @@ function fmtSci(x) {
   if (x === 0) return "0";
   const e = Math.floor(Math.log10(Math.abs(x)));
   const m = x / Math.pow(10, e);
-  if (Math.abs(e) < 3) return x.toPrecision(3);
-  return m.toFixed(2) + " × 10<sup>" + e + "</sup>";
+  if (Math.abs(e) < 3) return x.toPrecisionFr(3);
+  return m.toFixedFr(2) + " × 10<sup>" + e + "</sup>";
 }
 
 function badge(ok, txtOk, txtErr) {
@@ -688,18 +689,18 @@ function calculerPH() {
       `Milieu acide → <strong>[HO⁻] &lt;&lt; [H₃O⁺]</strong> dans l'ENS → [H₃O⁺] = C<br>
        Condition : pH &lt; 6,5`,
       v1 ? 'ok' : 'warn',
-      `pH approché = −log(${C}) = ${pHapprox.toFixed(3)} &nbsp;${badge(v1,'Valide','Non valide → équation 2nd degré')}`);
+      `pH approché = −log(${C}) = ${pHapprox.toFixedFr(3)} &nbsp;${badge(v1,'Valide','Non valide → équation 2nd degré')}`);
 
     if (v1) {
       pH = pHapprox;
       addStep(sd, 'Calcul', `Formule simplifiée :`, 'ok',
-        `pH = −log C = −log(${C}) = <strong>${pH.toFixed(3)}</strong>`);
+        `pH = −log C = −log(${C}) = <strong>${pH.toFixedFr(3)}</strong>`);
     } else {
       const h = solveQuadratic(1, -C, -Ke);
       pH = -Math.log10(h); h3o = h;
       addStep(sd, 'Calcul',
         `[H₃O⁺]² − C·[H₃O⁺] − K<sub>e</sub> = 0`, 'warn',
-        `Δ = C² + 4·K<sub>e</sub> &nbsp;→&nbsp; [H₃O⁺] = ${fmtSci(h)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixed(3)}</strong>`);
+        `Δ = C² + 4·K<sub>e</sub> &nbsp;→&nbsp; [H₃O⁺] = ${fmtSci(h)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixedFr(3)}</strong>`);
     }
 
     h3o = Math.pow(10, -pH);
@@ -725,18 +726,18 @@ function calculerPH() {
       `Milieu basique → <strong>[H₃O⁺] &lt;&lt; [HO⁻]</strong> dans l'ENS → [HO⁻] = C<br>
        Condition : pH &gt; 7,5`,
       v1 ? 'ok' : 'warn',
-      `pH approché = 14 + log(${C}) = ${pHapprox.toFixed(3)} &nbsp;${badge(v1,'Valide','Non valide → équation 2nd degré')}`);
+      `pH approché = 14 + log(${C}) = ${pHapprox.toFixedFr(3)} &nbsp;${badge(v1,'Valide','Non valide → équation 2nd degré')}`);
 
     if (v1) {
       pH = pHapprox;
       addStep(sd, 'Calcul', `Formule simplifiée :`, 'ok',
-        `pH = 14 + log C = 14 + log(${C}) = <strong>${pH.toFixed(3)}</strong>`);
+        `pH = 14 + log C = 14 + log(${C}) = <strong>${pH.toFixedFr(3)}</strong>`);
     } else {
       const h = solveQuadratic(1, C, -Ke);
       pH = -Math.log10(h); h3o = h;
       addStep(sd, 'Calcul',
         `[H₃O⁺]² + C·[H₃O⁺] − K<sub>e</sub> = 0`, 'warn',
-        `[H₃O⁺] = ${fmtSci(h)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixed(3)}</strong>`);
+        `[H₃O⁺] = ${fmtSci(h)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixedFr(3)}</strong>`);
     }
 
     h3o = Math.pow(10, -pH);
@@ -788,7 +789,7 @@ function calculerPH() {
     addStep(sd, '2ème approximation — vérification a priori',
       `On suppose <strong>[H₃O⁺] &lt;&lt; C</strong> → dans la CM : [AH] ≈ C<br>
        Condition : C/K<sub>A</sub> &gt; 100<br>
-       C/K<sub>A</sub> = ${fmtSci(C)} / ${fmtSci(Ka)} = <strong>${ratio2.toFixed(1)}</strong>`,
+       C/K<sub>A</sub> = ${fmtSci(C)} / ${fmtSci(Ka)} = <strong>${ratio2.toFixedFr(1)}</strong>`,
       v2 ? 'ok' : 'warn',
       v2
         ? `${badge(true,'Valide','')}&nbsp; [AH] ≈ C → K<sub>A</sub> ≈ [H₃O⁺]²/C → <strong>formule simplifiée applicable</strong>`
@@ -802,7 +803,7 @@ function calculerPH() {
       h3o = Math.pow(10, -pH);
       addStep(sd, 'Calcul',
         `Les deux approximations sont valides — formule simplifiée :`, 'ok',
-        `pH = ½(pK<sub>A</sub> − log C) = ½(${pKa} − log ${C}) = <strong>${pH.toFixed(3)}</strong>`);
+        `pH = ½(pK<sub>A</sub> − log C) = ½(${pKa} − log ${C}) = <strong>${pH.toFixedFr(3)}</strong>`);
     } else {
       // Seule la 1ère approx est utilisée : [H₃O⁺]² + Ka·[H₃O⁺] − Ka·C = 0
       h3o = solveQuadratic(1, Ka, -Ka * C);
@@ -811,7 +812,7 @@ function calculerPH() {
         `2ème approximation invalide — résolution de l'équation du 2<sup>nd</sup> degré :<br>
          [H₃O⁺]² + K<sub>A</sub>·[H₃O⁺] − K<sub>A</sub>·C = 0`, 'warn',
         `Δ = K<sub>A</sub>² + 4·K<sub>A</sub>·C = ${fmtSci(Ka*Ka + 4*Ka*C)}<br>
-         [H₃O⁺] = (−K<sub>A</sub> + √Δ) / 2 = ${fmtSci(h3o)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixed(3)}</strong>`);
+         [H₃O⁺] = (−K<sub>A</sub> + √Δ) / 2 = ${fmtSci(h3o)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixedFr(3)}</strong>`);
     }
 
     highlightLogi(4);
@@ -827,19 +828,19 @@ function calculerPH() {
        Condition : [HO⁻] &lt; [H₃O⁺]/10 &nbsp;(équivalent à pH &lt; 6,5)`,
       vA1 ? 'ok' : 'err',
       vA1
-        ? `✔ [HO⁻] &lt; [H₃O⁺]/10 — hypothèse confirmée (pH = ${pH.toFixed(2)} &lt; 6,5)`
-        : `⚠ pH = ${pH.toFixed(2)} ≥ 6,5 — 1ère approximation non vérifiée (solution très diluée)`);
+        ? `✔ [HO⁻] &lt; [H₃O⁺]/10 — hypothèse confirmée (pH = ${pH.toFixedFr(2)} &lt; 6,5)`
+        : `⚠ pH = ${pH.toFixedFr(2)} ≥ 6,5 — 1ère approximation non vérifiée (solution très diluée)`);
 
     addStep(sd, 'Vérification — 2ème approximation',
       `[H₃O⁺] = ${fmtSci(h3o)} mol/L &nbsp;vs&nbsp; C/10 = ${fmtSci(C/10)} mol/L<br>
-       Taux de dissociation : α = [H₃O⁺]/C = ${tau.toFixed(1)} %<br>
+       Taux de dissociation : α = [H₃O⁺]/C = ${tau.toFixedFr(1)} %<br>
        Condition : [H₃O⁺] &lt; C/10 &nbsp;(α &lt; 10 %)`,
       vA2 ? 'ok' : v2 ? 'err' : 'ok',
       vA2
-        ? `✔ [H₃O⁺] &lt; C/10 — hypothèse confirmée (α = ${tau.toFixed(1)} % &lt; 10 %)`
+        ? `✔ [H₃O⁺] &lt; C/10 — hypothèse confirmée (α = ${tau.toFixedFr(1)} % &lt; 10 %)`
         : v2
-          ? `⚠ α = ${tau.toFixed(1)} % &gt; 10 % — approximation non vérifiée a posteriori (erreur sur pH)`
-          : `ℹ α = ${tau.toFixed(1)} % — approximation correctement rejetée, équation 2nd degré utilisée`);
+          ? `⚠ α = ${tau.toFixedFr(1)} % &gt; 10 % — approximation non vérifiée a posteriori (erreur sur pH)`
+          : `ℹ α = ${tau.toFixedFr(1)} % — approximation correctement rejetée, équation 2nd degré utilisée`);
 
   // ════════════════════════════════════════════════════════════════════
   } else if (currentType === 'bfb') {
@@ -881,7 +882,7 @@ function calculerPH() {
     addStep(sd, '2ème approximation — vérification a priori',
       `On suppose <strong>[HO⁻] &lt;&lt; C</strong> → dans la CM : [B] ≈ C<br>
        Condition : C·K<sub>A</sub>/K<sub>e</sub> &gt; 100 &nbsp;(équivalent à C/K<sub>B</sub> &gt; 100)<br>
-       C·K<sub>A</sub>/K<sub>e</sub> = ${fmtSci(C)}×${fmtSci(Ka)} / ${fmtSci(Ke)} = <strong>${ratio2.toFixed(1)}</strong>`,
+       C·K<sub>A</sub>/K<sub>e</sub> = ${fmtSci(C)}×${fmtSci(Ka)} / ${fmtSci(Ke)} = <strong>${ratio2.toFixedFr(1)}</strong>`,
       v2 ? 'ok' : 'warn',
       v2
         ? `${badge(true,'Valide','')}&nbsp; [B] ≈ C → <strong>formule simplifiée applicable</strong>`
@@ -895,7 +896,7 @@ function calculerPH() {
       h3o = Math.pow(10, -pH);
       addStep(sd, 'Calcul',
         `Les deux approximations sont valides — formule simplifiée :`, 'ok',
-        `pH = 7 + ½(pK<sub>A</sub> + log C) = 7 + ½(${pKa} + log ${C}) = <strong>${pH.toFixed(3)}</strong>`);
+        `pH = 7 + ½(pK<sub>A</sub> + log C) = 7 + ½(${pKa} + log ${C}) = <strong>${pH.toFixedFr(3)}</strong>`);
     } else {
       h3o = solveQuadratic(C, -Ke, -Ka * Ke);
       pH = -Math.log10(h3o);
@@ -903,7 +904,7 @@ function calculerPH() {
         `2ème approximation invalide — résolution de l'équation du 2<sup>nd</sup> degré :<br>
          C·[H₃O⁺]² − K<sub>e</sub>·[H₃O⁺] − K<sub>A</sub>·K<sub>e</sub> = 0`, 'warn',
         `Δ = K<sub>e</sub>² + 4·C·K<sub>A</sub>·K<sub>e</sub> = ${fmtSci(Ke*Ke + 4*C*Ka*Ke)}<br>
-         [H₃O⁺] = (K<sub>e</sub> + √Δ) / (2C) = ${fmtSci(h3o)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixed(3)}</strong>`);
+         [H₃O⁺] = (K<sub>e</sub> + √Δ) / (2C) = ${fmtSci(h3o)} mol/L &nbsp;→&nbsp; pH = <strong>${pH.toFixedFr(3)}</strong>`);
     }
 
     highlightLogi(4);
@@ -919,24 +920,24 @@ function calculerPH() {
        Condition : [H₃O⁺] &lt; [HO⁻]/10 &nbsp;(équivalent à pH &gt; 7,5)`,
       vB1 ? 'ok' : 'err',
       vB1
-        ? `✔ [H₃O⁺] &lt; [HO⁻]/10 — hypothèse confirmée (pH = ${pH.toFixed(2)} &gt; 7,5)`
-        : `⚠ pH = ${pH.toFixed(2)} ≤ 7,5 — 1ère approximation non vérifiée (solution très diluée)`);
+        ? `✔ [H₃O⁺] &lt; [HO⁻]/10 — hypothèse confirmée (pH = ${pH.toFixedFr(2)} &gt; 7,5)`
+        : `⚠ pH = ${pH.toFixedFr(2)} ≤ 7,5 — 1ère approximation non vérifiée (solution très diluée)`);
 
     addStep(sd, 'Vérification — 2ème approximation',
       `[HO⁻] = K<sub>e</sub>/[H₃O⁺] = ${fmtSci(ho)} mol/L &nbsp;vs&nbsp; C/10 = ${fmtSci(C/10)} mol/L<br>
-       Taux de protonation : α = [HO⁻]/C = ${tau.toFixed(1)} %<br>
+       Taux de protonation : α = [HO⁻]/C = ${tau.toFixedFr(1)} %<br>
        Condition : [HO⁻] &lt; C/10 &nbsp;(α &lt; 10 %)`,
       vB2 ? 'ok' : v2 ? 'err' : 'ok',
       vB2
-        ? `✔ [HO⁻] &lt; C/10 — hypothèse confirmée (α = ${tau.toFixed(1)} % &lt; 10 %)`
+        ? `✔ [HO⁻] &lt; C/10 — hypothèse confirmée (α = ${tau.toFixedFr(1)} % &lt; 10 %)`
         : v2
-          ? `⚠ α = ${tau.toFixed(1)} % &gt; 10 % — approximation non vérifiée a posteriori`
-          : `ℹ α = ${tau.toFixed(1)} % — approximation correctement rejetée, équation 2nd degré utilisée`);
+          ? `⚠ α = ${tau.toFixedFr(1)} % &gt; 10 % — approximation non vérifiée a posteriori`
+          : `ℹ α = ${tau.toFixedFr(1)} % — approximation correctement rejetée, équation 2nd degré utilisée`);
   }
 
   // ── Afficher le pH ──────────────────────────────────────────────────────
   const phClamped = Math.min(14, Math.max(0, pH));
-  document.getElementById('phValue').textContent = pH.toFixed(3);
+  document.getElementById('phValue').textContent = pH.toFixedFr(3);
   document.getElementById('phNeedle').style.left = (phClamped / 14 * 100) + '%';
 
   const res = document.getElementById('result');

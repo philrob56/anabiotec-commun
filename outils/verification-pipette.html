@@ -140,6 +140,7 @@
         .info { color: #17a2b8; background-color: rgba(23, 162, 184, 0.1); text-align: center; display: block; padding: 0.5rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem; }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}@media (max-width:700px){body>*{max-width:100%;box-sizing:border-box}}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -297,27 +298,27 @@
         const resultsContainer = document.getElementById('results-container');
         const resultsDiv = document.getElementById('results');
         
-        let outlierInfo = grubbsResult.isOutlier ? `<p class="info">Valeur aberrante exclue: <strong>${grubbsResult.outlierValue.toFixed(3)} mg</strong></p>` : '';
+        let outlierInfo = grubbsResult.isOutlier ? `<p class="info">Valeur aberrante exclue: <strong>${grubbsResult.outlierValue.toFixedFr(3)} mg</strong></p>` : '';
 
         resultsDiv.innerHTML = `
             ${outlierInfo}
-            <p><strong>Conditions:</strong> <span>${pipetteVolume} µL @ ${waterTemp.toFixed(1)}°C / ${pressureUsed.toFixed(0)} hPa</span></p>
-            <p><strong>Facteur Z appliqué:</strong> <span>${zFactor}</span></p>
+            <p><strong>Conditions:</strong> <span>${pipetteVolume} µL @ ${waterTemp.toFixedFr(1)}°C / ${pressureUsed.toFixedFr(0)} hPa</span></p>
+            <p><strong>Facteur Z appliqué:</strong> <span>${anbFr(zFactor)}</span></p>
             <p><strong>Pesées valides:</strong> <span>${weighings.length} / ${weighingsRaw.length}</span></p>
-            <p><strong>Volume moyen délivré:</strong> <span>${meanVolume.toFixed(3)} µL</span></p>
+            <p><strong>Volume moyen délivré:</strong> <span>${meanVolume.toFixedFr(3)} µL</span></p>
             <hr>
             <p><strong>Justesse (Erreur Syst.):</strong> 
-                <span>${accuracy.toFixed(3)}%
+                <span>${accuracy.toFixedFr(3)}%
                     <span class="status ${accuracyPass ? 'pass' : 'fail'}">${accuracyPass ? 'Conforme' : 'Non Conforme'}</span>
                 </span>
             </p>
-            <p><strong>Limite de justesse utilisée:</strong> <span>±${finalAccuracyLimit.toFixed(2)}% ${!isNaN(userAccuracyLimit) ? '(perso.)' : '(ISO)'}</span></p>
+            <p><strong>Limite de justesse utilisée:</strong> <span>±${finalAccuracyLimit.toFixedFr(2)}% ${!isNaN(userAccuracyLimit) ? '(perso.)' : '(ISO)'}</span></p>
             <p><strong>Fidélité (CV):</strong> 
-                <span>${precision.toFixed(3)}%
+                <span>${precision.toFixedFr(3)}%
                     <span class="status ${precisionPass ? 'pass' : 'fail'}">${precisionPass ? 'Conforme' : 'Non Conforme'}</span>
                 </span>
             </p>
-            <p><strong>Limite de fidélité utilisée:</strong> <span>≤${finalPrecisionLimit.toFixed(2)}% ${!isNaN(userPrecisionLimit) ? '(perso.)' : '(ISO)'}</span></p>
+            <p><strong>Limite de fidélité utilisée:</strong> <span>≤${finalPrecisionLimit.toFixedFr(2)}% ${!isNaN(userPrecisionLimit) ? '(perso.)' : '(ISO)'}</span></p>
         `;
         resultsContainer.style.display = 'block';
     }

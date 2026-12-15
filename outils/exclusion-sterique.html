@@ -282,6 +282,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -294,7 +295,7 @@
                 <h3>Configuration du gel</h3>
                 <select id="gelType" class="gel-select" onchange="updateGel()">
                     <option value="g25">Sephadex G-25 (1-5 kDa)</option>
-                    <option value="g50">Sephadex G-50 (1.5-30 kDa)</option>
+                    <option value="g50">Sephadex G-50 (1,5–30 kDa)</option>
                     <option value="g75">Sephadex G-75 (3-80 kDa)</option>
                     <option value="g100">Sephadex G-100 (4-150 kDa)</option>
                     <option value="g200" selected>Sephadex G-200 (5-600 kDa)</option>
@@ -775,7 +776,7 @@
             columnCtx.fillStyle = '#333';
             columnCtx.font = 'bold 11px Arial';
             columnCtx.textAlign = 'left';
-            columnCtx.fillText(`${timeElapsed.toFixed(1)} min`, 10, 18);
+            columnCtx.fillText(`${timeElapsed.toFixedFr(1)} min`, 10, 18);
         }
         
         function drawChromatogram() {
@@ -853,7 +854,7 @@
                 chromCtx.font = '9px Arial';
                 chromCtx.textAlign = 'right';
                 const value = yMax - (i * yMax / 5);
-                chromCtx.fillText(value.toFixed(0), m.left - 5, y + 4);
+                chromCtx.fillText(value.toFixedFr(0), m.left - 5, y + 4);
             }
             
             if (detectionEvents.length > 0) {
@@ -998,7 +999,7 @@
                     logMMCtx.font = '10px Arial';
                     logMMCtx.textAlign = 'center';
                     const value = minVe + (i / 10) * (maxVe - minVe);
-                    logMMCtx.fillText(value.toFixed(1), x, m.top + h + 16);
+                    logMMCtx.fillText(value.toFixedFr(1), x, m.top + h + 16);
                 }
                 
                 // Grille verticale (log MM)
@@ -1013,7 +1014,7 @@
                     logMMCtx.font = '10px Arial';
                     logMMCtx.textAlign = 'right';
                     const value = maxLogMM - (i / 5) * (maxLogMM - minLogMM);
-                    logMMCtx.fillText(value.toFixed(2), m.left - 7, y + 4);
+                    logMMCtx.fillText(value.toFixedFr(2), m.left - 7, y + 4);
                 }
                 
                 // Marquer V0 et Vt avec zones colorées
@@ -1105,8 +1106,8 @@
                     // Afficher l'équation
                     document.getElementById('logMMInfo').innerHTML = `
                         <strong>Équation de calibration (fenêtre de fractionnement) :</strong>
-                        <div class="equation">log(MM) = ${slope.toFixed(4)} × Ve + ${intercept.toFixed(4)}</div>
-                        <div style="margin-top: 5px;">R² = ${r2.toFixed(4)} | ${fractionatedProteins.length} protéine(s) dans la zone de fractionnement</div>
+                        <div class="equation">log(MM) = ${slope.toFixedFr(4)} × Ve + ${intercept.toFixedFr(4)}</div>
+                        <div style="margin-top: 5px;">R² = ${r2.toFixedFr(4)} | ${fractionatedProteins.length} protéine(s) dans la zone de fractionnement</div>
                         ${excludedProteins.length > 0 ? `<div style="margin-top: 5px; color: #e74c3c; font-size: 0.9em;">⚠️ ${excludedProteins.length} protéine(s) exclue(s) (>${currentGel.exclusion} kDa)</div>` : ''}
                         ${permeatedProteins.length > 0 ? `<div style="color: #e74c3c; font-size: 0.9em;">⚠️ ${permeatedProteins.length} protéine(s) perméée(s) (<${currentGel.permeation} kDa)</div>` : ''}
                         <div style="margin-top: 8px; font-size: 0.9em; color: #666;">

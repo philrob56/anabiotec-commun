@@ -546,6 +546,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -1160,7 +1161,7 @@
             const deltaX_pixel = parseFloat(document.getElementById('slider-delta-x').value);
 
             // Update slider labels
-            document.getElementById('sensibilite-value').textContent = sensibilite.toFixed(1);
+            document.getElementById('sensibilite-value').textContent = sensibilite.toFixedFr(1);
             document.getElementById('delta-x-value').textContent = deltaX_pixel;
 
             const canvas = document.getElementById('canvas-sensibilite');
@@ -1289,7 +1290,7 @@
             const resolution = parseFloat(document.getElementById('slider-resolution').value);
             
             const decimalPlaces = resolution.toString().includes('.') ? resolution.toString().split('.')[1].length : 0;
-            const mesureAffichee = (Math.round(mesure / resolution) * resolution).toFixed(decimalPlaces);
+            const mesureAffichee = (Math.round(mesure / resolution) * resolution).toFixedFr(decimalPlaces);
             
             document.getElementById('display-resolution').textContent = mesureAffichee;
         }
@@ -1324,9 +1325,9 @@
             const resultDiv = document.getElementById('result-biais');
             resultDiv.innerHTML = `
                 <div class="stat-card" style="padding: 20px;">
-                    <p>Valeur de référence : ${valeurRef.toFixed(2)}</p>
-                    <p>Moyenne des mesures : ${moyenne.toFixed(2)}</p>
-                    <h3 style="font-size: 2em;">Biais = ${biais.toFixed(2)}</h3>
+                    <p>Valeur de référence : ${valeurRef.toFixedFr(2)}</p>
+                    <p>Moyenne des mesures : ${moyenne.toFixedFr(2)}</p>
+                    <h3 style="font-size: 2em;">Biais = ${biais.toFixedFr(2)}</h3>
                     <p>${biais > 0 ? 'Surestimation' : biais < 0 ? 'Sous-estimation' : 'Pas de biais'}</p>
                 </div>
             `;
@@ -1413,15 +1414,15 @@
                     </div>
                     <div class="stat-card">
                         <p>Moyenne (ȳ)</p>
-                        <h3>${moyenne.toFixed(3)}</h3>
+                        <h3>${moyenne.toFixedFr(3)}</h3>
                     </div>
                     <div class="stat-card">
                         <p>Écart-type (s)</p>
-                        <h3>${ecartType.toFixed(3)}</h3>
+                        <h3>${ecartType.toFixedFr(3)}</h3>
                     </div>
                     <div class="stat-card">
                         <p>Coefficient de variation (CV)</p>
-                        <h3>${cv.toFixed(2)}%</h3>
+                        <h3>${cv.toFixedFr(2)}%</h3>
                     </div>
                 </div>
             `;

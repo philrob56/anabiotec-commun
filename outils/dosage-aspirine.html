@@ -278,6 +278,7 @@ body{padding:8px}
 }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -394,7 +395,7 @@ body{padding:8px}
                 
                 const m1_mg_arrondi = Math.round(m1_mg);
                 const ecart1 = Math.abs(m1_mg_arrondi - masse_theorique);
-                const ecart_pct1 = (ecart1 / masse_theorique * 100).toFixed(2);
+                const ecart_pct1 = (ecart1 / masse_theorique * 100).toFixedFr(2);
                 
                 let status1 = '';
                 let badgeClass1 = '';
@@ -436,7 +437,7 @@ body{padding:8px}
                 
                 const m2_arrondi = Math.round(m2);
                 const ecart2 = Math.abs(m2_arrondi - masse_theorique);
-                const ecart_pct2 = (ecart2 / masse_theorique * 100).toFixed(2);
+                const ecart_pct2 = (ecart2 / masse_theorique * 100).toFixedFr(2);
                 
                 let status2 = '';
                 let badgeClass2 = '';

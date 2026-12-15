@@ -318,6 +318,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -579,19 +580,19 @@
             // Cb = (2 * Ca * V) / Veq
             const Cb = (2 * Ca * volume) / veq;
 
-            document.getElementById('ca-result').innerHTML = Ca.toFixed(4) + '<span class="unit">mol/L</span>';
-            document.getElementById('cb-result').innerHTML = Cb.toFixed(4) + '<span class="unit">mol/L</span>';
+            document.getElementById('ca-result').innerHTML = Ca.toFixedFr(4) + '<span class="unit">mol/L</span>';
+            document.getElementById('cb-result').innerHTML = Cb.toFixedFr(4) + '<span class="unit">mol/L</span>';
 
             // Afficher les étapes de calcul
             const stepsContent = `
                 <div class="step"><strong>1. Masse effective d'acide :</strong><br>
-                m<sub>eff</sub> = ${masse_mg} mg × ${purete}% / 100 = ${(masseEffective * 1000).toFixed(2)} mg = ${masseEffective.toFixed(4)} g</div>
+                m<sub>eff</sub> = ${anbFr(masse_mg)} mg × ${anbFr(purete)}% / 100 = ${(masseEffective * 1000).toFixedFr(2)} mg = ${masseEffective.toFixedFr(4)} g</div>
                 
                 <div class="step"><strong>2. Quantité de matière d'acide oxalique :</strong><br>
-                n(H₂A) = m / M = ${masseEffective.toFixed(4)} / ${M_OXALIQUE} = ${n_acide.toFixed(6)} mol</div>
+                n(H₂A) = m / M = ${masseEffective.toFixedFr(4)} / ${anbFr(M_OXALIQUE)} = ${n_acide.toFixedFr(6)} mol</div>
                 
                 <div class="step"><strong>3. Concentration C<sub>a</sub> (dans 100 mL) :</strong><br>
-                C<sub>a</sub> = n / V = ${n_acide.toFixed(6)} / 0,100 = ${Ca.toFixed(4)} mol/L</div>
+                C<sub>a</sub> = n / V = ${n_acide.toFixedFr(6)} / 0,100 = ${Ca.toFixedFr(4)} mol/L</div>
                 
                 <div class="step"><strong>4. À l'équivalence (H₂A + 2 HO⁻) :</strong><br>
                 n(H₂A) = ½ × n(HO⁻)<br>
@@ -599,7 +600,7 @@
                 
                 <div class="step"><strong>5. Concentration C<sub>b</sub> de la soude :</strong><br>
                 C<sub>b</sub> = (2 × C<sub>a</sub> × V) / V<sub>eq</sub><br>
-                C<sub>b</sub> = (2 × ${Ca.toFixed(4)} × ${volume}) / ${veq} = <strong>${Cb.toFixed(4)} mol/L</strong></div>
+                C<sub>b</sub> = (2 × ${Ca.toFixedFr(4)} × ${anbFr(volume)}) / ${anbFr(veq)} = <strong>${Cb.toFixedFr(4)} mol/L</strong></div>
             `;
             document.getElementById('steps1-content').innerHTML = stepsContent;
 
@@ -647,13 +648,13 @@
             // Concentration massique
             const ta_citrique = Ca_citron * M_CITRIQUE;
 
-            document.getElementById('conc-citrique').innerHTML = Ca_citron.toFixed(4) + '<span class="unit">mol/L</span>';
-            document.getElementById('mass-citrique').innerHTML = ta_citrique.toFixed(2) + '<span class="unit">g/L</span>';
+            document.getElementById('conc-citrique').innerHTML = Ca_citron.toFixedFr(4) + '<span class="unit">mol/L</span>';
+            document.getElementById('mass-citrique').innerHTML = ta_citrique.toFixedFr(2) + '<span class="unit">g/L</span>';
 
             // Afficher les étapes de calcul
             const stepsContent = `
-                <div class="step"><strong>1. Volume équivalent effectif (${pourcentage}% est de l'acide citrique) :</strong><br>
-                V'<sub>eq</sub> = ${veq} × ${pourcentage}% / 100 = ${veq_effectif.toFixed(2)} mL</div>
+                <div class="step"><strong>1. Volume équivalent effectif (${anbFr(pourcentage)}% est de l'acide citrique) :</strong><br>
+                V'<sub>eq</sub> = ${anbFr(veq)} × ${anbFr(pourcentage)}% / 100 = ${veq_effectif.toFixedFr(2)} mL</div>
                 
                 <div class="step"><strong>2. À l'équivalence (H₃A + 3 HO⁻) :</strong><br>
                 n(H₃A) = ⅓ × n(HO⁻)<br>
@@ -661,15 +662,15 @@
                 
                 <div class="step"><strong>3. Concentration dans la solution diluée :</strong><br>
                 C<sub>dilué</sub> = (C<sub>b</sub> × V'<sub>eq</sub>) / (3 × V<sub>a</sub>)<br>
-                C<sub>dilué</sub> = (${Cb.toFixed(4)} × ${veq_effectif.toFixed(2)}) / (3 × ${volume}) = ${C_dilue.toFixed(6)} mol/L</div>
+                C<sub>dilué</sub> = (${Cb.toFixedFr(4)} × ${veq_effectif.toFixedFr(2)}) / (3 × ${anbFr(volume)}) = ${C_dilue.toFixedFr(6)} mol/L</div>
                 
                 <div class="step"><strong>4. Concentration dans le jus de citron :</strong><br>
                 C<sub>citron</sub> = C<sub>dilué</sub> × facteur de dilution<br>
-                C<sub>citron</sub> = ${C_dilue.toFixed(6)} × ${dilution} = <strong>${Ca_citron.toFixed(4)} mol/L</strong></div>
+                C<sub>citron</sub> = ${C_dilue.toFixedFr(6)} × ${anbFr(dilution)} = <strong>${Ca_citron.toFixedFr(4)} mol/L</strong></div>
                 
                 <div class="step"><strong>5. Concentration massique :</strong><br>
                 t<sub>a</sub> = C<sub>citron</sub> × M(C₆H₈O₇)<br>
-                t<sub>a</sub> = ${Ca_citron.toFixed(4)} × ${M_CITRIQUE} = <strong>${ta_citrique.toFixed(2)} g/L</strong></div>
+                t<sub>a</sub> = ${Ca_citron.toFixedFr(4)} × ${anbFr(M_CITRIQUE)} = <strong>${ta_citrique.toFixedFr(2)} g/L</strong></div>
             `;
             document.getElementById('steps2-content').innerHTML = stepsContent;
 
@@ -710,9 +711,9 @@
             // En assimilant la masse volumique à celle de l'eau (1 g/mL)
             const degre = ta_acetique / 10; // car ta en g/L et degré en g/100g
 
-            document.getElementById('conc-vinaigre').innerHTML = Ca_vinaigre.toFixed(4) + '<span class="unit">mol/L</span>';
-            document.getElementById('mass-vinaigre').innerHTML = ta_acetique.toFixed(2) + '<span class="unit">g/L</span>';
-            document.getElementById('degre-vinaigre').innerHTML = degre.toFixed(2) + '<span class="unit">°</span>';
+            document.getElementById('conc-vinaigre').innerHTML = Ca_vinaigre.toFixedFr(4) + '<span class="unit">mol/L</span>';
+            document.getElementById('mass-vinaigre').innerHTML = ta_acetique.toFixedFr(2) + '<span class="unit">g/L</span>';
+            document.getElementById('degre-vinaigre').innerHTML = degre.toFixedFr(2) + '<span class="unit">°</span>';
 
             // Afficher les étapes de calcul
             const stepsContent = `
@@ -722,38 +723,38 @@
                 
                 <div class="step"><strong>2. Concentration dans la solution diluée :</strong><br>
                 C<sub>dilué</sub> = (C<sub>b</sub> × V<sub>eq</sub>) / V<sub>a</sub><br>
-                C<sub>dilué</sub> = (${Cb.toFixed(4)} × ${veq}) / ${volume} = ${C_dilue.toFixed(6)} mol/L</div>
+                C<sub>dilué</sub> = (${Cb.toFixedFr(4)} × ${anbFr(veq)}) / ${anbFr(volume)} = ${C_dilue.toFixedFr(6)} mol/L</div>
                 
                 <div class="step"><strong>3. Concentration dans le vinaigre :</strong><br>
                 C<sub>vinaigre</sub> = C<sub>dilué</sub> × facteur de dilution<br>
-                C<sub>vinaigre</sub> = ${C_dilue.toFixed(6)} × ${dilution} = <strong>${Ca_vinaigre.toFixed(4)} mol/L</strong></div>
+                C<sub>vinaigre</sub> = ${C_dilue.toFixedFr(6)} × ${anbFr(dilution)} = <strong>${Ca_vinaigre.toFixedFr(4)} mol/L</strong></div>
                 
                 <div class="step"><strong>4. Concentration massique :</strong><br>
                 t<sub>a</sub> = C<sub>vinaigre</sub> × M(CH₃COOH)<br>
-                t<sub>a</sub> = ${Ca_vinaigre.toFixed(4)} × ${M_ACETIQUE} = ${ta_acetique.toFixed(2)} g/L</div>
+                t<sub>a</sub> = ${Ca_vinaigre.toFixedFr(4)} × ${anbFr(M_ACETIQUE)} = ${ta_acetique.toFixedFr(2)} g/L</div>
                 
                 <div class="step"><strong>5. Degré du vinaigre :</strong><br>
                 Degré = t<sub>a</sub> / 10 (car ρ ≈ 1 g/mL)<br>
-                Degré = ${ta_acetique.toFixed(2)} / 10 = <strong>${degre.toFixed(2)}°</strong></div>
+                Degré = ${ta_acetique.toFixedFr(2)} / 10 = <strong>${degre.toFixedFr(2)}°</strong></div>
             `;
             document.getElementById('steps3-content').innerHTML = stepsContent;
 
             // Feedback sur le degré
             if (degre < 6 || degre > 10) {
-                showFeedback('feedback3', `⚠️ Degré ${degre.toFixed(2)}° inhabituel pour un vinaigre (typique: 6-8°)`, 'warning');
+                showFeedback('feedback3', `⚠️ Degré ${degre.toFixedFr(2)}° inhabituel pour un vinaigre (typique: 6-8°)`, 'warning');
             } else {
                 const diff = Math.abs(degre - 8);
                 if (diff < 0.5) {
-                    showFeedback('feedback3', `✓ Vinaigre ${degre.toFixed(2)}° conforme à l'étiquette (8°)`, 'success');
+                    showFeedback('feedback3', `✓ Vinaigre ${degre.toFixedFr(2)}° conforme à l'étiquette (8°)`, 'success');
                 } else {
-                    showFeedback('feedback3', `✓ Vinaigre ${degre.toFixed(2)}° - légère différence avec l'étiquette (8°)`, 'success');
+                    showFeedback('feedback3', `✓ Vinaigre ${degre.toFixedFr(2)}° - légère différence avec l'étiquette (8°)`, 'success');
                 }
             }
         }
 
         // Auto-remplir Cb dans les dosages suivants quand on change le dosage 1
         document.getElementById('veq1').addEventListener('input', function() {
-            const cbValue = document.getElementById('cb-result').textContent.split('mol/L')[0].trim();
+            const cbValue = document.getElementById('cb-result').textContent.split('mol/L')[0].trim().replace(',', '.');
             if (cbValue !== '-') {
                 document.getElementById('cb-citrique').value = cbValue;
                 document.getElementById('cb-vinaigre').value = cbValue;

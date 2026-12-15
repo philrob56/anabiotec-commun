@@ -201,6 +201,7 @@ sub{font-size:.72em;}
 }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-fix --><style>.hdr{background:linear-gradient(135deg,#0a4f4f 0%,#0e7c7b 60%,#2a9d8f 100%)!important}.tb.on{color:#0e7c7b!important;border-color:#0e7c7b!important}</style><!-- /anb-fix -->
 </head>
 <body>
@@ -996,10 +997,10 @@ function calcDiss(){
     }
   }
   var mG=m, mMg=m*1000, disp, sub;
-  if(mG>=1){disp=mG.toFixed(4)+' g';sub='soit '+mMg.toFixed(1)+' mg';}
-  else if(mG>=0.0001){disp=mMg.toFixed(2)+' mg';sub='soit '+mG.toFixed(6)+' g';}
-  else{disp=(mG*1e6).toFixed(2)+' µg';sub='⚠ Masse très faible — envisager une prédilution';}
-  steps.push({t:'Résultat final',v:'m = '+mG.toFixed(6)+' g = '+mMg.toFixed(3)+' mg'});
+  if(mG>=1){disp=mG.toFixedFr(4)+' g';sub='soit '+mMg.toFixedFr(1)+' mg';}
+  else if(mG>=0.0001){disp=mMg.toFixedFr(2)+' mg';sub='soit '+mG.toFixedFr(6)+' g';}
+  else{disp=(mG*1e6).toFixedFr(2)+' µg';sub='⚠ Masse très faible — envisager une prédilution';}
+  steps.push({t:'Résultat final',v:'m = '+mG.toFixedFr(6)+' g = '+mMg.toFixedFr(3)+' mg'});
   showResult('Masse à peser',disp,sub,steps);
   var hint='';
   if(mG<0.001)hint='⚠ Masse < 1 mg : utiliser une microbalance (résolution 0,001 mg).';

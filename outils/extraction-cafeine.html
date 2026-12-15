@@ -276,6 +276,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}@media (max-width:700px){body>*{max-width:100%;box-sizing:border-box}}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -444,18 +445,18 @@
 
             const etaNFinal = (1 - 1 / Math.pow(1 + ratio, n)) * 100;
 
-            document.getElementById('kValue').textContent = K.toFixed(4);
-            document.getElementById('etaValue').textContent = eta.toFixed(2) + ' %';
+            document.getElementById('kValue').textContent = K.toFixedFr(4);
+            document.getElementById('etaValue').textContent = eta.toFixedFr(2) + ' %';
             document.getElementById('nValue').textContent = n;
-            document.getElementById('nMathValue').textContent = nExact.toFixed(4);
+            document.getElementById('nMathValue').textContent = nExact.toFixedFr(4);
             document.getElementById('nRoundedValue').textContent = nRounded;
-            document.getElementById('targetDisplay').textContent = etaTarget.toFixed(1);
+            document.getElementById('targetDisplay').textContent = etaTarget.toFixedFr(1);
             document.getElementById('nExtractDisplay').textContent = n;
-            document.getElementById('etaNValue').textContent = etaNFinal.toFixed(2) + ' %';
-            document.getElementById('n0Value').textContent = n0.toFixed(1) + ' μg';
-            document.getElementById('naqValue').textContent = naq.toFixed(1) + ' μg';
-            document.getElementById('norgValue').textContent = norg.toFixed(1) + ' μg';
-            document.getElementById('corgValue').textContent = corg.toFixed(2) + ' mg/L';
+            document.getElementById('etaNValue').textContent = etaNFinal.toFixedFr(2) + ' %';
+            document.getElementById('n0Value').textContent = n0.toFixedFr(1) + ' μg';
+            document.getElementById('naqValue').textContent = naq.toFixedFr(1) + ' μg';
+            document.getElementById('norgValue').textContent = norg.toFixedFr(1) + ' μg';
+            document.getElementById('corgValue').textContent = corg.toFixedFr(2) + ' mg/L';
             document.getElementById('results').classList.remove('hidden');
         }
 

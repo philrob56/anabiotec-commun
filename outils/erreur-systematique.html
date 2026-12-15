@@ -163,6 +163,7 @@
 
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}@media (max-width:700px){body>*{max-width:100%;box-sizing:border-box}}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -182,7 +183,7 @@
                     <option value="95" selected>95 %</option>
                     <option value="98">98 %</option>
                     <option value="99">99 %</option>
-                    <option value="99.9">99.9 %</option>
+                    <option value="99.9">99,9 %</option>
                 </select>
             </div>
         </div>
@@ -267,11 +268,11 @@
             }
             
             document.getElementById('res-n').textContent = N;
-            document.getElementById('res-mean').textContent = mean.toFixed(4);
-            document.getElementById('res-std-dev').textContent = stdDev.toFixed(4);
-            document.getElementById('res-t-value').textContent = `${tValue} (ddl=${df}, ${confidenceLevel}%)`;
-            document.getElementById('res-deviation').textContent = deviation.toFixed(4);
-            document.getElementById('res-threshold').textContent = threshold.toFixed(4);
+            document.getElementById('res-mean').textContent = mean.toFixedFr(4);
+            document.getElementById('res-std-dev').textContent = stdDev.toFixedFr(4);
+            document.getElementById('res-t-value').textContent = `${anbFr(tValue)} (ddl = ${df}, ${anbFr(confidenceLevel)} %)`;
+            document.getElementById('res-deviation').textContent = deviation.toFixedFr(4);
+            document.getElementById('res-threshold').textContent = threshold.toFixedFr(4);
             
             document.getElementById('results').style.display = 'block';
         }

@@ -214,6 +214,7 @@ img,svg,video,canvas{max-width:100%}
 }
 </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Incertitude</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
@@ -276,7 +277,7 @@ img,svg,video,canvas{max-width:100%}
                 <hr>
                 <div class="result-item secondary-result"><span class="label">Limite de Détection (LD)</span><span id="ld-result" class="value"></span></div>
                 <div class="result-item secondary-result"><span class="label">Limite de Quantification (LQ)</span><span id="lq-result" class="value"></span></div>
-                <small style="text-align: right; display: block; margin-top: 1rem; opacity: 0.8;">*U : Incertitude élargie (95%), k = t(ν, 0.975).</small>
+                <small style="text-align: right; display: block; margin-top: 1rem; opacity: 0.8;">*U : Incertitude élargie (95%), k = t(ν ; 0,975).</small>
             </div>
         </div>
 
@@ -539,18 +540,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const bSign = res.b >= 0 ? '+' : '−';
         const eq = isAffine
-            ? `y = ${res.a.toPrecision(5)}x ${bSign} ${Math.abs(res.b).toPrecision(4)}`
-            : `y = ${res.a.toPrecision(5)}x`;
+            ? `y = ${res.a.toPrecisionFr(5)}x ${bSign} ${Math.abs(res.b).toPrecisionFr(4)}`
+            : `y = ${res.a.toPrecisionFr(5)}x`;
         document.getElementById('eq-label').textContent    = isAffine ? '(y = ax + b)' : '(y = ax)';
         document.getElementById('df-label').textContent    = isAffine ? `(ν = n−2 = ${res.df})` : `(ν = n−1 = ${res.df})`;
         document.getElementById('equation-result').textContent         = eq;
-        document.getElementById('r2-result').textContent              = res.R2.toFixed(5);
-        document.getElementById('sy-result').textContent              = res.Sy.toPrecision(4);
-        document.getElementById('concentration-result').textContent   = res.x0.toPrecision(4);
-        document.getElementById('uncertainty-result').textContent     = `${res.ux0.toPrecision(3)}  (k=${res.k.toFixed(3)})`;
-        document.getElementById('expanded-uncertainty-result').textContent = `${res.x0.toPrecision(4)} ± ${res.U.toPrecision(3)}`;
-        document.getElementById('ld-result').textContent = res.LD.toPrecision(2);
-        document.getElementById('lq-result').textContent = res.LQ.toPrecision(2);
+        document.getElementById('r2-result').textContent              = res.R2.toFixedFr(5);
+        document.getElementById('sy-result').textContent              = res.Sy.toPrecisionFr(4);
+        document.getElementById('concentration-result').textContent   = res.x0.toPrecisionFr(4);
+        document.getElementById('uncertainty-result').textContent     = `${res.ux0.toPrecisionFr(3)}  (k=${res.k.toFixedFr(3)})`;
+        document.getElementById('expanded-uncertainty-result').textContent = (() => { const R = anbArrondiU(res.x0, res.U); return `${R.x} ± ${R.U}`; })();
+        document.getElementById('ld-result').textContent = res.LD.toPrecisionFr(2);
+        document.getElementById('lq-result').textContent = res.LQ.toPrecisionFr(2);
 
         // Couleur dynamique des résultats principaux
         document.querySelectorAll('.main-result .label, .main-result .value').forEach(el => {
@@ -608,7 +609,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         order: 2
                     },
                     {
-                        label: `y₀ = ${y0} → x₀ = ${x0.toPrecision(4)}`,
+                        label: `y₀ = ${y0} → x₀ = ${x0.toPrecisionFr(4)}`,
                         data: [{x: x0, y: y0}],
                         backgroundColor: '#dc3545',
                         pointRadius: 8,
@@ -650,7 +651,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         callbacks: {
                             label: ctx => {
                                 if (ctx.dataset.label.startsWith('_')) return null;
-                                return `${ctx.dataset.label}: (X=${ctx.parsed.x.toFixed(3)}, Y=${ctx.parsed.y.toFixed(4)})`;
+                                return `${ctx.dataset.label}: (X=${ctx.parsed.x.toFixedFr(3)}, Y=${ctx.parsed.y.toFixedFr(4)})`;
                             }
                         }
                     }

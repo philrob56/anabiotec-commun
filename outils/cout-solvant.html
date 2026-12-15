@@ -165,6 +165,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important;flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -312,10 +313,10 @@
             const costTotal = costPer * nb;
 
             // Affichage
-            totalVolume.textContent = totalVol.toFixed(1) + ' mL';
-            organicVolume.textContent = organicVol.toFixed(1) + ' mL';
-            costPerAnalysis.textContent = costPer.toFixed(3) + ' €';
-            totalCost.textContent = costTotal.toFixed(2) + ' €';
+            totalVolume.textContent = totalVol.toFixedFr(1) + ' mL';
+            organicVolume.textContent = organicVol.toFixedFr(1) + ' mL';
+            costPerAnalysis.textContent = costPer.toFixedFr(3) + ' €';
+            totalCost.textContent = costTotal.toFixedFr(2) + ' €';
         }
 
         // Calcul initial

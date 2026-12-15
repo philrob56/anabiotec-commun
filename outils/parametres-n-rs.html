@@ -70,6 +70,7 @@
         .toggle-group { display: flex; align-items: center; gap: 0.5em; }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Chromatographie</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
@@ -201,15 +202,15 @@
                 as2: showPeak2 ? parseFloat(sliders.as2.value) : 1.0,
                 n: parseFloat(sliders.n.value)
             };
-            values.tr1.textContent = `${p.tr1.toFixed(1)} min`; values.h1.textContent = p.h1.toFixed(0); values.as1.textContent = p.as1.toFixed(2);
-            values.tr2.textContent = `${p.tr2.toFixed(1)} min`; values.h2.textContent = p.h2.toFixed(0); values.as2.textContent = p.as2.toFixed(2);
-            values.n.textContent = p.n.toFixed(0);
+            values.tr1.textContent = `${p.tr1.toFixedFr(1)} min`; values.h1.textContent = p.h1.toFixedFr(0); values.as1.textContent = p.as1.toFixedFr(2);
+            values.tr2.textContent = `${p.tr2.toFixedFr(1)} min`; values.h2.textContent = p.h2.toFixedFr(0); values.as2.textContent = p.as2.toFixedFr(2);
+            values.n.textContent = p.n.toFixedFr(0);
 
             const w_tm = 4 * TM / Math.sqrt(p.n);
             const w1 = 4 * p.tr1 / Math.sqrt(p.n);
             const area1 = calculatePeakArea(p.h1, w1, p.as1);
-            results.area1.textContent = area1.toFixed(0);
-            results.n.textContent = p.n.toFixed(0);
+            results.area1.textContent = area1.toFixedFr(0);
+            results.n.textContent = p.n.toFixedFr(0);
             
             let peakParams = [
                 { tr: TM, w: w_tm, h: 10, as: 1.0, color: getComputedStyle(document.documentElement).getPropertyValue('--deadtime-color') },
@@ -220,9 +221,9 @@
                 const w2 = 4 * p.tr2 / Math.sqrt(p.n);
                 const rs = 2 * Math.abs(p.tr2 - p.tr1) / (w1 + w2); // La résolution est toujours basée sur la largeur à la base
                 const area2 = calculatePeakArea(p.h2, w2, p.as2);
-                results.rs.textContent = rs.toFixed(2);
+                results.rs.textContent = rs.toFixedFr(2);
                 results.rs.className = `value ${rs >= 1.5 ? 'good' : 'bad'}`;
-                results.area2.textContent = area2.toFixed(0);
+                results.area2.textContent = area2.toFixedFr(0);
                 peakParams.push({ tr: p.tr2, w: w2, h: p.h2, as: p.as2, color: getComputedStyle(document.documentElement).getPropertyValue('--peak2-color') });
             }
 
@@ -254,9 +255,9 @@
             ctx.beginPath(); ctx.moveTo(padding.left, padding.top); ctx.lineTo(padding.left, h - padding.bottom); ctx.lineTo(w - padding.right, h - padding.bottom); ctx.stroke();
             
             ctx.fillStyle = 'var(--label-color)'; ctx.font = '12px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            for (let i = 0; i <= 5; i++) { const xVal = (i/5) * xMax; ctx.fillText(xVal.toFixed(1), toCanvasX(xVal), h - padding.bottom + 20); }
+            for (let i = 0; i <= 5; i++) { const xVal = (i/5) * xMax; ctx.fillText(xVal.toFixedFr(1), toCanvasX(xVal), h - padding.bottom + 20); }
             ctx.fillText("Temps (min)", padding.left + plotWidth/2, h - padding.bottom + 40);
-            for (let i = 0; i <= 4; i++) { const yVal = (i/4) * yMax; ctx.textAlign = 'right'; ctx.fillText(yVal.toFixed(0), padding.left - 15, toCanvasY(yVal)); }
+            for (let i = 0; i <= 4; i++) { const yVal = (i/4) * yMax; ctx.textAlign = 'right'; ctx.fillText(yVal.toFixedFr(0), padding.left - 15, toCanvasY(yVal)); }
             ctx.save(); ctx.translate(20, padding.top + plotHeight/2); ctx.rotate(-Math.PI/2); ctx.textAlign = 'center'; ctx.fillText("Intensité", 0, 0); ctx.restore();
 
             ctx.strokeStyle = 'var(--sum-color)'; ctx.lineWidth = 2.5;
@@ -284,7 +285,7 @@
                 ctx.stroke();
                 ctx.fillStyle = peak.color;
                 ctx.textAlign = 'center';
-                ctx.fillText(peak.tr.toFixed(2), tr_x, top_y - 15);
+                ctx.fillText(peak.tr.toFixedFr(2), tr_x, top_y - 15);
             });
         };
         

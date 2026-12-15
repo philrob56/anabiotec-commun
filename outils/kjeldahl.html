@@ -324,6 +324,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}</style><!-- /anb-charte -->
 </head>
 <body>
@@ -709,22 +710,22 @@
             const resultHTML = `
                 <div class="result-box">
                     <div class="label">Masse de (NH₄)₂SO₄ à peser</div>
-                    <div class="value">${massSulfateMg.toFixed(1)}</div>
+                    <div class="value">${massSulfateMg.toFixedFr(1)}</div>
                     <div class="unit">mg</div>
                 </div>
                 
                 <div class="result-box" style="margin-top: 15px; background: #e8f4f8; border-color: #17a2b8;">
                     <div class="label">Masse d'azote dans le matras (10 mL)</div>
-                    <div class="value">${massNInMatras.toFixed(0)}</div>
+                    <div class="value">${massNInMatras.toFixedFr(0)}</div>
                     <div class="unit">mg (à retrouver à ± 3%)</div>
                 </div>
                 
                 <div class="warning" style="margin-top: 20px;">
                     <strong>Mode opératoire :</strong><br>
-                    1. Peser ${massSulfateMg.toFixed(1)} mg de (NH₄)₂SO₄<br>
+                    1. Peser ${massSulfateMg.toFixedFr(1)} mg de (NH₄)₂SO₄<br>
                     2. Dissoudre dans l'eau distillée<br>
                     3. Compléter à 100 mL (solution mère contenant 200 mg N)<br>
-                    4. Introduire exactement <strong>10 mL</strong> dans un matras (= ${massNInMatras.toFixed(0)} mg N)<br>
+                    4. Introduire exactement <strong>10 mL</strong> dans un matras (= ${massNInMatras.toFixedFr(0)} mg N)<br>
                     5. Procéder au dosage selon la méthode "sulfate 0,10"
                 </div>
             `;
@@ -801,18 +802,18 @@
                 const statusColor = m.valid ? '#28a745' : '#dc3545';
                 html += `<tr>
                     <td><strong>${m.nom}</strong></td>
-                    <td>${m.volume.toFixed(2)}</td>
-                    <td>${m.massCalculated.toFixed(2)}</td>
-                    <td>${m.relError.toFixed(2)}</td>
+                    <td>${m.volume.toFixedFr(2)}</td>
+                    <td>${m.massCalculated.toFixedFr(2)}</td>
+                    <td>${m.relError.toFixedFr(2)}</td>
                     <td><span style="color: ${statusColor};">${status}</span></td>
                 </tr>`;
             });
             html += '</tbody></table>';
             
             html += '<div class="stats-grid" style="margin-top: 20px;">';
-            html += `<div class="stat-card"><div class="label">Masse attendue</div><div class="value">${parseFloat(controlData.theorique).toFixed(1)}</div><div class="unit">mg N</div></div>`;
-            html += `<div class="stat-card"><div class="label">Masse moyenne trouvée</div><div class="value">${avgMass.toFixed(1)}</div><div class="unit">mg N</div></div>`;
-            html += `<div class="stat-card"><div class="label">Écart relatif moyen</div><div class="value">${avgError.toFixed(2)}</div><div class="unit">%</div></div>`;
+            html += `<div class="stat-card"><div class="label">Masse attendue</div><div class="value">${parseFloat(controlData.theorique).toFixedFr(1)}</div><div class="unit">mg N</div></div>`;
+            html += `<div class="stat-card"><div class="label">Masse moyenne trouvée</div><div class="value">${avgMass.toFixedFr(1)}</div><div class="unit">mg N</div></div>`;
+            html += `<div class="stat-card"><div class="label">Écart relatif moyen</div><div class="value">${avgError.toFixedFr(2)}</div><div class="unit">%</div></div>`;
             html += '</div>';
             
             if (allValid) {
@@ -906,9 +907,9 @@
             laitData.essais.forEach(e => {
                 html += `<tr>
                     <td><strong>${e.nom}</strong></td>
-                    <td>${e.va.toFixed(2)}</td>
-                    <td>${laitData.blancMoyen.toFixed(2)}</td>
-                    <td>${e.massN.toFixed(2)}</td>
+                    <td>${e.va.toFixedFr(2)}</td>
+                    <td>${laitData.blancMoyen.toFixedFr(2)}</td>
+                    <td>${e.massN.toFixedFr(2)}</td>
                 </tr>`;
             });
             
@@ -918,9 +919,9 @@
             html += '<h3 style="font-size: 14px; color: #555; margin-bottom: 15px; font-weight: 600;">Calculs intermédiaires :</h3>';
             html += `<div style="font-family: monospace; font-size: 13px; color: #333; line-height: 2;">`;
             html += `<strong>Nombre d'essais :</strong> ${laitData.essais.length}<br>`;
-            html += `<strong>Moyenne m(N) :</strong> ${massNMoyen.toFixed(2)} mg<br>`;
-            html += `<strong>Pour 100 mL :</strong> m₁₀₀(N) = (100/${volumeLait}) × ${massNMoyen.toFixed(2)} = ${mass100mLN.toFixed(1)} mg<br>`;
-            html += `<strong>Conversion protéines :</strong> mp = 6,38 × ${mass100mLN.toFixed(1)} / 1000 = <strong style="color: #0e7c7b; font-size: 14px;">${protein.toFixed(2)} g/100mL</strong>`;
+            html += `<strong>Moyenne m(N) :</strong> ${massNMoyen.toFixedFr(2)} mg<br>`;
+            html += `<strong>Pour 100 mL :</strong> m₁₀₀(N) = (100/${volumeLait}) × ${massNMoyen.toFixedFr(2)} = ${mass100mLN.toFixedFr(1)} mg<br>`;
+            html += `<strong>Conversion protéines :</strong> mp = 6,38 × ${mass100mLN.toFixedFr(1)} / 1000 = <strong style="color: #0e7c7b; font-size: 14px;">${protein.toFixedFr(2)} g/100mL</strong>`;
             html += `</div>`;
             html += '</div>';
             
@@ -961,24 +962,24 @@
             html += '<h2><i class="fas fa-chart-line"></i> Analyse statistique</h2>';
             
             html += '<div class="stats-grid">';
-            html += `<div class="stat-card"><div class="label">Valeur moyenne</div><div class="value">${mean.toFixed(2)}</div><div class="unit">g/100mL</div></div>`;
-            html += `<div class="stat-card"><div class="label">Écart-type</div><div class="value">${stdDev.toFixed(3)}</div><div class="unit">g/100mL</div></div>`;
-            html += `<div class="stat-card"><div class="label">Intervalle 95%</div><div class="value">±${margin.toFixed(2)}</div><div class="unit">g/100mL</div></div>`;
+            html += `<div class="stat-card"><div class="label">Valeur moyenne</div><div class="value">${mean.toFixedFr(2)}</div><div class="unit">g/100mL</div></div>`;
+            html += `<div class="stat-card"><div class="label">Écart-type</div><div class="value">${stdDev.toFixedFr(3)}</div><div class="unit">g/100mL</div></div>`;
+            html += `<div class="stat-card"><div class="label">Intervalle 95%</div><div class="value">±${anbArrondiU(mean, margin).U}</div><div class="unit">g/100mL</div></div>`;
             html += '</div>';
             
             html += '<div class="result-box">';
             html += `<div class="label">Teneur en protéines déterminée</div>`;
-            html += `<div class="value">${mean.toFixed(2)} ± ${margin.toFixed(2)}</div>`;
+            { const R = anbArrondiU(mean, margin); html += `<div class="value">${R.x} ± ${R.U}</div>`; }
             html += `<div class="unit">g de protéines pour 100 mL de lait (IC 95%)</div>`;
             html += '</div>';
             
             const diff = Math.abs(mean - expected);
-            const relDiff = (diff / expected * 100).toFixed(1);
+            const relDiff = (diff / expected * 100).toFixedFr(1);
             
             if (diff < margin) {
-                html += `<div class="success"><strong>✓ Résultat conforme</strong><br>La valeur mesurée (${mean.toFixed(2)} g) est proche de la valeur attendue (${expected} g). Écart : ${relDiff}%.</div>`;
+                html += `<div class="success"><strong>✓ Résultat conforme</strong><br>La valeur mesurée (${mean.toFixedFr(2)} g) est proche de la valeur attendue (${expected} g). Écart : ${relDiff}%.</div>`;
             } else {
-                html += `<div class="warning"><strong>⚠ Écart détecté</strong><br>La valeur mesurée (${mean.toFixed(2)} g) diffère de la valeur attendue (${expected} g). Écart : ${relDiff}%. Vérifiez vos mesures.</div>`;
+                html += `<div class="warning"><strong>⚠ Écart détecté</strong><br>La valeur mesurée (${mean.toFixedFr(2)} g) diffère de la valeur attendue (${expected} g). Écart : ${relDiff}%. Vérifiez vos mesures.</div>`;
             }
             
             html += '</div>';
