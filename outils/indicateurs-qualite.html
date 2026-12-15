@@ -546,6 +546,7 @@
         }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-msg --><style>.anb-msg{margin:.5rem 0;padding:.55rem .75rem;border-radius:6px;background:#fdecea;color:#8a1c13;border-left:4px solid #d93025;font-size:.9rem;line-height:1.4;text-align:left}.anb-invalide{outline:2px solid #d93025!important;outline-offset:1px}</style><script>/* Messages d'erreur affichés à côté du champ concerné (au lieu d'une fenêtre pop-up) */(function(){var dernierBouton=null;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,input[type=button],input[type=submit],.btn");if(b)dernierBouton=b},true);function effacer(){document.querySelectorAll(".anb-msg").forEach(function(m){m.remove()});document.querySelectorAll(".anb-invalide").forEach(function(c){c.classList.remove("anb-invalide");c.removeAttribute("aria-invalid")})}document.addEventListener("input",effacer,true);document.addEventListener("change",effacer,true);window.anbMessage=function(texte,cible){effacer();var champ=typeof cible==="string"?document.getElementById(cible):cible;var ancre=null;if(champ){if(/^(INPUT|TEXTAREA|SELECT)$/.test(champ.tagName)){champ.classList.add("anb-invalide");champ.setAttribute("aria-invalid","true")}ancre=champ.closest(".input-group,.form-group,.field,.input-wrapper")||champ}else if(dernierBouton&&document.body.contains(dernierBouton)){ancre=dernierBouton}var m=document.createElement("div");m.className="anb-msg";m.setAttribute("role","alert");m.textContent=texte;if(ancre&&ancre.parentNode){ancre.insertAdjacentElement("afterend",m)}else{m.style.cssText="position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:9999;max-width:90%;box-shadow:0 4px 16px rgba(0,0,0,.2)";document.body.appendChild(m)}if(m.scrollIntoView)m.scrollIntoView({block:"nearest",behavior:"smooth"});if(champ&&champ.focus)try{champ.focus({preventScroll:true})}catch(e){}}})();</script><!-- /anb-msg -->
 <!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}</style><!-- /anb-charte -->
 </head>
@@ -1315,7 +1316,7 @@
             const mesures = mesuresText.split(',').map(m => parseFloat(m.trim())).filter(m => !isNaN(m));
             
             if (mesures.length === 0) {
-                alert('Veuillez entrer au moins une mesure valide !');
+                anbMessage('Veuillez entrer au moins une mesure valide.', 'mesures-justesse');
                 return;
             }
             
@@ -1395,7 +1396,7 @@
             const mesures = mesuresText.split(',').map(m => parseFloat(m.trim())).filter(m => !isNaN(m));
             
             if (mesures.length < 2) {
-                alert('Veuillez entrer au moins 2 mesures valides !');
+                anbMessage('Veuillez entrer au moins 2 mesures valides.', 'mesures-fidelite');
                 return;
             }
             

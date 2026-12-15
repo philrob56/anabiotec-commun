@@ -274,8 +274,21 @@
                 gap: 4px;
             }
         }
-    </style>
+    .comparatif{margin-top:16px;padding:14px;border:1px solid #d7e6e6;border-radius:8px;background:#f8fbfb}
+.comparatif h3{font-size:.95rem;color:#0e7c7b;margin:0 0 4px}
+.comp-intro{font-size:.8rem;color:#555;margin:0 0 8px}
+.comp-scroll{overflow-x:auto}
+.comp-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.comp-table th{font-size:.72rem;text-align:left;color:#555;font-weight:600;padding:4px 6px;border-bottom:1px solid #d7e6e6}
+.comp-table td{padding:5px 6px;border-bottom:1px solid #eef3f3;white-space:nowrap}
+.comp-table .num{text-align:right}
+.comp-table tr.ref td{background:#fff4e0}
+.barre{height:10px;background:#e6eeee;border-radius:5px;overflow:hidden;min-width:80px}
+.barre span{display:block;height:100%;background:#e69500}
+.comp-conclusion{font-size:.85rem;margin:10px 0 0;line-height:1.45}
+</style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-msg --><style>.anb-msg{margin:.5rem 0;padding:.55rem .75rem;border-radius:6px;background:#fdecea;color:#8a1c13;border-left:4px solid #d93025;font-size:.9rem;line-height:1.4;text-align:left}.anb-invalide{outline:2px solid #d93025!important;outline-offset:1px}</style><script>/* Messages d'erreur affichés à côté du champ concerné (au lieu d'une fenêtre pop-up) */(function(){var dernierBouton=null;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,input[type=button],input[type=submit],.btn");if(b)dernierBouton=b},true);function effacer(){document.querySelectorAll(".anb-msg").forEach(function(m){m.remove()});document.querySelectorAll(".anb-invalide").forEach(function(c){c.classList.remove("anb-invalide");c.removeAttribute("aria-invalid")})}document.addEventListener("input",effacer,true);document.addEventListener("change",effacer,true);window.anbMessage=function(texte,cible){effacer();var champ=typeof cible==="string"?document.getElementById(cible):cible;var ancre=null;if(champ){if(/^(INPUT|TEXTAREA|SELECT)$/.test(champ.tagName)){champ.classList.add("anb-invalide");champ.setAttribute("aria-invalid","true")}ancre=champ.closest(".input-group,.form-group,.field,.input-wrapper")||champ}else if(dernierBouton&&document.body.contains(dernierBouton)){ancre=dernierBouton}var m=document.createElement("div");m.className="anb-msg";m.setAttribute("role","alert");m.textContent=texte;if(ancre&&ancre.parentNode){ancre.insertAdjacentElement("afterend",m)}else{m.style.cssText="position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:9999;max-width:90%;box-shadow:0 4px 16px rgba(0,0,0,.2)";document.body.appendChild(m)}if(m.scrollIntoView)m.scrollIntoView({block:"nearest",behavior:"smooth"});if(champ&&champ.focus)try{champ.focus({preventScroll:true})}catch(e){}}})();</script><!-- /anb-msg -->
 <!-- anb-fr --><script>/* Nombres affichés à la française : virgule décimale */Number.prototype.toFixedFr=function(d){return this.toFixed(d).replace(".",",")};Number.prototype.toPrecisionFr=function(d){return this.toPrecision(d).replace(".",",")};/* Résultat ± U : U à 2 chiffres significatifs, résultat arrondi à la même décimale */function anbArrondiU(x,U){if(!(U>0)||!isFinite(U)||!isFinite(x))return{x:isFinite(x)?String(+(+x).toPrecision(4)).replace(".",","):"—",U:U===0?"0":"—",d:null};var e=Math.floor(Math.log10(U)),d=1-e,r=function(v){return d>=0?v.toFixed(d).replace(".",","):String(Math.round(v/Math.pow(10,-d))*Math.pow(10,-d))};return{x:r(x),U:r(U),d:Math.max(0,d)}};function anbFr(v){return String(v).replace(".",",")};</script><!-- /anb-fr -->
 <!-- anb-charte --><style>body{background:#f6f8f7!important;background-image:none!important}body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}@media (max-width:700px){body>*{max-width:100%;box-sizing:border-box}}</style><!-- /anb-charte -->
 </head>
@@ -393,11 +406,24 @@
                     </div>
                 </div>
 
+                <div class="comparatif">
+                    <h3>⚖️ Une grande extraction ou plusieurs petites ?</h3>
+                    <p class="comp-intro">Même volume total de solvant, utilisé en une fois ou fractionné en n portions égales. La barre compare la caféine perdue à celle perdue avec une seule extraction.</p>
+                    <div class="comp-scroll">
+                    <table class="comp-table">
+                        <thead><tr><th>Fractionnement</th><th class="num">Rendement η</th><th>Caféine laissée en phase aqueuse</th><th class="num"></th></tr></thead>
+                        <tbody id="compBody"></tbody>
+                    </table>
+                    </div>
+                    <p class="comp-conclusion" id="compConclusion"></p>
+                </div>
+
                 <div class="formula">
                     <div class="formula-title">📐 Formules</div>
                     <div class="formula-content">
                         K = C<sub>aq</sub> / C<sub>org</sub> • η = (n<sub>org</sub> / n<sub>0</sub>) × 100<br>
-                        η = [1 - (KV / (V<sub>s</sub> + KV))<sup>n</sup>]
+                        η = [1 - (KV / (V<sub>s</sub> + KV))<sup>n</sup>] avec V<sub>s</sub> le volume de solvant de chaque extraction<br>
+                        Fractionnement d'un volume total V<sub>org</sub> en n portions : V<sub>s</sub> = V<sub>org</sub> / n
                     </div>
                 </div>
             </div>
@@ -412,9 +438,17 @@
             const caq = parseFloat(document.getElementById('caq').value);
             const etaTarget = parseFloat(document.getElementById('etaTarget').value);
 
-            if (isNaN(vaq) || isNaN(c0) || isNaN(vorg) || isNaN(caq) || isNaN(etaTarget) ||
-                vaq <= 0 || c0 <= 0 || vorg <= 0 || caq < 0 || etaTarget <= 0 || etaTarget > 100) {
-                alert('Valeurs invalides');
+            const controles = [
+                ['vaq', !(vaq > 0), 'Le volume de phase aqueuse doit être strictement positif.'],
+                ['c0', !(c0 > 0), 'La concentration initiale doit être strictement positive.'],
+                ['vorg', !(vorg > 0), 'Le volume de solvant organique doit être strictement positif.'],
+                ['caq', !(caq > 0) || caq >= c0, 'La concentration restant en phase aqueuse doit être strictement positive et inférieure à la concentration initiale.'],
+                ['etaTarget', !(etaTarget > 0 && etaTarget < 100), 'Le rendement visé doit être compris entre 0 et 100 % (100 % exclu : on ne l\'atteint jamais).']
+            ];
+            const pb = controles.find(c => c[1]);
+            if (pb) {
+                anbMessage(pb[2], pb[0]);
+                document.getElementById('results').classList.add('hidden');
                 return;
             }
 
@@ -457,7 +491,28 @@
             document.getElementById('naqValue').textContent = naq.toFixedFr(1) + ' μg';
             document.getElementById('norgValue').textContent = norg.toFixedFr(1) + ' μg';
             document.getElementById('corgValue').textContent = corg.toFixedFr(2) + ' mg/L';
+            afficherComparatif(ratio, vorg, n0);
             document.getElementById('results').classList.remove('hidden');
+        }
+
+        // Même volume total de solvant, utilisé en 1 fois ou fractionné en n portions de Vorg/n :
+        // rendement total η = 1 − [1 / (1 + Vorg / (n·K·Vaq))]^n
+        function afficherComparatif(ratio, vorg, n0) {
+            const lignes = [];
+            for (let k = 1; k <= 5; k++) {
+                const eta = (1 - Math.pow(1 / (1 + ratio / k), k)) * 100;
+                lignes.push({ k, v: vorg / k, eta, reste: n0 * (100 - eta) / 100 });
+            }
+            document.getElementById('compBody').innerHTML = lignes.map(l => `
+                <tr${l.k === 1 ? ' class="ref"' : ''}>
+                    <td>${l.k} × ${l.v.toFixedFr(l.v < 10 ? 2 : 1)} mL</td>
+                    <td class="num"><strong>${l.eta.toFixedFr(2)} %</strong></td>
+                    <td><div class="barre"><span style="width:${(l.reste / lignes[0].reste * 100).toFixed(1)}%"></span></div></td>
+                    <td class="num">${l.reste.toFixedFr(1)} μg</td>
+                </tr>`).join('');
+            const e1 = lignes[0].eta, e3 = lignes[2].eta;
+            document.getElementById('compConclusion').innerHTML =
+                `Avec le même volume total de solvant (${vorg.toFixedFr(1)} mL), extraire en 3 fois au lieu d'une fait passer le rendement de <strong>${e1.toFixedFr(1)} %</strong> à <strong>${e3.toFixedFr(1)} %</strong>, et divise par ${((100 - e1) / (100 - e3)).toFixedFr(1)} la quantité de caféine laissée en phase aqueuse. Plusieurs petites extractions valent mieux qu'une grande.`;
         }
 
         window.addEventListener('load', calculer);

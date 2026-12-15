@@ -472,6 +472,7 @@ h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif!important;letter-spacing:-.2px}
 <div id="printReport"></div>
 
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
+<!-- anb-msg --><style>.anb-msg{margin:.5rem 0;padding:.55rem .75rem;border-radius:6px;background:#fdecea;color:#8a1c13;border-left:4px solid #d93025;font-size:.9rem;line-height:1.4;text-align:left}.anb-invalide{outline:2px solid #d93025!important;outline-offset:1px}</style><script>/* Messages d'erreur affichés à côté du champ concerné (au lieu d'une fenêtre pop-up) */(function(){var dernierBouton=null;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,input[type=button],input[type=submit],.btn");if(b)dernierBouton=b},true);function effacer(){document.querySelectorAll(".anb-msg").forEach(function(m){m.remove()});document.querySelectorAll(".anb-invalide").forEach(function(c){c.classList.remove("anb-invalide");c.removeAttribute("aria-invalid")})}document.addEventListener("input",effacer,true);document.addEventListener("change",effacer,true);window.anbMessage=function(texte,cible){effacer();var champ=typeof cible==="string"?document.getElementById(cible):cible;var ancre=null;if(champ){if(/^(INPUT|TEXTAREA|SELECT)$/.test(champ.tagName)){champ.classList.add("anb-invalide");champ.setAttribute("aria-invalid","true")}ancre=champ.closest(".input-group,.form-group,.field,.input-wrapper")||champ}else if(dernierBouton&&document.body.contains(dernierBouton)){ancre=dernierBouton}var m=document.createElement("div");m.className="anb-msg";m.setAttribute("role","alert");m.textContent=texte;if(ancre&&ancre.parentNode){ancre.insertAdjacentElement("afterend",m)}else{m.style.cssText="position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:9999;max-width:90%;box-shadow:0 4px 16px rgba(0,0,0,.2)";document.body.appendChild(m)}if(m.scrollIntoView)m.scrollIntoView({block:"nearest",behavior:"smooth"});if(champ&&champ.focus)try{champ.focus({preventScroll:true})}catch(e){}}})();</script><!-- /anb-msg -->
 <script>
 (function () {
 "use strict";
@@ -815,7 +816,7 @@ byId('checkBtn').addEventListener('click', () => {
   if (missing.length) {
     const where = currentPhase === 'apres' && (pd.temperature == null || pd.pressure == null)
       ? ' (température et pression se saisissent dans « Avant étalonnage »)' : '';
-    alert(`Impossible de vérifier : il manque ${missing.join(', ')}${where}.`);
+    anbMessage(`Impossible de vérifier : il manque ${missing.join(', ')}${where}.`, byId('checkBtn'));
     return;
   }
   verified[curKey()] = true;
