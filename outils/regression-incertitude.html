@@ -438,20 +438,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (t) { t.focus(); t.select(); }
     });
 
-    /* ── Table de Student ────────────────────────────────────── */
-    const tTable = { 1:12.706, 2:4.303, 3:3.182, 4:2.776, 5:2.571, 6:2.447, 7:2.365, 8:2.306, 9:2.262, 10:2.228, 11:2.201, 12:2.179, 13:2.160, 14:2.145, 15:2.131, 16:2.120, 17:2.110, 18:2.101, 19:2.093, 20:2.086, 25:2.060, 30:2.042, Infinity:1.960 };
-    const getTValue = df => {
-        if (df <= 0) return tTable[1];
-        if (df >= 30) return tTable.Infinity;
-        if (tTable[df]) return tTable[df];
-        const keys = Object.keys(tTable).map(Number).sort((a,b)=>a-b);
-        const lo = keys.filter(k => k <= df).pop();
-        const hi = keys.find(k => k > df);
-        if (!hi) return tTable[lo];
-        // Interpolation linéaire
-        const t = (df - lo) / (hi - lo);
-        return tTable[lo] + t * (tTable[hi] - tTable[lo]);
-    };
+    /* ── Loi de Student exacte (t bilatéral à 95 %, quel que soit le ddl) ── */
+    function lgamma(z){var c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);z-=1;var x=c[0];for(var i=1;i<9;i++)x+=c[i]/(z+i);var t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);}
+    function betacf(x,a,b){var F=1e-300,qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<F)d=F;d=1/d;var h=d;for(var m=1;m<=300;m++){var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break;}return h;}
+    function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(x,a,b)/a:1-bt*betacf(1-x,b,a)/b;}
+    function tSup(t,v){return 0.5*ibeta(v/(v+t*t),v/2,0.5);}
+    function tQ(sup,v){var lo=0,hi=1e5;for(var i=0;i<200;i++){var m=(lo+hi)/2;if(tSup(m,v)>sup)lo=m;else hi=m;}return (lo+hi)/2;}
+    const getTValue = df => tQ(0.025, Math.max(1, df));
 
     /* ── Calcul principal ────────────────────────────────────── */
     calculateBtn.addEventListener('click', () => {

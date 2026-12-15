@@ -50,6 +50,28 @@
     .result-label { font-size: 11px; color: #666; font-weight: bold; }
     .result-value { font-size: 28px; color: #0e7c7b; font-weight: bold; margin: 6px 0; }
     .result-unit { font-size: 12px; color: #999; }
+    .tab-btn small { display:block; font-size:11px; font-weight:normal; opacity:.8; margin-top:3px; }
+    .tab-btn { font-size: 14px !important; padding: 10px 6px !important; }
+    .cas-head { padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; border-left: 5px solid #0e7c7b; }
+    .cas-title { font-size: 16px; font-weight: bold; color: #0e7c7b; }
+    .cas-sub { font-size: 13px; color: #555; margin-top: 4px; line-height: 1.4; }
+    .input-group label { font-size: 12px !important; }
+    .input-group input { font-size: 14px !important; width: 100%; min-width: 0; }
+    .input-grid > * { min-width: 0; }
+    .result { text-align: left !important; }
+    .vol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+    .vol { background: #fff; border-radius: 4px; padding: 8px; }
+    .result-label { font-size: 12px !important; }
+    .msg { font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 4px; margin-top: 10px; }
+    .msg.ok { background: #e6f4ea; color: #1e5631; }
+    .msg.warn { background: #fff4e0; color: #7a4b00; border-left: 3px solid #e69500; }
+    .msg.err { background: #fdecea; color: #8a1c13; }
+    .etapes { margin-top: 10px; font-size: 13px; line-height: 1.6; color: #333; }
+    .etapes summary { cursor: pointer; font-weight: bold; color: #0e7c7b; }
+    .etapes ol { padding-left: 20px; margin-top: 6px; }
+    .note { font-size: 12px; color: #666; line-height: 1.5; margin-top: 16px; }
+    .btn-calc:hover { background: #0b6362 !important; }
+    @media (max-width: 420px) { .tab-btn small { display:none; } }
   </style>
 <style id="responsive-patch">
 @media (max-width: 700px) {
@@ -66,180 +88,181 @@ body{padding-left:8px;padding-right:8px}
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Chimie</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
   <div class="container">
     <header>
-      <h1>Calculateur tampons</h1>
-      <p>Calcul rapide des volumes</p>
+      <h1>Préparer une solution tampon</h1>
+      <p>Volumes à mélanger pour obtenir le pH visé</p>
     </header>
     
     <div class="content">
-      <div class="tab-buttons">
-        <button class="tab-btn active" onclick="switchTab('cas1')">Cas 1</button>
-        <button class="tab-btn" onclick="switchTab('cas2')">Cas 2</button>
-        <button class="tab-btn" onclick="switchTab('cas3')">Cas 3</button>
+      <div class="tab-buttons" role="tablist" aria-label="Mode de préparation du tampon">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="cas1" id="tab-cas1" onclick="switchTab('cas1', this)">AH + A⁻<small>mélange direct</small></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="cas2" id="tab-cas2" onclick="switchTab('cas2', this)">AH + base forte<small>neutralisation partielle</small></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="cas3" id="tab-cas3" onclick="switchTab('cas3', this)">A⁻ + acide fort<small>neutralisation partielle</small></button>
       </div>
-      
+
       <!-- CAS 1 -->
-      <div id="cas1" class="tab-content active">
-        <div style="background: #e7f3f2; padding: 15px; border-radius: 6px; margin-bottom: 15px; border-left: 5px solid #0e7c7b;">
-          <div style="font-size: 24px; font-weight: bold; color: #0e7c7b;">CAS 1</div>
-          <div style="font-size: 13px; color: #555; margin-top: 4px;">AH + A⁻ → Mélange direct</div>
+      <div id="cas1" class="tab-content active" role="tabpanel" aria-labelledby="tab-cas1">
+        <div class="cas-head" style="background:#e7f3f2">
+          <div class="cas-title">Mélange de l'acide faible et de sa base conjuguée</div>
+          <div class="cas-sub">On mélange une solution d'acide AH et une solution de base A⁻ pour obtenir un volume total V.</div>
         </div>
         <div class="input-grid">
-          <div class="input-group">
-            <label>pH</label>
-            <input type="number" id="c1_pH" step="0.1" value="4.6">
-          </div>
-          <div class="input-group">
-            <label>pKa</label>
-            <input type="number" id="c1_pKa" step="0.01" value="4.75">
-          </div>
-          <div class="input-group">
-            <label>Ca (mol/L)</label>
-            <input type="number" id="c1_Ca" step="0.01" value="0.200">
-          </div>
-          <div class="input-group">
-            <label>Cb (mol/L)</label>
-            <input type="number" id="c1_Cb" step="0.01" value="0.100">
-          </div>
-          <div class="input-group">
-            <label>V total (mL)</label>
-            <input type="number" id="c1_V" step="10" value="1000">
-          </div>
+          <div class="input-group"><label for="c1_pH">pH visé</label><input type="number" id="c1_pH" step="0.1" value="4.6"></div>
+          <div class="input-group"><label for="c1_pKa">pKa (AH/A⁻)</label><input type="number" id="c1_pKa" step="0.01" value="4.75"></div>
+          <div class="input-group"><label for="c1_Ca">C<sub>a</sub> : acide AH (mol/L)</label><input type="number" id="c1_Ca" step="0.01" value="0.200"></div>
+          <div class="input-group"><label for="c1_Cb">C<sub>b</sub> : base A⁻ (mol/L)</label><input type="number" id="c1_Cb" step="0.01" value="0.100"></div>
+          <div class="input-group"><label for="c1_V">V total (mL)</label><input type="number" id="c1_V" step="10" value="1000"></div>
         </div>
         <button class="btn-calc" onclick="calculateCas1()">Calculer</button>
-        <div id="c1_result" class="result">
-          <div class="result-label">Volume base (mL)</div>
-          <div class="result-value" id="c1_vb">—</div>
-        </div>
+        <div id="c1_result" class="result" aria-live="polite"></div>
       </div>
-      
+
       <!-- CAS 2 -->
-      <div id="cas2" class="tab-content">
-        <div style="background: #f3e5f5; padding: 15px; border-radius: 6px; margin-bottom: 15px; border-left: 5px solid #0e7c7b;">
-          <div style="font-size: 24px; font-weight: bold; color: #0e7c7b;">CAS 2</div>
-          <div style="font-size: 13px; color: #555; margin-top: 4px;">AH + base forte → Neutralisation partielle</div>
+      <div id="cas2" class="tab-content" role="tabpanel" aria-labelledby="tab-cas2">
+        <div class="cas-head" style="background:#f3e5f5">
+          <div class="cas-title">Acide faible neutralisé en partie par une base forte</div>
+          <div class="cas-sub">À un volume V<sub>a</sub> d'acide AH, on ajoute un volume V<sub>b</sub> de base forte (ex. NaOH) : HO⁻ transforme une partie de AH en A⁻.</div>
         </div>
         <div class="input-grid">
-          <div class="input-group">
-            <label>pH</label>
-            <input type="number" id="c2_pH" step="0.1" value="4.6">
-          </div>
-          <div class="input-group">
-            <label>pKa</label>
-            <input type="number" id="c2_pKa" step="0.01" value="4.75">
-          </div>
-          <div class="input-group">
-            <label>Ca (mol/L)</label>
-            <input type="number" id="c2_Ca" step="0.01" value="0.100">
-          </div>
-          <div class="input-group">
-            <label>Va (mL)</label>
-            <input type="number" id="c2_Va" step="10" value="500">
-          </div>
-          <div class="input-group">
-            <label>Cb (mol/L)</label>
-            <input type="number" id="c2_Cb" step="0.01" value="0.500">
-          </div>
+          <div class="input-group"><label for="c2_pH">pH visé</label><input type="number" id="c2_pH" step="0.1" value="4.6"></div>
+          <div class="input-group"><label for="c2_pKa">pKa (AH/A⁻)</label><input type="number" id="c2_pKa" step="0.01" value="4.75"></div>
+          <div class="input-group"><label for="c2_Ca">C<sub>a</sub> : acide AH (mol/L)</label><input type="number" id="c2_Ca" step="0.01" value="0.100"></div>
+          <div class="input-group"><label for="c2_Va">V<sub>a</sub> : acide AH (mL)</label><input type="number" id="c2_Va" step="10" value="500"></div>
+          <div class="input-group"><label for="c2_Cb">C<sub>b</sub> : base forte (mol/L)</label><input type="number" id="c2_Cb" step="0.01" value="0.500"></div>
         </div>
         <button class="btn-calc" onclick="calculateCas2()">Calculer</button>
-        <div id="c2_result" class="result">
-          <div class="result-label">Volume base à ajouter (mL)</div>
-          <div class="result-value" id="c2_vb">—</div>
-        </div>
+        <div id="c2_result" class="result" aria-live="polite"></div>
       </div>
-      
+
       <!-- CAS 3 -->
-      <div id="cas3" class="tab-content">
-        <div style="background: #e8f5e9; padding: 15px; border-radius: 6px; margin-bottom: 15px; border-left: 5px solid #0e7c7b;">
-          <div style="font-size: 24px; font-weight: bold; color: #0e7c7b;">CAS 3</div>
-          <div style="font-size: 13px; color: #555; margin-top: 4px;">A⁻ + acide fort → Neutralisation partielle</div>
+      <div id="cas3" class="tab-content" role="tabpanel" aria-labelledby="tab-cas3">
+        <div class="cas-head" style="background:#e8f5e9">
+          <div class="cas-title">Base faible neutralisée en partie par un acide fort</div>
+          <div class="cas-sub">À un volume V<sub>b</sub> de base A⁻, on ajoute un volume V<sub>a</sub> d'acide fort (ex. HCl) : H₃O⁺ transforme une partie de A⁻ en AH.</div>
         </div>
         <div class="input-grid">
-          <div class="input-group">
-            <label>pH</label>
-            <input type="number" id="c3_pH" step="0.1" value="9.0">
-          </div>
-          <div class="input-group">
-            <label>pKa</label>
-            <input type="number" id="c3_pKa" step="0.01" value="9.25">
-          </div>
-          <div class="input-group">
-            <label>Cb (mol/L)</label>
-            <input type="number" id="c3_Cb" step="0.01" value="0.100">
-          </div>
-          <div class="input-group">
-            <label>Vb (mL)</label>
-            <input type="number" id="c3_Vb" step="10" value="100">
-          </div>
-          <div class="input-group">
-            <label>Ca (mol/L)</label>
-            <input type="number" id="c3_Ca" step="0.01" value="0.500">
-          </div>
+          <div class="input-group"><label for="c3_pH">pH visé</label><input type="number" id="c3_pH" step="0.1" value="9.0"></div>
+          <div class="input-group"><label for="c3_pKa">pKa (AH/A⁻)</label><input type="number" id="c3_pKa" step="0.01" value="9.25"></div>
+          <div class="input-group"><label for="c3_Cb">C<sub>b</sub> : base A⁻ (mol/L)</label><input type="number" id="c3_Cb" step="0.01" value="0.100"></div>
+          <div class="input-group"><label for="c3_Vb">V<sub>b</sub> : base A⁻ (mL)</label><input type="number" id="c3_Vb" step="10" value="100"></div>
+          <div class="input-group"><label for="c3_Ca">C<sub>a</sub> : acide fort (mol/L)</label><input type="number" id="c3_Ca" step="0.01" value="0.500"></div>
         </div>
         <button class="btn-calc" onclick="calculateCas3()">Calculer</button>
-        <div id="c3_result" class="result">
-          <div class="result-label">Volume acide à ajouter (mL)</div>
-          <div class="result-value" id="c3_va">—</div>
-        </div>
+        <div id="c3_result" class="result" aria-live="polite"></div>
       </div>
+
+      <p class="note">Calcul par la relation de Henderson-Hasselbalch : pH = pKa + log( n(A⁻) / n(AH) ). Elle est valable quand AH et A⁻ sont tous deux nettement majoritaires devant H₃O⁺ et HO⁻, c'est-à-dire pour des solutions pas trop diluées et un pH proche du pKa.</p>
     </div>
   </div>
-</body>
-</html>
-  
+
   <script>
-    function switchTab(tabName) {
+    function switchTab(tabName, btn) {
       document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
       document.getElementById(tabName).classList.add('active');
-      event.target.classList.add('active');
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
     }
-    
-    function round(num, decimals = 2) {
-      return Math.round(num * Math.pow(10, decimals)) / Math.pow(10, decimals);
+
+    // Écriture à la française : virgule décimale, signe moins typographique
+    function fr(x, d = 2) {
+      if (!isFinite(x)) return '—';
+      return x.toFixed(d).replace('.', ',').replace('-', '−');
     }
-    
+    // Nombre de façon lisible quelle que soit sa taille (rapport r)
+    function frSig(x) {
+      if (!isFinite(x)) return '—';
+      if (x >= 0.01 && x < 1000) return fr(x, x < 1 ? 3 : 2);
+      const e = Math.floor(Math.log10(x));
+      return fr(x / Math.pow(10, e), 2) + '·10<sup>' + String(e).replace('-', '−') + '</sup>';
+    }
+
+    // Lit les champs ; renvoie null et affiche un message si une valeur manque ou n'est pas valable
+    function lire(cas, ids, positifs) {
+      const v = {};
+      for (const id of ids) {
+        const el = document.getElementById(cas + '_' + id);
+        const x = parseFloat(String(el.value).replace(',', '.'));
+        if (!isFinite(x)) return erreur(cas, `Renseignez une valeur pour « ${el.labels[0].textContent} ».`);
+        if (positifs.includes(id) && x <= 0) return erreur(cas, `« ${el.labels[0].textContent} » doit être strictement positif.`);
+        v[id] = x;
+      }
+      if (v.pH < 0 || v.pH > 14) return erreur(cas, 'Le pH visé doit être compris entre 0 et 14.');
+      return v;
+    }
+    function erreur(cas, msg) {
+      const box = document.getElementById(cas + '_result');
+      box.innerHTML = `<div class="msg err">${msg}</div>`;
+      box.classList.add('show');
+      return null;
+    }
+
+    // Avertissement si le pH visé sort de la zone tampon efficace pKa ± 1
+    function avertissement(pH, pKa) {
+      const ecart = pH - pKa;
+      if (Math.abs(ecart) <= 1) return `<div class="msg ok">pH visé dans la zone tampon (pKa ± 1) : le tampon résistera bien aux ajouts d'acide ou de base.</div>`;
+      const sens = ecart > 0 ? 'A⁻ très majoritaire' : 'AH très majoritaire';
+      return `<div class="msg warn">Attention : pH visé à ${fr(Math.abs(ecart), 2)} unités de pH du pKa, hors de la zone tampon efficace (pKa ± 1). Le mélange sera ${sens} et son pouvoir tampon faible. Choisissez plutôt un couple dont le pKa est proche du pH visé.</div>`;
+    }
+
+    function blocResultat(volumes) {
+      return '<div class="vol-grid">' + volumes.map(([lib, val]) =>
+        `<div class="vol"><div class="result-label">${lib}</div><div class="result-value">${fr(val)}<span class="result-unit"> mL</span></div></div>`
+      ).join('') + '</div>';
+    }
+
     function calculateCas1() {
-      const pH = parseFloat(document.getElementById('c1_pH').value);
-      const pKa = parseFloat(document.getElementById('c1_pKa').value);
-      const Ca = parseFloat(document.getElementById('c1_Ca').value);
-      const Cb = parseFloat(document.getElementById('c1_Cb').value);
-      const V = parseFloat(document.getElementById('c1_V').value);
-      
-      const ratio = Math.pow(10, pH - pKa);
-      const Vb = (ratio * Ca * V) / (Cb + ratio * Ca);
-      
-      document.getElementById('c1_vb').textContent = round(Vb);
+      const v = lire('c1', ['pH', 'pKa', 'Ca', 'Cb', 'V'], ['Ca', 'Cb', 'V']);
+      if (!v) return;
+      const r = Math.pow(10, v.pH - v.pKa);
+      const Vb = (r * v.Ca * v.V) / (v.Cb + r * v.Ca);
+      const Va = v.V - Vb;
+      document.getElementById('c1_result').innerHTML =
+        blocResultat([['Volume d\'acide AH', Va], ['Volume de base A⁻', Vb]]) +
+        avertissement(v.pH, v.pKa) +
+        `<details class="etapes" open><summary>Détail du calcul</summary><ol>
+          <li>r = n(A⁻) / n(AH) = 10<sup>pH − pKa</sup> = 10<sup>${fr(v.pH - v.pKa, 2)}</sup> = ${frSig(r)}</li>
+          <li>n(A⁻) / n(AH) = C<sub>b</sub>·V<sub>b</sub> / (C<sub>a</sub>·V<sub>a</sub>) = r, avec V<sub>a</sub> + V<sub>b</sub> = V</li>
+          <li>V<sub>b</sub> = r·C<sub>a</sub>·V / (C<sub>b</sub> + r·C<sub>a</sub>) = ${frSig(r)} × ${fr(v.Ca, 3)} × ${fr(v.V, 0)} / (${fr(v.Cb, 3)} + ${frSig(r)} × ${fr(v.Ca, 3)}) = <b>${fr(Vb)} mL</b></li>
+          <li>V<sub>a</sub> = V − V<sub>b</sub> = ${fr(v.V, 0)} − ${fr(Vb)} = <b>${fr(Va)} mL</b></li>
+        </ol></details>`;
       document.getElementById('c1_result').classList.add('show');
     }
-    
+
     function calculateCas2() {
-      const pH = parseFloat(document.getElementById('c2_pH').value);
-      const pKa = parseFloat(document.getElementById('c2_pKa').value);
-      const Ca = parseFloat(document.getElementById('c2_Ca').value);
-      const Va = parseFloat(document.getElementById('c2_Va').value);
-      const Cb = parseFloat(document.getElementById('c2_Cb').value);
-      
-      const ratio = Math.pow(10, pH - pKa);
-      const Vb = (ratio * Ca * Va) / (Cb * (1 + ratio));
-      
-      document.getElementById('c2_vb').textContent = round(Vb);
+      const v = lire('c2', ['pH', 'pKa', 'Ca', 'Va', 'Cb'], ['Ca', 'Va', 'Cb']);
+      if (!v) return;
+      const r = Math.pow(10, v.pH - v.pKa);
+      const Vb = (r * v.Ca * v.Va) / (v.Cb * (1 + r));
+      const nA = v.Cb * Vb, nAH = v.Ca * v.Va - nA;   // en mmol (mol/L × mL)
+      document.getElementById('c2_result').innerHTML =
+        blocResultat([['Volume de base forte à ajouter', Vb], ['Volume total du tampon', v.Va + Vb]]) +
+        avertissement(v.pH, v.pKa) +
+        `<details class="etapes" open><summary>Détail du calcul</summary><ol>
+          <li>r = n(A⁻) / n(AH) = 10<sup>pH − pKa</sup> = 10<sup>${fr(v.pH - v.pKa, 2)}</sup> = ${frSig(r)}</li>
+          <li>AH + HO⁻ → A⁻ + H₂O : n(A⁻) = C<sub>b</sub>·V<sub>b</sub> et n(AH) = C<sub>a</sub>·V<sub>a</sub> − C<sub>b</sub>·V<sub>b</sub></li>
+          <li>V<sub>b</sub> = r·C<sub>a</sub>·V<sub>a</sub> / (C<sub>b</sub>·(1 + r)) = ${frSig(r)} × ${fr(v.Ca, 3)} × ${fr(v.Va, 0)} / (${fr(v.Cb, 3)} × ${fr(1 + r, 3)}) = <b>${fr(Vb)} mL</b></li>
+          <li>Dans le tampon : n(AH) = ${fr(nAH, 2)} mmol et n(A⁻) = ${fr(nA, 2)} mmol</li>
+        </ol></details>`;
       document.getElementById('c2_result').classList.add('show');
     }
-    
+
     function calculateCas3() {
-      const pH = parseFloat(document.getElementById('c3_pH').value);
-      const pKa = parseFloat(document.getElementById('c3_pKa').value);
-      const Cb = parseFloat(document.getElementById('c3_Cb').value);
-      const Vb = parseFloat(document.getElementById('c3_Vb').value);
-      const Ca = parseFloat(document.getElementById('c3_Ca').value);
-      
-      const ratio = Math.pow(10, pH - pKa);
-      const Va = (Cb * Vb) / (Ca * (1 + ratio));
-      
-      document.getElementById('c3_va').textContent = round(Va);
+      const v = lire('c3', ['pH', 'pKa', 'Cb', 'Vb', 'Ca'], ['Cb', 'Vb', 'Ca']);
+      if (!v) return;
+      const r = Math.pow(10, v.pH - v.pKa);
+      const Va = (v.Cb * v.Vb) / (v.Ca * (1 + r));
+      const nAH = v.Ca * Va, nA = v.Cb * v.Vb - nAH;   // en mmol (mol/L × mL)
+      document.getElementById('c3_result').innerHTML =
+        blocResultat([['Volume d\'acide fort à ajouter', Va], ['Volume total du tampon', v.Vb + Va]]) +
+        avertissement(v.pH, v.pKa) +
+        `<details class="etapes" open><summary>Détail du calcul</summary><ol>
+          <li>r = n(A⁻) / n(AH) = 10<sup>pH − pKa</sup> = 10<sup>${fr(v.pH - v.pKa, 2)}</sup> = ${frSig(r)}</li>
+          <li>A⁻ + H₃O⁺ → AH + H₂O : n(AH) = C<sub>a</sub>·V<sub>a</sub> et n(A⁻) = C<sub>b</sub>·V<sub>b</sub> − C<sub>a</sub>·V<sub>a</sub></li>
+          <li>V<sub>a</sub> = C<sub>b</sub>·V<sub>b</sub> / (C<sub>a</sub>·(1 + r)) = ${fr(v.Cb, 3)} × ${fr(v.Vb, 0)} / (${fr(v.Ca, 3)} × ${fr(1 + r, 3)}) = <b>${fr(Va)} mL</b></li>
+          <li>Dans le tampon : n(AH) = ${fr(nAH, 2)} mmol et n(A⁻) = ${fr(nA, 2)} mmol</li>
+        </ol></details>`;
       document.getElementById('c3_result').classList.add('show');
     }
   </script>
-
 </body>
 </html>

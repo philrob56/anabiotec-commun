@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Calculez la masse molaire d’un composé chimique à partir de sa formule brute. Outil de chimie du BTSa ANABIOTEC, lycée Le Gros Chêne, Pontivy.">
 <link rel="canonical" href="https://philrob56.github.io/anabiotec-commun/outils/masse-molaire.html">
     <title>Calculateur de masse molaire à partir de la formule brute | BTSa ANABIOTEC</title>
@@ -177,6 +178,12 @@
                 font-size: 1.6rem;
             }
         }
+        .mm-help { font-size: .85rem; color: var(--text-color); opacity: .75; margin: .5rem 0 0; text-align: left; }
+        .mm-detail { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .9rem; }
+        .mm-detail th, .mm-detail td { padding: .35rem .5rem; border-bottom: 1px solid rgba(128,128,128,.25); text-align: right; }
+        .mm-detail th:first-child, .mm-detail td:first-child { text-align: left; }
+        .mm-detail th { font-weight: 600; font-size: .8rem; }
+        #result { overflow-x: auto; }
     </style>
 <!-- anb-commun --><script src="https://philrob56.github.io/anabiotec-commun/anb-commun.js"></script><!-- /anb-commun -->
 <!-- anb-charte --><style>body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}@media (max-width:700px){body>*{max-width:100%;box-sizing:border-box}}</style><!-- /anb-charte -->
@@ -192,8 +199,10 @@
         <h1>Calculateur de Masse Molaire</h1>
         
         <div class="input-group">
-            <input type="text" id="formula" placeholder="Entrez la formule moléculaire (ex: CuSO4,5H2O)" 
+            <input type="text" id="formula" placeholder="Entrez la formule moléculaire (ex : CuSO4,5H2O)"
+                   aria-label="Formule moléculaire" aria-describedby="formula-help"
                    autocomplete="off" spellcheck="false"/>
+            <p id="formula-help" class="mm-help">Parenthèses et crochets acceptés : Ca(OH)2, (NH4)2SO4, K3[Fe(CN)6]. Hydrate : CuSO4,5H2O ou CuSO4·5H2O.</p>
         </div>
         
         <button onclick="calculateMolarMass()">Calculer</button>
@@ -202,111 +211,111 @@
     </div>
 
     <script>
+        // Masses molaires atomiques (g/mol), valeurs IUPAC usuelles.
+        // Entre crochets dans les tables : éléments sans isotope stable (masse de l'isotope le plus stable).
         const atomicMasses = {
-            H: 1.008,
-            He: 4.003,
-            Li: 6.941,
-            Be: 9.012,
-            B: 10.811,
-            C: 12.011,
-            N: 14.007,
-            O: 15.999,
-            F: 18.998,
-            Ne: 20.180,
-            Na: 22.990,
-            Mg: 24.305,
-            Al: 26.982,
-            Si: 28.086,
-            P: 30.974,
-            S: 32.065,
-            Cl: 35.453,
-            K: 39.098,
-            Ca: 40.078,
-            Fe: 55.845,
-            Cu: 63.546,
-            Zn: 65.380,
-            Br: 79.904,
-            I: 126.904,
-	Ba: 137.327,
-	Mn: 54.938,
-	Co: 58.933,
-	Ni: 58.6934,
-	Cr:51.9961,
-	Ag:107.8682,
-	Mo: 95.95,
-	Ti:47.867,
-	Ce:140.116
-		
+            H: 1.008, He: 4.003, Li: 6.941, Be: 9.012, B: 10.811, C: 12.011, N: 14.007, O: 15.999,
+            F: 18.998, Ne: 20.180, Na: 22.990, Mg: 24.305, Al: 26.982, Si: 28.086, P: 30.974, S: 32.065,
+            Cl: 35.453, Ar: 39.948, K: 39.098, Ca: 40.078, Sc: 44.956, Ti: 47.867, V: 50.942, Cr: 51.996,
+            Mn: 54.938, Fe: 55.845, Co: 58.933, Ni: 58.693, Cu: 63.546, Zn: 65.380, Ga: 69.723, Ge: 72.630,
+            As: 74.922, Se: 78.971, Br: 79.904, Kr: 83.798, Rb: 85.468, Sr: 87.620, Y: 88.906, Zr: 91.224,
+            Nb: 92.906, Mo: 95.950, Tc: 98, Ru: 101.07, Rh: 102.906, Pd: 106.42, Ag: 107.868, Cd: 112.414,
+            In: 114.818, Sn: 118.710, Sb: 121.760, Te: 127.60, I: 126.904, Xe: 131.293, Cs: 132.905, Ba: 137.327,
+            La: 138.905, Ce: 140.116, Pr: 140.908, Nd: 144.242, Pm: 145, Sm: 150.36, Eu: 151.964, Gd: 157.25,
+            Tb: 158.925, Dy: 162.500, Ho: 164.930, Er: 167.259, Tm: 168.934, Yb: 173.045, Lu: 174.967, Hf: 178.49,
+            Ta: 180.948, W: 183.84, Re: 186.207, Os: 190.23, Ir: 192.217, Pt: 195.084, Au: 196.967, Hg: 200.592,
+            Tl: 204.383, Pb: 207.2, Bi: 208.980, Po: 209, At: 210, Rn: 222, Fr: 223, Ra: 226,
+            Ac: 227, Th: 232.038, Pa: 231.036, U: 238.029
         };
 
-        function calculatePartMass(formula) {
-            let result = 0;
-            let element = '';
-            let number = '';
+        // Lit une formule : éléments, indices, parenthèses ( ) et crochets [ ].
+        // Renvoie le nombre d'atomes de chaque élément, ex. Ca(OH)2 → {Ca:1, O:2, H:2}.
+        function parseFormula(formula) {
+            const s = formula.replace(/\s+/g, '');
             let i = 0;
-
-            while (i < formula.length) {
-                if (formula[i].match(/[A-Z]/)) {
-                    if (element) {
-                        if (!atomicMasses[element]) {
-                            throw new Error(`Élément inconnu : ${element}`);
-                        }
-                        result += atomicMasses[element] * (number ? parseInt(number) : 1);
-                        number = '';
-                    }
-                    element = formula[i];
-                    if (i + 1 < formula.length && formula[i + 1].match(/[a-z]/)) {
-                        element += formula[i + 1];
+            const readNumber = () => {
+                let n = '';
+                while (i < s.length && /[0-9]/.test(s[i])) n += s[i++];
+                return n ? parseInt(n, 10) : 1;
+            };
+            const add = (into, from, k) => { for (const el in from) into[el] = (into[el] || 0) + from[el] * k; };
+            const group = (closing) => {
+                const counts = {};
+                while (i < s.length) {
+                    const c = s[i];
+                    if (c === '(' || c === '[') {
                         i++;
+                        const inner = group(c === '(' ? ')' : ']');
+                        add(counts, inner, readNumber());
+                    } else if (c === ')' || c === ']') {
+                        if (c !== closing) throw new Error(`« ${c} » sans parenthèse ou crochet ouvrant correspondant`);
+                        i++;
+                        return counts;
+                    } else if (/[A-Z]/.test(c)) {
+                        let el = c; i++;
+                        if (i < s.length && /[a-z]/.test(s[i])) el += s[i++];
+                        if (!(el in atomicMasses)) throw new Error(`Élément inconnu : ${el} (attention aux majuscules : Co = cobalt, CO = carbone + oxygène)`);
+                        counts[el] = (counts[el] || 0) + readNumber();
+                    } else if (/[a-z]/.test(c)) {
+                        throw new Error(`Un symbole d'élément commence par une majuscule (« ${c} » ne convient pas)`);
+                    } else if (/[0-9]/.test(c)) {
+                        throw new Error("Un nombre doit suivre un élément ou une parenthèse (ex : H2O, Ca(OH)2)");
+                    } else {
+                        throw new Error(`Caractère non reconnu : « ${c} »`);
                     }
-                } else if (formula[i].match(/[0-9]/)) {
-                    number += formula[i];
-                } else if (formula[i] !== ' ') {
-                    throw new Error("Caractère invalide dans la formule");
                 }
-                i++;
-            }
-            
-            if (element) {
-                if (!atomicMasses[element]) {
-                    throw new Error(`Élément inconnu : ${element}`);
-                }
-                result += atomicMasses[element] * (number ? parseInt(number) : 1);
-            }
-
-            return result;
+                if (closing) throw new Error(`Il manque « ${closing} » pour fermer la formule`);
+                return counts;
+            };
+            const counts = group(null);
+            if (!Object.keys(counts).length) throw new Error("Formule vide");
+            return counts;
         }
+
+        // Formule complète : partie principale + molécules associées (hydrate),
+        // séparées par une virgule, un point médian « · » ou « * » : CuSO4,5H2O ou CuSO4·5H2O.
+        function parseFull(formulaInput) {
+            const parts = formulaInput.split(/[,·•*]/);
+            const total = {};
+            parts.forEach((raw, idx) => {
+                let part = raw.trim();
+                if (!part) throw new Error("Partie vide autour d'un séparateur ( , · * )");
+                let multiplier = 1;
+                if (idx > 0) {
+                    const m = part.match(/^(\d+(?:[.,]\d+)?)/);
+                    if (m) { multiplier = parseFloat(m[1].replace(',', '.')); part = part.slice(m[0].length); }
+                }
+                const counts = parseFormula(part);
+                for (const el in counts) total[el] = (total[el] || 0) + counts[el] * multiplier;
+            });
+            return total;
+        }
+
+        const fmt = (x, d) => x.toFixed(d).replace('.', ',');
 
         function calculateMolarMass() {
             const formulaInput = document.getElementById('formula').value.trim();
             const resultDiv = document.getElementById('result');
-            
+
             try {
-                if (!formulaInput) {
-                    throw new Error("Veuillez entrer une formule moléculaire");
-                }
+                if (!formulaInput) throw new Error("Veuillez entrer une formule moléculaire");
+                const counts = parseFull(formulaInput);
+                let totalMass = 0;
+                for (const el in counts) totalMass += counts[el] * atomicMasses[el];
 
-                const parts = formulaInput.split(',');
-                let totalMass = calculatePartMass(parts[0]);
-
-                if (parts.length > 1) {
-                    for (let i = 1; i < parts.length; i++) {
-                        let part = parts[i].trim();
-                        let multiplier = 1;
-                        
-                        const multiplierMatch = part.match(/^(\d+(\.\d+)?)/);
-                        if (multiplierMatch) {
-                            multiplier = parseFloat(multiplierMatch[1]);
-                            part = part.substring(multiplierMatch[0].length);
-                        }
-                        
-                        totalMass += multiplier * calculatePartMass(part);
-                    }
-                }
+                const rows = Object.keys(counts).map(el => {
+                    const m = counts[el] * atomicMasses[el];
+                    const n = Number.isInteger(counts[el]) ? counts[el] : fmt(counts[el], 2);
+                    return `<tr><td>${el}</td><td>${n}</td><td>${fmt(atomicMasses[el], 3)}</td><td>${fmt(m, 3)}</td><td>${fmt(100 * m / totalMass, 2)} %</td></tr>`;
+                }).join('');
 
                 resultDiv.innerHTML = `
-                    <div class="formula">${formulaInput}</div>
-                    <div class="result-value">${totalMass.toFixed(3)} g/mol</div>
+                    <div class="formula">${formulaInput.replace(/[<>&]/g, '')}</div>
+                    <div class="result-value">${fmt(totalMass, 3)} g/mol</div>
+                    <table class="mm-detail">
+                        <thead><tr><th>Élément</th><th>Nombre</th><th>M (g/mol)</th><th>Contribution (g/mol)</th><th>% massique</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
                 `;
                 resultDiv.className = '';
 
@@ -317,7 +326,7 @@
                 }, 50);
 
             } catch (error) {
-                resultDiv.innerHTML = error.message;
+                resultDiv.textContent = error.message;
                 resultDiv.className = 'error';
             }
         }
