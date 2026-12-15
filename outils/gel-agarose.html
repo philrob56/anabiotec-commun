@@ -71,24 +71,44 @@ canvas{display:block;width:100%;height:100%}
 .puits{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
 .puits label{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px;align-items:center;font:600 12px var(--num);color:var(--muted)}
 .puits select{font:500 12.5px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:3px 2px}
+.agar{border:1px solid #b5dcd7;background:var(--acc-soft);border-radius:10px;padding:8px 10px 6px;margin-bottom:8px}
+.agar .tt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.agar .tt b{font-size:12.5px;color:var(--acc)}
+.agar .tt span{font:700 18px var(--num);color:var(--ink)}
+.agar input[type=range]{margin:6px 0 4px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{font:600 11.5px var(--num);border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;cursor:pointer;color:var(--muted)}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.agar .zone{font-size:12px;color:var(--muted);margin-top:5px}
+.agar .zone b{color:var(--ink);font-family:var(--num)}
+.cmp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:12.5px;font-weight:600}
+.cmp input[type=checkbox]{accent-color:var(--acc);margin:0}
+.cmp .chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.cmp .chips{margin-left:20px;width:calc(100% - 20px)}
+.cmp[data-off] .chips{opacity:.4;pointer-events:none}
 .vis{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;height:clamp(300px,calc(100vh - 290px),470px)}
 .box{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0;background:#fff}
 .box .cap{position:absolute;left:10px;top:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 .box.gel .cap{color:#9fb3c8}
 .perso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
-@media (max-width:820px){.vis{grid-template-columns:minmax(0,1fr);height:auto}.vis .box{height:340px}.vis .box.cour{height:280px}.res{order:-1}}
+@media (max-width:820px){.vis{grid-template-columns:minmax(0,1fr);height:auto}.vis .box{height:360px}.vis .box.cour{height:280px}.res{order:-1}}
 </style>
 </head>
 <body>
 <!-- anb-charte --><div class="anb-head"><div class="anb-crumb"><i></i><a href="https://sites.google.com/view/anabioteclegroschene/accueil" target="_top" style="color:inherit;text-decoration:none" title="Tous les outils du BTSa ANABIOTEC"><b>BTSa ANABIOTEC</b></a><span>›</span>Électrophorèse</div><div class="anb-right"><div class="anb-tag">LEGTA Le Gros Chêne · Pontivy</div><button type="button" class="anb-print" onclick="anbPrint()" title="Ouvrir une version imprimable (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer / PDF</button></div></div><!-- /anb-charte -->
 <div class="st">
-<header class="top"><div class="eyebrow">Électrophorèse · ADN sur gel d’agarose</div><h1>Électrophorèse sur gel d’agarose</h1><p class="lede">Chargez les puits, lancez la migration, puis touchez une bande : sa taille est lue sur la droite d’étalonnage.</p></header>
+<header class="top"><div class="eyebrow">Électrophorèse · ADN sur gel d’agarose</div><h1>Électrophorèse sur gel d’agarose</h1><p class="lede">Faites varier le % d’agarose et observez la séparation en direct. Touchez une bande pour lire sa taille.</p></header>
 <div class="grid">
 
 <section class="card" aria-label="Réglages">
- <div class="gt">Conditions de migration</div>
+ <div class="agar">
+  <div class="tt"><b>Concentration en agarose</b><span id="agarose-v">1,0 %</span></div>
+  <input type="range" id="agarose" min="0.5" max="3" step="0.1" value="1" aria-label="Concentration en agarose">
+  <div class="chips" id="chips-a"><button type="button" data-c="0.7">0,7 %</button><button type="button" data-c="1">1 %</button><button type="button" data-c="1.5">1,5 %</button><button type="button" data-c="2">2 %</button><button type="button" data-c="3">3 %</button></div>
+  <div class="zone">Bonne séparation de <b id="zone-a">600 à 12 000 pb</b></div>
+  <div class="cmp" id="cmp-l"><label class="chk"><input type="checkbox" id="comparer"> Comparer avec un 2ᵉ gel à</label><div class="chips" id="chips-b"><button type="button" data-c="0.7">0,7</button><button type="button" data-c="1.5">1,5</button><button type="button" data-c="2" class="on">2</button><button type="button" data-c="3">3 %</button></div></div>
+ </div>
  <div class="row"><label for="tension">Tension</label><input type="range" id="tension" min="50" max="150" step="5" value="100"><input type="number" id="tension-n" min="50" max="150" step="5" value="100" aria-label="Tension"><span class="u">V</span></div>
- <div class="row"><label for="agarose">Agarose</label><input type="range" id="agarose" min="0.5" max="2" step="0.1" value="1"><input type="number" id="agarose-n" min="0.5" max="2" step="0.1" value="1.0" aria-label="Concentration en agarose"><span class="u">%</span></div>
  <div class="gt">Dépôts dans les puits</div>
  <div class="puits" id="puits"></div>
  <details class="plie" id="perso-det"><summary>Échantillon personnalisé <small>créer</small></summary><div class="in">
@@ -96,18 +116,17 @@ canvas{display:block;width:100%;height:100%}
   <p class="note" id="perso-msg">Il apparaît dans la liste des puits sous le nom « Personnalisé ».</p>
  </div></details>
  <div class="btns"><button type="button" class="btn p" id="lancer">Lancer</button><button type="button" class="btn" id="pause" disabled>Pause</button><button type="button" class="btn" id="raz">Réinitialiser</button></div>
- <p class="note">L’ADN, chargé négativement, migre vers l’anode (+). Le <b>bleu de bromophénol</b> sert de front de migration : on arrête quand il arrive en bas du gel.</p>
 </section>
 
 <section class="card res" aria-label="Gel et étalonnage">
  <div class="kpis">
   <div class="kpi" id="k-t"><small>Durée réelle de migration</small><b id="v-t">—</b></div>
-  <div class="kpi"><small>Front du bleu</small><b id="v-front">0 mm</b></div>
+  <div class="kpi acc"><small>Zone bien séparée</small><b id="v-zone">—</b></div>
   <div class="kpi" id="k-r2"><small>Étalonnage (R²)</small><b id="v-r2">—</b></div>
   <div class="kpi acc" id="k-sel"><small id="l-sel">Bande sélectionnée</small><b id="v-sel">—</b></div>
  </div>
  <div class="vis">
-  <div class="box gel"><span class="cap">Gel · révélation UV</span><canvas id="gel" aria-label="Gel d’agarose simulé"></canvas></div>
+  <div class="box gel"><span class="cap" id="cap-gel">Gel · révélation UV</span><canvas id="gel" aria-label="Gel d’agarose simulé"></canvas></div>
   <div class="box cour"><span class="cap">Droite d’étalonnage du marqueur</span><canvas id="courbe" aria-label="Droite d’étalonnage log(taille) en fonction de la distance"></canvas></div>
  </div>
  <div class="resume" id="resume"></div>
@@ -120,6 +139,7 @@ canvas{display:block;width:100%;height:100%}
 const $=id=>document.getElementById(id);
 const fr=(x,d)=>x.toFixed(d).replace('.',',');
 const mil=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const arr=n=>{const p=10**Math.floor(Math.log10(n));return Math.round(n/p*2)/2*p;};  /* arrondi lisible */
 
 /* ===== Échantillons ===== */
 const ECH={
@@ -134,14 +154,17 @@ const ECH={
 };
 const NB=8, DEFAUT=['ladder','A','B','C','rien','rien','rien','rien'];
 const GEL_MM=80, ARRET=0.88;   /* gel de 8 cm, arrêt quand le bleu a parcouru 88 % */
+const COUL=['#0F766E','#B45309'];
 
 /* ===== Modèle de mobilité =====
    Mobilité relative m = 1 / (1 + L/L*) : zone log-linéaire autour de L*, compression aux extrémités.
-   L* diminue quand le % d'agarose augmente (mailles plus serrées) : L* = 3000 pb à 1 %, ∝ C^-2.
-   Le bleu de bromophénol migre comme un fragment de L* ÷ 10 (≈ 300 pb à 1 %). */
+   L* diminue quand le % d'agarose augmente (mailles plus serrées) : L* = 3000 pb à 1 %, proportionnel à 1/C².
+   Le bleu de bromophénol migre comme un fragment de taille L* ÷ 10 (≈ 300 pb à 1 %).
+   Zone bien séparée : de L* ÷ 5 à 4 L*. */
 const Letoile=C=>3000/(C*C);
 const mob=(L,C)=>1/(1+L/Letoile(C));
 const mobBleu=C=>mob(Letoile(C)/10,C);
+const zone=C=>[arr(Letoile(C)/5),arr(Letoile(C)*4)];
 
 /* ===== Puits ===== */
 const puitsDiv=$('puits');
@@ -157,21 +180,32 @@ function remplirSelects(){
   s.add(new Option('— vide —','rien'));
   for(const [k,e] of Object.entries(ECH)) s.add(new Option(e.nom,k));
   s.value=[...s.options].some(o=>o.value===v)?v:'rien';
-  if(!ECH.perso&&v==='perso') s.value='rien';
  });
 }
-sels.forEach((s,i)=>{s.dataset.def=DEFAUT[i];});
 remplirSelects();
 sels.forEach((s,i)=>{[...s.options].forEach(o=>o.defaultSelected=(o.value===DEFAUT[i]));});
-
-/* ===== Curseurs liés ===== */
-function lier(r,n,dec){
- r.addEventListener('input',()=>{n.value=dec?fr(+r.value,dec).replace(',','.'):r.value;maj();});
- n.addEventListener('change',()=>{let v=+n.value;if(isNaN(v))v=+r.value;v=Math.min(+r.max,Math.max(+r.min,v));r.value=v;n.value=dec?v.toFixed(dec):v;maj();});
- n.addEventListener('input',()=>{const v=+n.value;if(!isNaN(v)&&v>=+r.min&&v<=+r.max){r.value=v;maj();}});
-}
-lier($('tension'),$('tension-n'),0); lier($('agarose'),$('agarose-n'),1);
 sels.forEach(s=>s.addEventListener('change',maj));
+
+/* ===== % d'agarose ===== */
+const ag=$('agarose'), cmp=$('comparer');
+let Cb=2;
+const CA=()=>+ag.value;
+function chips(){
+ document.querySelectorAll('#chips-a button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.c-CA())<0.01));
+ document.querySelectorAll('#chips-b button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.c-Cb)<0.01));
+ $('agarose-v').textContent=fr(CA(),1)+' %';
+ const z=zone(CA()); $('zone-a').textContent=`${mil(z[0])} à ${mil(z[1])} pb`;
+ if(cmp.checked) $('cmp-l').removeAttribute('data-off'); else $('cmp-l').setAttribute('data-off','');
+}
+ag.addEventListener('input',()=>{chips();maj();});
+document.querySelectorAll('#chips-a button').forEach(b=>b.addEventListener('click',()=>{ag.value=b.dataset.c;ag.dispatchEvent(new Event('input',{bubbles:true}));}));
+document.querySelectorAll('#chips-b button').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();Cb=+b.dataset.c;sel=null;chips();maj();}));
+cmp.addEventListener('change',()=>{sel=null;chips();maj();});
+
+/* ===== Tension ===== */
+const tn=$('tension'), tnn=$('tension-n');
+tn.addEventListener('input',()=>{tnn.value=tn.value;maj();});
+tnn.addEventListener('change',()=>{let v=+tnn.value;if(isNaN(v))v=100;v=Math.min(150,Math.max(50,v));tn.value=v;tnn.value=v;maj();});
 
 /* ===== Échantillon personnalisé ===== */
 $('perso-ok').addEventListener('click',()=>{
@@ -186,7 +220,7 @@ $('perso-ok').addEventListener('click',()=>{
 
 /* ===== Animation ===== */
 let p=0, enCours=false, raf=null, t0=0, p0=0;
-const DUREE_ANIM=7000;  /* ms pour une migration complète */
+const DUREE_ANIM=7000;
 function boucle(ts){
  if(!enCours) return;
  p=Math.min(1,p0+(ts-t0)/DUREE_ANIM);
@@ -194,122 +228,131 @@ function boucle(ts){
  dessiner();
  if(enCours) raf=requestAnimationFrame(boucle);
 }
-$('lancer').addEventListener('click',()=>{
- if(p>=1) p=0;
- enCours=true; p0=p; t0=performance.now(); etatBoutons(); raf=requestAnimationFrame(boucle);
-});
+$('lancer').addEventListener('click',()=>{ if(p>=1) p=0; enCours=true; p0=p; t0=performance.now(); etatBoutons(); raf=requestAnimationFrame(boucle); });
 $('pause').addEventListener('click',()=>{ if(enCours){enCours=false;cancelAnimationFrame(raf);} else {enCours=true;p0=p;t0=performance.now();raf=requestAnimationFrame(boucle);} etatBoutons(); });
 $('raz').addEventListener('click',()=>{enCours=false;cancelAnimationFrame(raf);p=0;sel=null;etatBoutons();dessiner();});
 function etatBoutons(){
  $('lancer').textContent=p>=1?'Relancer':'Lancer';
- $('lancer').disabled=enCours;
+ $('lancer').disabled=enCours||(p>0&&p<1);
  $('pause').disabled=!(enCours||(p>0&&p<1)); $('pause').textContent=(!enCours&&p>0&&p<1)?'Reprendre':'Pause';
- if(!enCours&&p>0&&p<1) $('lancer').disabled=true;
 }
 
 /* ===== Calculs ===== */
-function distance(L){ const C=+$('agarose').value; return p*ARRET*GEL_MM*mob(L,C)/mobBleu(C); }
-function regression(){
- const C=+$('agarose').value;
+const dist=(L,C,pp=p)=>pp*ARRET*GEL_MM*mob(L,C)/mobBleu(C);
+function regression(C){
  if(!sels.some(s=>s.value==='ladder')||p<0.15) return null;
- const pts=ECH.ladder.fr.map(L=>({L,d:distance(L)})).filter(q=>q.d<GEL_MM-1);
+ const pts=ECH.ladder.fr.map(L=>({L,d:dist(L,C)})).filter(q=>q.d<GEL_MM-1);
  if(pts.length<3) return null;
- const n=pts.length; let sx=0,sy=0,sxy=0,sxx=0,syy=0;
- pts.forEach(q=>{const y=Math.log10(q.L);sx+=q.d;sy+=y;sxy+=q.d*y;sxx+=q.d*q.d;syy+=y*y;});
+ const n=pts.length; let sx=0,sy=0,sxy=0,sxx=0;
+ pts.forEach(q=>{const y=Math.log10(q.L);sx+=q.d;sy+=y;sxy+=q.d*y;sxx+=q.d*q.d;});
  const a=(n*sxy-sx*sy)/(n*sxx-sx*sx), b=(sy-a*sx)/n;
  let sr=0,st=0; pts.forEach(q=>{const y=Math.log10(q.L);sr+=(y-(a*q.d+b))**2;st+=(y-sy/n)**2;});
- return {a,b,r2:1-sr/st,pts};
+ return {a,b,r2:1-sr/st,pts,C};
 }
 
 /* ===== Dessin ===== */
 const gel=$('gel'), cg=gel.getContext('2d'), cour=$('courbe'), cc=cour.getContext('2d');
-let bandes=[], sel=null, reg=null;
+let bandes=[], sel=null, regs=[];
 function taille(c){ const r=c.getBoundingClientRect(), k=window.devicePixelRatio||1; if(c.width!==Math.round(r.width*k)||c.height!==Math.round(r.height*k)){c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);} const x=c.getContext('2d'); x.setTransform(k,0,0,k,0,0); return {w:r.width,h:r.height}; }
+const gels=()=>cmp.checked?[CA(),Cb]:[CA()];
 
 function dessiner(){
- const {w,h}=taille(gel), C=+$('agarose').value;
- const top=46, bas=h-22, Hg=bas-top, mm=Hg/GEL_MM;
- const marge=18, pas=(w-2*marge)/NB, lw=Math.min(40,pas*0.66);
+ const {w,h}=taille(gel);
  cg.fillStyle='#0d1b2a'; cg.fillRect(0,0,w,h);
- const gr=cg.createLinearGradient(0,top,0,bas); gr.addColorStop(0,'#16283d'); gr.addColorStop(1,'#0f2033');
- cg.fillStyle=gr; cg.fillRect(marge-6,top-14,w-2*marge+12,Hg+18);
- cg.font='600 12px system-ui,sans-serif'; cg.textAlign='center';
- cg.fillStyle='#93a4b8'; cg.textAlign='right'; cg.fillText('(−) cathode',w-10,top-24); cg.textAlign='center';
- cg.fillStyle='#f87171'; cg.fillText('(+) anode',w/2,h-6);
- bandes=[];
- sels.forEach((s,i)=>{
-  const cx=marge+pas*(i+0.5), x=cx-lw/2, e=ECH[s.value];
-  cg.fillStyle='#93a4b8'; cg.font='600 10px ui-monospace,monospace'; cg.fillText(i+1,cx,top-4+0);
-  cg.strokeStyle='#5b7088'; cg.lineWidth=1; cg.strokeRect(x+0.5,top-1.5,lw-1,6);
-  if(!e) return;
-  if(p===0){ cg.fillStyle='rgba(99,102,241,.75)'; cg.fillRect(x+1,top-1,lw-2,5); }
-  if(e.smear&&p>0){
-   const y1=top+distance(Letoile(C)/12)*mm, g2=cg.createLinearGradient(0,top+4,0,y1);
-   g2.addColorStop(0,'rgba(255,190,120,.55)'); g2.addColorStop(0.55,'rgba(255,170,90,.30)'); g2.addColorStop(1,'rgba(255,170,90,0)');
-   cg.fillStyle=g2; cg.fillRect(x+2,top+4,lw-4,Math.max(0,y1-top-4));
-  }
-  if(p>0) e.fr.forEach((L,j)=>{
-   const d=distance(L); if(d>GEL_MM) return;
-   const y=top+4+d*mm, I=(e.int&&e.int[j])||1, ep=Math.max(2,3.2-0.25*Math.log10(L/250));
-   const lum=Math.min(1,0.55+0.25*I);
-   cg.shadowColor='rgba(255,180,90,.9)'; cg.shadowBlur=6*I;
-   cg.fillStyle=`rgba(255,${Math.round(200+30*lum)},${Math.round(150+60*lum)},${lum})`;
-   cg.fillRect(x+2,y-ep/2,lw-4,ep);
-   cg.shadowBlur=0;
-   bandes.push({i,x,y,w:lw,L,d,ech:s.value});
-  });
-  if(p>0){ const y=top+4+p*ARRET*GEL_MM*mm; cg.fillStyle='rgba(96,165,250,.55)'; cg.fillRect(x+2,y-2,lw-4,4); }
- });
- if(sel){ const b=bandes.find(q=>q.i===sel.i&&q.L===sel.L); if(b){cg.strokeStyle='#facc15';cg.lineWidth=2;cg.strokeRect(b.x+0.5,b.y-5,b.w-1,10);} else sel=null; }
- if(p===0){ cg.fillStyle='rgba(226,232,240,.85)'; cg.font='600 13px system-ui,sans-serif'; cg.fillText('Puits chargés : lancez la migration',w/2,top+Hg*0.45); }
+ const G=gels(), top=50, bas=h-22, Hg=bas-top, mm=Hg/GEL_MM, regle=22;
+ const lg=(w-regle-8)/G.length;
+ cg.font='600 12px system-ui,sans-serif'; cg.textAlign='right'; cg.fillStyle='#93a4b8'; cg.fillText('(−) cathode',w-10,20);
+ cg.textAlign='center'; cg.fillStyle='#f87171'; cg.fillText('(+) anode',w/2,h-6);
  /* règle en mm */
  cg.fillStyle='#5b7088'; cg.font='9px ui-monospace,monospace'; cg.textAlign='left';
- for(let d=0;d<=GEL_MM;d+=20){const y=top+4+d*mm; cg.fillRect(marge-10,y,5,1); cg.fillText(d,1,y+3);}
- reg=regression(); courbe(); kpis();
+ for(let d=0;d<=GEL_MM;d+=20){const y=top+4+d*mm; cg.fillRect(regle-6,y,4,1); cg.fillText(d,1,y+3);}
+ bandes=[];
+ G.forEach((C,gi)=>{
+  const x0=regle+gi*lg+4, W=lg-8, pas=W/NB, lw=Math.min(36,pas*0.7);
+  const gr=cg.createLinearGradient(0,top,0,bas); gr.addColorStop(0,'#16283d'); gr.addColorStop(1,'#0f2033');
+  cg.fillStyle=gr; cg.fillRect(x0,top-12,W,Hg+16);
+  if(G.length>1){ cg.fillStyle=COUL[gi]; cg.fillRect(x0,top-12,W,3); cg.fillStyle='#e2e8f0'; cg.font='700 11.5px system-ui,sans-serif'; cg.textAlign='center'; cg.fillText(`Gel ${gi?'B':'A'} · ${fr(C,1)} %`,x0+W/2,top-20); }
+  /* zone bien séparée (accolade à droite du gel) */
+  const [z0,z1]=zone(C), pp=p>0?p:1, yz1=top+4+dist(z1,C,pp)*mm, yz0=Math.min(bas,top+4+dist(z0,C,pp)*mm);
+  cg.strokeStyle=p>0?'rgba(94,234,212,.75)':'rgba(94,234,212,.4)'; cg.lineWidth=2; cg.setLineDash(p>0?[]:[4,3]);
+  cg.beginPath(); cg.moveTo(x0+W-3,yz1); cg.lineTo(x0+W-1,yz1); cg.lineTo(x0+W-1,yz0); cg.lineTo(x0+W-3,yz0); cg.stroke(); cg.setLineDash([]); cg.lineWidth=1;
+  sels.forEach((s,i)=>{
+   const cx=x0+pas*(i+0.5), x=cx-lw/2, e=ECH[s.value];
+   cg.fillStyle='#93a4b8'; cg.font='600 10px ui-monospace,monospace'; cg.textAlign='center'; cg.fillText(i+1,cx,top-2);
+   cg.strokeStyle='#5b7088'; cg.strokeRect(x+0.5,top+0.5,lw-1,5);
+   if(!e) return;
+   if(p===0){ cg.fillStyle='rgba(99,102,241,.75)'; cg.fillRect(x+1,top+1,lw-2,4); }
+   if(e.smear&&p>0){
+    const y1=top+4+dist(Letoile(C)/12,C)*mm, g2=cg.createLinearGradient(0,top+6,0,y1);
+    g2.addColorStop(0,'rgba(255,190,120,.55)'); g2.addColorStop(0.55,'rgba(255,170,90,.30)'); g2.addColorStop(1,'rgba(255,170,90,0)');
+    cg.fillStyle=g2; cg.fillRect(x+2,top+6,lw-4,Math.max(0,y1-top-6));
+   }
+   if(p>0) e.fr.forEach((L,j)=>{
+    const d=dist(L,C); if(d>GEL_MM) return;
+    const y=top+4+d*mm, I=(e.int&&e.int[j])||1, ep=Math.max(2,3.2-0.25*Math.log10(L/250)), lum=Math.min(1,0.55+0.25*I);
+    cg.shadowColor='rgba(255,180,90,.9)'; cg.shadowBlur=6*I;
+    cg.fillStyle=`rgba(255,${Math.round(200+30*lum)},${Math.round(150+60*lum)},${lum})`;
+    cg.fillRect(x+2,y-ep/2,lw-4,ep); cg.shadowBlur=0;
+    bandes.push({g:gi,i,x,y,w:lw,L,d,C});
+   });
+   if(p>0){ const y=top+4+p*ARRET*GEL_MM*mm; cg.fillStyle='rgba(96,165,250,.55)'; cg.fillRect(x+2,y-2,lw-4,4); }
+  });
+ });
+ if(sel){ const b=bandes.find(q=>q.g===sel.g&&q.i===sel.i&&q.L===sel.L); if(b){cg.strokeStyle='#facc15';cg.lineWidth=2;cg.strokeRect(b.x+0.5,b.y-5,b.w-1,10);cg.lineWidth=1;} else sel=null; }
+ if(p===0){ cg.fillStyle='rgba(226,232,240,.85)'; cg.font='600 13px system-ui,sans-serif'; cg.textAlign='center'; cg.fillText('Puits chargés : lancez la migration',w/2,top+Hg*0.45); cg.font='11.5px system-ui,sans-serif'; cg.fillStyle='rgba(94,234,212,.85)'; cg.fillText('┆ en pointillé : zone où les fragments seront bien séparés',w/2,top+Hg*0.45+20); }
+ regs=G.map(C=>regression(C)); courbe(); kpis();
 }
 
 function courbe(){
  const {w,h}=taille(cour); cc.clearRect(0,0,w,h);
  const g=36,dr=12,ht=28,bs=32, W=w-g-dr, H=h-ht-bs;
- const X=d=>g+d/GEL_MM*W, Ymin=2, Ymax=4.2, Y=v=>ht+(Ymax-v)/(Ymax-Ymin)*H;
+ const X=d=>g+d/GEL_MM*W, Ymin=1.5, Ymax=4.3, Y=v=>ht+(Ymax-v)/(Ymax-Ymin)*H;
+ /* zone bien séparée du gel A */
+ const [z0,z1]=zone(CA()); cc.fillStyle='rgba(15,118,110,.08)'; cc.fillRect(g,Y(Math.log10(Math.min(z1,10**Ymax))),W,Y(Math.log10(Math.max(z0,10**Ymin)))-Y(Math.log10(Math.min(z1,10**Ymax))));
  cc.strokeStyle='#E6ECEB'; cc.lineWidth=1; cc.fillStyle='#5B6B69'; cc.font='10px ui-monospace,monospace'; cc.textAlign='right';
- [100,200,500,1000,2000,5000,10000].forEach(L=>{const y=Y(Math.log10(L)); cc.beginPath();cc.moveTo(g,y);cc.lineTo(w-dr,y);cc.stroke(); cc.fillText(L>=1000?(L/1000)+'k':L,g-4,y+3);});
+ [50,100,200,500,1000,2000,5000,10000].forEach(L=>{const y=Y(Math.log10(L)); cc.beginPath();cc.moveTo(g,y);cc.lineTo(w-dr,y);cc.stroke(); cc.fillText(L>=1000?(L/1000)+'k':L,g-4,y+3);});
  cc.textAlign='center'; for(let d=0;d<=GEL_MM;d+=20){const x=X(d); cc.beginPath();cc.moveTo(x,ht);cc.lineTo(x,ht+H);cc.stroke(); cc.fillText(d,x,ht+H+12);}
  cc.font='11px system-ui,sans-serif'; cc.fillText('distance de migration (mm)',g+W/2,h-6);
  cc.save(); cc.translate(10,ht+H/2); cc.rotate(-Math.PI/2); cc.fillText('taille (pb, échelle log)',0,0); cc.restore();
- if(!reg){ cc.fillStyle='#5B6B69'; cc.font='600 12.5px system-ui,sans-serif';
+ cc.fillStyle='rgba(15,118,110,.75)'; cc.font='600 10px system-ui,sans-serif'; cc.textAlign='left'; cc.fillText('zone bien séparée'+(regs.length>1?' (gel A)':''),g+4,Y(Math.log10(Math.min(z1,10**Ymax)))+12);
+ if(!regs.some(Boolean)){ cc.fillStyle='#5B6B69'; cc.font='600 12.5px system-ui,sans-serif'; cc.textAlign='center';
   cc.fillText(sels.some(s=>s.value==='ladder')?'La droite apparaît pendant la migration.':'Déposez le marqueur 1 kb dans un puits.',g+W/2,ht+H/2); return; }
- cc.strokeStyle='#0F766E'; cc.lineWidth=2; cc.beginPath();
- const d0=0,d1=GEL_MM; cc.moveTo(X(d0),Y(reg.a*d0+reg.b)); cc.lineTo(X(d1),Y(reg.a*d1+reg.b)); cc.save(); cc.rect(g,ht,W,H); cc.clip(); cc.stroke(); cc.restore();
- reg.pts.forEach(q=>{cc.beginPath();cc.arc(X(q.d),Y(Math.log10(q.L)),3.5,0,7);cc.fillStyle='#13201F';cc.fill();});
- if(sel){ const b=bandes.find(q=>q.i===sel.i&&q.L===sel.L); if(b){ const y=reg.a*b.d+reg.b;
+ cc.save(); cc.beginPath(); cc.rect(g,ht,W,H); cc.clip();
+ regs.forEach((r,gi)=>{ if(!r) return;
+  /* courbe réelle du marqueur (points) et droite de régression */
+  cc.strokeStyle=COUL[gi]; cc.lineWidth=2; cc.beginPath(); cc.moveTo(X(0),Y(r.b)); cc.lineTo(X(GEL_MM),Y(r.a*GEL_MM+r.b)); cc.stroke();
+  r.pts.forEach(q=>{cc.beginPath();cc.arc(X(q.d),Y(Math.log10(q.L)),3.5,0,7);cc.fillStyle=regs.length>1?COUL[gi]:'#13201F';cc.fill();});
+ });
+ cc.restore();
+ if(sel){ const b=bandes.find(q=>q.g===sel.g&&q.i===sel.i&&q.L===sel.L), r=b&&regs[b.g]; if(b&&r){ const y=r.a*b.d+r.b;
   cc.setLineDash([4,3]); cc.strokeStyle='#B45309'; cc.lineWidth=1.2; cc.beginPath(); cc.moveTo(X(b.d),ht+H); cc.lineTo(X(b.d),Y(y)); cc.lineTo(g,Y(y)); cc.stroke(); cc.setLineDash([]);
   cc.beginPath(); cc.arc(X(b.d),Y(y),5,0,7); cc.fillStyle='#facc15'; cc.fill(); cc.strokeStyle='#B45309'; cc.stroke(); } }
- cc.textAlign='right'; cc.fillStyle='#0F766E'; cc.font='600 11.5px ui-monospace,monospace';
- cc.fillText(`log L = ${fr(reg.a,4)}·d + ${fr(reg.b,3)}`,w-dr-6,ht+H-8);
+ cc.textAlign='right'; cc.font='600 11px ui-monospace,monospace';
+ regs.forEach((r,gi)=>{ if(!r) return; cc.fillStyle=COUL[gi]; cc.fillText((regs.length>1?`${gi?'B':'A'} · `:'')+`log L = ${fr(r.a,4)}·d + ${fr(r.b,3)}`,w-dr-6,ht+H-8-gi*15); });
 }
 
 function kpis(){
- const V=+$('tension').value, C=+$('agarose').value;
- const tmin=ARRET*GEL_MM/10/(0.17*V/100);   /* bleu : 0,17 cm/min à 100 V */
- $('v-t').textContent=p>=1?`${Math.round(tmin)} min`:`${Math.round(tmin*p)} / ${Math.round(tmin)} min`;
- $('v-front').textContent=`${fr(p*ARRET*GEL_MM,0)} mm`;
+ const V=+tn.value, G=gels();
+ const tfin=C=>ARRET*GEL_MM/10/(0.17*V/100)*Math.sqrt(C);   /* bleu : 0,17 cm/min à 100 V dans 1 %, plus lent si le gel est concentré */
+ $('v-t').textContent=G.map(C=>p>=1||p===0?`${Math.round(tfin(C))}`:`${Math.round(tfin(C)*p)}`).join(' · ')+' min';
+ $('v-zone').textContent=G.map(C=>{const z=zone(C);return `${z[0]>=1000?fr(z[0]/1000,1).replace(',0','')+' k':mil(z[0])}‑${z[1]>=1000?fr(z[1]/1000,1).replace(',0','')+' k':mil(z[1])}`;}).join(' · ');
  const kr=$('k-r2'); kr.className='kpi';
- if(reg){ $('v-r2').textContent=fr(reg.r2,4); kr.classList.add(reg.r2>=0.99?'ok':reg.r2>=0.97?'mid':'ko'); } else $('v-r2').textContent='—';
- const b=sel&&bandes.find(q=>q.i===sel.i&&q.L===sel.L);
- if(b&&reg){ $('l-sel').textContent=`Puits ${b.i+1} · ${fr(b.d,1)} mm`; $('v-sel').textContent=`≈ ${mil(10**(reg.a*b.d+reg.b))} pb`; }
+ const r0=regs[0];
+ if(regs.some(Boolean)){ $('v-r2').textContent=regs.map(r=>r?fr(r.r2,3):'—').join(' · '); if(r0) kr.classList.add(r0.r2>=0.99?'ok':r0.r2>=0.97?'mid':'ko'); } else $('v-r2').textContent='—';
+ const b=sel&&bandes.find(q=>q.g===sel.g&&q.i===sel.i&&q.L===sel.L), r=b&&regs[b.g];
+ if(b&&r){ $('l-sel').textContent=(G.length>1?`Gel ${b.g?'B':'A'} · `:'')+`puits ${b.i+1} · ${fr(b.d,1)} mm`; $('v-sel').textContent=`≈ ${mil(10**(r.a*b.d+r.b))} pb`; }
  else { $('l-sel').textContent='Bande sélectionnée'; $('v-sel').textContent=p>0?'à choisir':'—'; }
- const zone=`${mil(Letoile(C)/5)} à ${mil(Letoile(C)*4)} pb`;
- $('resume').innerHTML=`<b>Agarose ${fr(C,1)} %</b> : séparation la plus fine entre ${zone} environ. Plus le gel est concentré, mieux il sépare les petits fragments. `+
-  `Le bleu de bromophénol migre comme un fragment d’environ ${mil(Letoile(C)/10)} pb. `+
-  (reg&&reg.r2<0.99?'La droite n’est valable que dans la zone linéaire : les très grands fragments s’en écartent.':'');
+ const C=CA();
+ $('resume').innerHTML=(G.length>1?`<b>Gel A ${fr(G[0],1)} %</b> et <b>gel B ${fr(G[1],1)} %</b> : comparez l’écartement des bandes. Plus le gel`:`<b>Agarose ${fr(C,1)} %</b> : plus le gel`)+
+  `  est concentré, plus ses mailles sont serrées : il sépare mieux les <b>petits</b> fragments, mais les grands restent tassés près des puits. `+
+  `À ${fr(C,1)} %, le bleu de bromophénol migre comme un fragment d’environ ${mil(arr(Letoile(C)/10))} pb.`;
 }
 
 /* ===== Sélection d'une bande ===== */
 function choisir(ev){
  const r=gel.getBoundingClientRect(), mx=ev.clientX-r.left, my=ev.clientY-r.top;
  let best=null,bd=9; bandes.forEach(b=>{ if(mx>=b.x-2&&mx<=b.x+b.w+2){const dd=Math.abs(my-b.y); if(dd<bd){bd=dd;best=b;}} });
- const nv=best?{i:best.i,L:best.L}:null;
+ const nv=best?{g:best.g,i:best.i,L:best.L}:null;
  if(JSON.stringify(nv)!==JSON.stringify(sel)){ sel=nv; if(!enCours) dessiner(); }
  gel.style.cursor=best?'pointer':'default';
 }
@@ -317,7 +360,7 @@ gel.addEventListener('mousemove',choisir); gel.addEventListener('click',choisir)
 
 function maj(){ if(!enCours) dessiner(); }
 window.addEventListener('resize',dessiner);
-etatBoutons(); dessiner();
+chips(); etatBoutons(); dessiner();
 })();
 </script>
 </body>
