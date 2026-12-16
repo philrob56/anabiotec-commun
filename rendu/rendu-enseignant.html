@@ -430,7 +430,7 @@ var ANBSTATS = (function(){
         if (!j.ok) throw new Error(j.erreur || 'Erreur'); return j;
       });
   }
-  function cnx(ok, t){ $('[data-zone="cnx"]').textContent = ok ? '● connecté' : '● ' + (t || 'non connecté'); }
+  function cnx(ok, t){ $('[data-zone="cnx"]').textContent = ok ? (modeLecture() ? '● consultation (sans clé)' : '● connecté en enseignant') : '● ' + (t || 'non connecté'); }
 
   /* ---------- Calculs ---------- */
   function cleBinome(a, b){ return [a, b].filter(Boolean).map(function(x){ return x.toLowerCase(); }).sort().join(' + '); }
