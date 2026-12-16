@@ -15,7 +15,9 @@
      (ancien mode, toujours accepté : GET ?action=seance&code=…, POST {action:"envoyer", code, …})
    Côté enseignant (avec la clé, toujours en POST) :
      POST {action:"prof", cle, op:"etat" | "ouvrir" | "resultats" | "references"
-                                 | "fermer" | "rouvrir" | "vider", …}
+                                 | "fermer" | "rouvrir" | "vider" | "supprimer", …}
+     POST {action:"prof", cle, op:"supprimer", code, champ, e1, e2}
+          → efface définitivement de l'onglet Réception la valeur « champ » de ce binôme dans cette séance
    ========================================================================== */
 
 var ONGLETS = {
@@ -231,6 +233,7 @@ function prof_(d) {
     case 'rouvrir': return basculer_(d.code, 'OUI');
     case 'vider': return vider_(d);
     case 'supprimerDemo': return supprimerDemo_();
+    case 'supprimer': return supprimerValeur_(d);
   }
   throw new Error('Opération inconnue.');
 }
@@ -312,6 +315,21 @@ function resultats_(code) {
   return { ok: true, seance: { code: s.code, tp: s.tp, titre: t.titre, groupe: s.groupe, ouverte: s.ouverte,
            ouverteLe: s.ouverteLe, tolerance: s.tolerance, refs: s.refs, champs: t.champs },
            lignes: lignes, etudiants: etudiants_(s.groupe).map(function (x) { return x.nom; }) };
+}
+
+/* Efface définitivement une valeur : toutes les lignes de Réception de cette séance, de ce binôme
+   (mêmes noms, dans n'importe quel ordre) et de ce résultat. Les autres résultats du binôme restent. */
+function supprimerValeur_(d) {
+  var code = txt_(d.code).toUpperCase(), champ = txt_(d.champ);
+  var qui = binome_(txt_(d.e1).replace(/^'/, ''), txt_(d.e2).replace(/^'/, ''));
+  if (!code || !champ || !qui) throw new Error('Valeur à supprimer mal désignée.');
+  var sh = feuille_('RECEPTION'), v = sh.getDataRange().getValues(), n = 0;
+  for (var i = v.length - 1; i >= 1; i--) {
+    if (txt_(v[i][1]).toUpperCase() === code && txt_(v[i][6]) === champ &&
+        binome_(txt_(v[i][4]).replace(/^'/, ''), txt_(v[i][5]).replace(/^'/, '')) === qui) { sh.deleteRow(i + 1); n++; }
+  }
+  if (!n) throw new Error('Valeur introuvable dans la feuille (déjà supprimée ?).');
+  return { ok: true, lignes: n };
 }
 
 /* Supprime les séances du groupe « DÉMO » et toutes les valeurs reçues dans ces séances. */

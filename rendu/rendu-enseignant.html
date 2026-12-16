@@ -58,6 +58,8 @@ table.res td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:no
 .test b.t{display:block;color:var(--teal-f);margin-bottom:1px}
 .ok{color:var(--ok);font-weight:600}.ko{color:var(--rouge);font-weight:600}.av{color:var(--orange);font-weight:600}
 .exclu{text-decoration:line-through;opacity:.6}
+.poubelle{border:0;background:none;cursor:pointer;font-size:13px;padding:0 0 0 6px;opacity:.45;vertical-align:middle}
+.poubelle:hover{opacity:1}
 .manque{margin-top:12px;font-size:13px}.manque b{color:var(--orange)}
 .refs{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .hero{background:linear-gradient(135deg,#0a4f4f,#0e7c7b);color:#fff;border-radius:12px;padding:14px 16px;margin:4px 0 12px}
@@ -596,6 +598,7 @@ var ANBSTATS = (function(){
           if (v === undefined || !isFinite(v)) return '<td class="v">—</td>';
           var cls = isFinite(e) ? (Math.abs(e) <= tol ? 'dans' : 'hors') : '';
           return '<td class="v"><span class="' + cls + (x ? ' exclu' : '') + '">' + fr(v, c.decimales) + '</span>' +
+            (lec ? '' : '<button class="poubelle" type="button" data-action="supprimer" data-bin="' + i + '" data-champ="' + esc(c.cle) + '" title="Supprimer définitivement cette valeur">🗑</button>') +
             (x ? '<span class="ecart" style="color:var(--rouge)">enlevée</span>' : '') +
             (isFinite(e) ? '<span class="ecart">' + (e > 0 ? '+' : '') + fr(e, 1) + ' %</span>' : '') + '</td>';
         }).join('') + '</tr>';
@@ -854,6 +857,25 @@ var ANBSTATS = (function(){
         .catch(function(e){ toast(e.message, true); });
     };
   }
+  /* ---------- Suppression définitive d'une valeur (mode enseignant) ---------- */
+  function confirmerSuppression(i, ch){
+    if (!donnees || modeLecture() || $('.fond-modal')) return;
+    var s = donnees.seance, b = derniers(donnees.lignes)[i], c = s.champs.filter(function(x){ return x.cle === ch; })[0];
+    if (!b || !c) return;
+    var qui = b.e1 + (b.e2 ? ' · ' + b.e2 : '');
+    var f = modal('<h2>Supprimer définitivement ?</h2>' +
+      '<p style="margin:0 0 8px"><b>' + esc(qui) + '</b><br>' + esc(c.libelle) + ' : <b>' + fr(b.v[ch], c.decimales) + ' ' + esc(c.unite) + '</b></p>' +
+      '<div class="note" style="margin-bottom:10px">La valeur est effacée de la feuille Google (onglet Réception)' + (b.n > 1 ? ', ainsi que les envois précédents de ce groupe pour ce résultat' : '') +
+      '. Elle disparaît des calculs pour tout le monde. <b>Impossible d\'annuler.</b> Pour l\'écarter seulement du calcul, décochez-la plutôt.</div>' +
+      '<div class="msg" data-s="msg"></div><div class="actions"><button class="btn sec" type="button" data-s="non">Annuler</button><button class="btn danger" type="button" data-s="oui">🗑 Supprimer</button></div>');
+    $('[data-s="non"]', f).onclick = function(){ f.remove(); };
+    $('[data-s="oui"]', f).onclick = function(){
+      var bt = this; bt.disabled = true; bt.textContent = 'Suppression…';
+      prof('supprimer', { code: s.code, champ: ch, e1: b.e1, e2: b.e2 })
+        .then(function(){ f.remove(); fixerExclusions(s.code, ch, exclusions(s.code, ch).filter(function(k){ return k !== b.cle; })); toast('Valeur supprimée'); return actualiser(false); })
+        .catch(function(e){ var m = $('[data-s="msg"]', f); m.className = 'msg rouge'; m.textContent = /inconnue/i.test(e.message) ? 'Le script Google n\'est pas encore à jour (opération « supprimer » inconnue).' : e.message; bt.disabled = false; bt.textContent = '🗑 Supprimer'; });
+    };
+  }
   function nouvelleSeance(){
     if (!etat) { toast('Connectez d\'abord le tableau de bord (⚙ Réglages).', true); return; }
     var groupes = Object.keys(etat.groupes || {});
@@ -932,6 +954,7 @@ var ANBSTATS = (function(){
       }
       afficherCorps(); majProjection(); return;
     }
+    if (act === 'supprimer') { confirmerSuppression(Number(a.dataset.bin), a.dataset.champ); return; }
     if (act === 'refs') {
       var refs = {}; document.querySelectorAll('[data-ref]').forEach(function(x){ if (x.dataset.ref !== '__tol') { var v = nombre(x.value); if (isFinite(v)) refs[x.dataset.ref] = v; } });
       var tol = nombre($('[data-ref="__tol"]').value);
