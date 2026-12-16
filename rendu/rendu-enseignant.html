@@ -129,6 +129,7 @@ details.carte summary{cursor:pointer;font-weight:600;color:var(--teal-f)}
     <button class="btn vert" type="button" data-action="refs-tp">🎯 Valeurs de référence</button>
     <button class="btn vert" type="button" data-action="nouvelle">+ Nouvelle séance</button>
     <button class="btn blanc" type="button" data-action="reglages" title="Réglages">⚙ Réglages</button>
+    <button class="btn blanc cache" type="button" data-action="reglages" data-entree="1" title="Saisir la clé enseignant">🔑 Mode enseignant</button>
     <button class="btn blanc" type="button" data-action="deconnexion" title="Oublier le code sur cet ordinateur">⏻ Déconnexion</button>
   </div>
 </div>
@@ -485,7 +486,8 @@ var ANBSTATS = (function(){
   function titreTP(id){ var t = (etat.tps || []).filter(function(x){ return x.tp === id; })[0]; return t ? t.titre : id; }
   function majBoutons(){
     var lec = modeLecture();
-    ['nouvelle', 'reglages', 'deconnexion'].forEach(function(a){ var b = $('[data-action="' + a + '"]'); if (b) b.classList.toggle('cache', lec); });
+    ['nouvelle', 'reglages', 'deconnexion'].forEach(function(a){ var b = $('[data-action="' + a + '"]:not([data-entree])'); if (b) b.classList.toggle('cache', lec); });
+    var k = $('[data-entree]'); if (k) k.classList.toggle('cache', !lec);
   }
   function afficherListe(){
     majBoutons();
